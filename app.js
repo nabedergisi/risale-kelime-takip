@@ -690,7 +690,7 @@
     const manifestPath = entry ? `./${entry.manifest_path}` : `./books/${bookId}/manifest.json`;
 
     try {
-      const res = await fetch(manifestPath);
+      const res = await fetch(`${manifestPath}?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       manifest = await res.json();
     } catch (err) {
@@ -729,7 +729,7 @@
   async function init() {
     applyAppearance();
     try {
-      const res = await fetch('./books/index.json');
+      const res = await fetch(`./books/index.json?t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) {
         catalog = await res.json();
         if (catalog.books && catalog.books.length > 1 && els.bookSelect && els.bookSelectWrap) {
