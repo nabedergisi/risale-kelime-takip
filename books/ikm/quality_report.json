@@ -3,28 +3,28 @@
     "id": "ikm-p01",
     "title": "Gayet Mühim Bir Sual",
     "word_count": 1517,
-    "mean_conf": null,
-    "median_conf": null,
-    "low_conf_count": null,
-    "status": "missing"
+    "mean_conf": 0.47,
+    "median_conf": 0.495,
+    "low_conf_count": 1414,
+    "status": "review"
   },
   {
     "id": "ikm-p02",
     "title": "Birinci Söz",
     "word_count": 666,
-    "mean_conf": null,
-    "median_conf": null,
-    "low_conf_count": null,
-    "status": "missing"
+    "mean_conf": 0.954,
+    "median_conf": 0.993,
+    "low_conf_count": 1,
+    "status": "ok"
   },
   {
     "id": "ikm-p03",
     "title": "İkinci Söz",
     "word_count": 563,
-    "mean_conf": null,
-    "median_conf": null,
-    "low_conf_count": null,
-    "status": "missing"
+    "mean_conf": 0.948,
+    "median_conf": 0.99,
+    "low_conf_count": 5,
+    "status": "ok"
   },
   {
     "id": "ikm-p04",
