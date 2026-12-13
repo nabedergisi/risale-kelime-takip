@@ -1,0 +1,299 @@
+[
+  {
+    "id": "ikm-p01",
+    "title": "Gayet Mühim Bir Sual",
+    "word_count": 1517,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p02",
+    "title": "Birinci Söz",
+    "word_count": 666,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p03",
+    "title": "İkinci Söz",
+    "word_count": 563,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p04",
+    "title": "Üçüncü Söz",
+    "word_count": 648,
+    "mean_conf": 0.939,
+    "median_conf": 0.994,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p05",
+    "title": "Dördüncü Söz",
+    "word_count": 491,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p06",
+    "title": "Beşinci Söz",
+    "word_count": 620,
+    "mean_conf": 0.936,
+    "median_conf": 0.99,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p07",
+    "title": "Altıncı Söz",
+    "word_count": 1252,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p08",
+    "title": "Yedinci Söz",
+    "word_count": 1152,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p09",
+    "title": "Sekizinci Söz",
+    "word_count": 2003,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p10",
+    "title": "On İkinci Söz'den",
+    "word_count": 386,
+    "mean_conf": 0.931,
+    "median_conf": 0.981,
+    "low_conf_count": 2,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p11",
+    "title": "On Üçüncü Söz İkinci Makam",
+    "word_count": 3926,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p12",
+    "title": "On Dördüncü Sözün Hatimesi",
+    "word_count": 464,
+    "mean_conf": 0.926,
+    "median_conf": 0.989,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p13",
+    "title": "On Yedinci Söz",
+    "word_count": 3278,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p14",
+    "title": "Yirmi Üçüncü Söz Birinci Mebhas",
+    "word_count": 2519,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p15",
+    "title": "Yirmi Üçüncü Söz İkinci Mebhas",
+    "word_count": 4085,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p16",
+    "title": "Yirmi Dördüncü Söz Beşinci Dal",
+    "word_count": 2170,
+    "mean_conf": 0.939,
+    "median_conf": 0.988,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p17",
+    "title": "Yirmi Beşinci Söz İkinci Cilve",
+    "word_count": 1476,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p18",
+    "title": "Onuncu Mesele Hatime",
+    "word_count": 632,
+    "mean_conf": 0.944,
+    "median_conf": 0.992,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p19",
+    "title": "Yirmi Altıncı Söz'den",
+    "word_count": 1031,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p20",
+    "title": "Otuzuncu Söz Birinci Maksat",
+    "word_count": 3473,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p21",
+    "title": "Otuz İkinci Söz'den",
+    "word_count": 2219,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p22",
+    "title": "Birinci Lem’a",
+    "word_count": 776,
+    "mean_conf": 0.882,
+    "median_conf": 0.98,
+    "low_conf_count": 49,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p23",
+    "title": "Beşinci Nota",
+    "word_count": 2095,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p24",
+    "title": "Yirmi Dördüncü Lem’a",
+    "word_count": 1203,
+    "mean_conf": 0.947,
+    "median_conf": 0.992,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p25",
+    "title": "Birinci Mektup Dördüncü Sual",
+    "word_count": 532,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p26",
+    "title": "Dokuzuncu Mektup'tan",
+    "word_count": 869,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p27",
+    "title": "Yirmi Dokuzuncu Mektup Beşinci Kısım",
+    "word_count": 931,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p28",
+    "title": "Gençlik Rehberi'nden",
+    "word_count": 965,
+    "mean_conf": 0.954,
+    "median_conf": 0.994,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p29",
+    "title": "Meyve Risalesi İkinci Mesele",
+    "word_count": 955,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p30",
+    "title": "Meyve Risalesi Üçüncü, Dördüncü Mesele",
+    "word_count": 1681,
+    "mean_conf": 0.952,
+    "median_conf": 0.993,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "ikm-p31",
+    "title": "Meyve Risalesi Sekizinci Mesele",
+    "word_count": 1799,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p32",
+    "title": "Elhüccetü’z-zehra İkinci Makam",
+    "word_count": 1096,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "ikm-p33",
+    "title": "Yirmi Dokuzuncu Lem’a İkinci Bab",
+    "word_count": 2004,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  }
+]

@@ -51,6 +51,7 @@ jobs:
             $FORCE_FLAG
 
       - name: Upload aligned shard JSONs
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: aligned-shard-${{ matrix.shard }}
@@ -59,6 +60,7 @@ jobs:
 
   merge-and-push:
     needs: align
+    if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

@@ -138,6 +138,55 @@ def compute_emissions_overlapped(
     return torch.cat(pieces, dim=1)
 
 
+_BANDED_LIB = None
+
+
+def get_banded_ctc_lib():
+    global _BANDED_LIB
+    if _BANDED_LIB is not None:
+        return _BANDED_LIB
+    import ctypes
+    cpp_path = Path(__file__).resolve().parent / "banded_ctc.cpp"
+    so_path = Path(tempfile.gettempdir()) / "libbanded_ctc.so"
+    if not so_path.exists():
+        subprocess.run(["g++", "-O3", "-shared", "-fPIC", str(cpp_path), "-o", str(so_path)], check=True)
+    lib = ctypes.CDLL(str(so_path))
+    lib.banded_forced_align.argtypes = [
+        ctypes.c_void_p, ctypes.c_int, ctypes.c_int,
+        ctypes.c_void_p, ctypes.c_int, ctypes.c_int, ctypes.c_int,
+        ctypes.c_void_p, ctypes.c_void_p,
+    ]
+    lib.banded_forced_align.restype = ctypes.c_int
+    _BANDED_LIB = lib
+    return lib
+
+
+def run_forced_align(emission: Any, targets: Any) -> tuple[Any, Any]:
+    import torch
+    import torchaudio
+    T, C = emission.shape[1], emission.shape[2]
+    L = targets.shape[1]
+    S = 2 * L + 1
+    if T * S <= 400_000_000:
+        aligned_tokens, scores = torchaudio.functional.forced_align(emission, targets, blank=0)
+        return aligned_tokens[0], scores[0].exp()
+
+    # Long chapter: use banded C++ Viterbi CTC aligner (< 800 MB RAM)
+    lib = get_banded_ctc_lib()
+    lp = torch.log_softmax(emission[0].float(), dim=-1).contiguous()
+    tgt = targets[0].to(torch.int32).contiguous()
+    out_path = torch.zeros(T, dtype=torch.int32)
+    out_scores = torch.zeros(T, dtype=torch.float32)
+    band_half = max(3500, int(0.15 * S))
+    rc = lib.banded_forced_align(
+        lp.data_ptr(), T, C, tgt.data_ptr(), L, 0, band_half,
+        out_path.data_ptr(), out_scores.data_ptr(),
+    )
+    if rc != 0:
+        raise RuntimeError(f"banded_forced_align failed with code {rc} (T={T}, L={L}, band_half={band_half})")
+    return out_path, out_scores.exp()
+
+
 def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path, tmp_dir: Path) -> dict:
     import torch
     import torchaudio
@@ -168,8 +217,8 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
 
     emission = compute_emissions_overlapped(model, waveform, sr, device)
     targets = torch.tensor([flat_tokens], dtype=torch.int32)
-    aligned_tokens, scores = torchaudio.functional.forced_align(emission, targets, blank=0)
-    token_spans = torchaudio.functional.merge_tokens(aligned_tokens[0], scores[0].exp())
+    aligned_tokens, scores = run_forced_align(emission, targets)
+    token_spans = torchaudio.functional.merge_tokens(aligned_tokens, scores)
 
     ratio = duration / emission.shape[1]
     result_words = []
