@@ -561,6 +561,24 @@ html, body {
   margin-top: 2px;
 }
 
+.drawer-book-wrap {
+  padding: 10px 14px 0;
+}
+
+.drawer-book-select {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  font-weight: 600;
+  outline: none;
+  cursor: pointer;
+}
+
 .drawer-search-wrap {
   padding: 10px 14px;
   border-bottom: 1px solid var(--border);

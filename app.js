@@ -42,6 +42,9 @@
     closeTocBtn: document.getElementById('closeTocBtn'),
     tocBackdrop: document.getElementById('tocBackdrop'),
     tocDrawer: document.getElementById('tocDrawer'),
+    drawerBookTitle: document.getElementById('drawerBookTitle'),
+    bookSelectWrap: document.getElementById('bookSelectWrap'),
+    bookSelect: document.getElementById('bookSelect'),
     tocSubtitle: document.getElementById('tocSubtitle'),
     tocSearch: document.getElementById('tocSearch'),
     tocList: document.getElementById('tocList'),
@@ -677,11 +680,17 @@
     }
   });
 
-  // Boot
-  async function init() {
-    applyAppearance();
+  let catalog = null;
+  let currentBookId = BOOK_ID;
+
+  async function loadBook(bookId, preferredEpId = null) {
+    const entry =
+      (catalog && catalog.books && catalog.books.find((b) => b.id === bookId)) ||
+      (catalog && catalog.books && catalog.books[0]);
+    const manifestPath = entry ? `./${entry.manifest_path}` : `./books/${bookId}/manifest.json`;
+
     try {
-      const res = await fetch(`./books/${BOOK_ID}/manifest.json`);
+      const res = await fetch(manifestPath);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       manifest = await res.json();
     } catch (err) {
@@ -690,18 +699,63 @@
       return;
     }
 
+    currentBookId = manifest.book_id || bookId;
+    state.lastBookId = currentBookId;
+    saveState();
+
     els.topbarBook.textContent = manifest.title;
+    els.drawerBookTitle.textContent = manifest.title;
     els.chapterEyebrow.textContent = `${manifest.title.toLocaleUpperCase('tr')} · ${manifest.edition}`;
     els.tocSubtitle.textContent = `${manifest.episode_count} Bölüm · ${fmtTime(manifest.total_duration_sec)}`;
+    if (els.bookSelect) els.bookSelect.value = currentBookId;
 
-    const hashId = location.hash.replace(/^#/, '');
     const initialId =
-      (hashId && manifest.episodes.some((e) => e.id === hashId) && hashId) ||
+      (preferredEpId && manifest.episodes.some((e) => e.id === preferredEpId) && preferredEpId) ||
       (state.lastEpId && manifest.episodes.some((e) => e.id === state.lastEpId) && state.lastEpId) ||
-      'ikm-p02'; // Start with Birinci Söz by default if first visit!
+      (currentBookId === 'ikm' ? 'ikm-p02' : manifest.episodes[0].id);
 
+    els.tocSearch.value = '';
     renderToc();
     loadEpisode(initialId, { autoplay: false });
+  }
+
+  if (els.bookSelect) {
+    els.bookSelect.addEventListener('change', () => {
+      loadBook(els.bookSelect.value);
+    });
+  }
+
+  // Boot
+  async function init() {
+    applyAppearance();
+    try {
+      const res = await fetch('./books/index.json');
+      if (res.ok) {
+        catalog = await res.json();
+        if (catalog.books && catalog.books.length > 1 && els.bookSelect && els.bookSelectWrap) {
+          els.bookSelect.innerHTML = '';
+          catalog.books.forEach((b) => {
+            const opt = document.createElement('option');
+            opt.value = b.id;
+            opt.textContent = `${b.title} (${b.episode_count} bölüm)`;
+            els.bookSelect.appendChild(opt);
+          });
+          els.bookSelectWrap.hidden = false;
+        }
+      }
+    } catch {
+      // Fallback to single book
+    }
+
+    const hashId = location.hash.replace(/^#/, '');
+    const hashBook = hashId ? hashId.split('-p')[0] : null;
+    const validBooks = (catalog && catalog.books) ? catalog.books.map((b) => b.id) : [BOOK_ID];
+    const initialBook =
+      (hashBook && validBooks.includes(hashBook) && hashBook) ||
+      (state.lastBookId && validBooks.includes(state.lastBookId) && state.lastBookId) ||
+      validBooks[0];
+
+    await loadBook(initialBook, hashId || null);
   }
 
   init();

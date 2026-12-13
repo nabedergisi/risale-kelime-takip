@@ -1,0 +1,13 @@
+{
+  "books": [
+    {
+      "id": "ikm",
+      "title": "İman ve Küfür Muvazeneleri",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 33,
+      "total_duration_sec": 26973,
+      "manifest_path": "books/ikm/manifest.json"
+    }
+  ]
+}
