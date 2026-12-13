@@ -1,0 +1,292 @@
+#!/usr/bin/env python3
+"""GPU/CPU Forced Alignment pipeline for Risale-i Nur books using Meta MMS-300M (torchaudio.pipelines.MMS_FA).
+
+Usage:
+  python scripts/align_book.py --book ikm
+  python scripts/align_book.py --book ikm --episodes ikm-p01 ikm-p02
+  python scripts/align_book.py --book ikm --force
+"""
+import argparse
+import array
+import json
+import re
+import subprocess
+import tempfile
+import time
+import unicodedata
+import urllib.request
+import wave
+from pathlib import Path
+
+import torch
+import torchaudio
+
+ARABIC_MAP = {
+    'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'a', 'ٱ': 'a',
+    'ب': 'b', 'ت': 't', 'ث': 's', 'ج': 'c', 'ح': 'h',
+    'خ': 'h', 'د': 'd', 'ذ': 'z', 'ر': 'r', 'ز': 'z',
+    'س': 's', 'ش': 's', 'ص': 's', 'ض': 'd', 'ط': 't',
+    'ظ': 'z', 'ع': 'a', 'غ': 'g', 'ف': 'f', 'ق': 'k',
+    'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h',
+    'ة': 'e', 'و': 'u', 'ي': 'i', 'ى': 'a', '۪': 'i',
+    'ء': '', 'ئ': 'i', 'ؤ': 'u',
+    'َ': 'e', 'ُ': 'u', 'ِ': 'i', 'ً': 'en', 'ٌ': 'un', 'ٍ': 'in',
+    'ٰ': 'a', 'ٓ': '', 'ْ': '', 'ّ': '',
+}
+
+TR_MAP = str.maketrans({
+    'ç': 'c', 'ğ': 'g', 'ı': 'i', 'İ': 'i', 'I': 'i',
+    'ö': 'o', 'ş': 's', 'ü': 'u',
+    'â': 'a', 'î': 'i', 'û': 'u', 'à': 'a', 'ù': 'u',
+    'ê': 'e', 'ô': 'o',
+    '‑': '-', '–': '-', '—': '-',
+})
+
+ABBREV_MAP = {
+    '(as)': 'aleyhisselam',
+    '(a.s.)': 'aleyhisselam',
+    '(as.)': 'aleyhisselam',
+    '(asm)': 'aleyhissalatu vesselam',
+    '(a.s.m.)': 'aleyhissalatu vesselam',
+    '(ra)': 'radiyallahu anh',
+    '(r.a.)': 'radiyallahu anh',
+    '(rh)': 'rahimehullah',
+    '(r.h.)': 'rahimehullah',
+    '﷽': 'bismillahirrahmanirrahim',
+}
+
+
+def romanize_word(word: str, allowed_chars: set) -> str:
+    w = word.strip()
+    low = w.lower().rstrip('.,;:!?')
+    if low in ABBREV_MAP:
+        res = ABBREV_MAP[low]
+    elif any('\u0600' <= ch <= '\u06ff' or '\ufb50' <= ch <= '\ufdff' for ch in w):
+        res = ''.join(ARABIC_MAP.get(ch, '') for ch in w)
+    else:
+        w = w.translate(TR_MAP).lower()
+        w = unicodedata.normalize('NFKD', w)
+        res = ''.join(ch for ch in w if ch in allowed_chars)
+
+    res = ''.join(ch for ch in res if ch in allowed_chars)
+    return res if res else '*'
+
+
+def download_audio(url: str, dst: Path):
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=120) as resp, open(dst, "wb") as f:
+        while True:
+            chunk = resp.read(1024 * 256)
+            if not chunk:
+                break
+            f.write(chunk)
+
+
+def mp3_to_16k_tensor(mp3_path: Path, wav_path: Path) -> tuple[torch.Tensor, int]:
+    subprocess.run(
+        ["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3_path), "-ac", "1", "-ar", "16000", str(wav_path)],
+        check=True,
+    )
+    with wave.open(str(wav_path), "rb") as wf:
+        sr = wf.getframerate()
+        raw_bytes = wf.readframes(wf.getnframes())
+    samples = array.array("h")
+    samples.frombytes(raw_bytes)
+    waveform = torch.tensor(samples, dtype=torch.float32).unsqueeze(0) / 32768.0
+    return waveform, sr
+
+
+def compute_emissions_overlapped(
+    model, waveform: torch.Tensor, sr: int, device: torch.device,
+    chunk_sec: float = 30.0, overlap_sec: float = 2.0
+) -> torch.Tensor:
+    """Compute acoustic emissions in overlapped chunks and trim edges to avoid boundary artifacts."""
+    total_samples = waveform.shape[1]
+    chunk_samples = int(chunk_sec * sr)
+    overlap_samples = int(overlap_sec * sr)
+
+    if total_samples <= chunk_samples:
+        with torch.inference_mode():
+            em, _ = model(waveform.to(device))
+        return em.cpu()
+
+    step_samples = chunk_samples - 2 * overlap_samples
+    pieces = []
+    pos = 0
+    while pos < total_samples:
+        win_start = max(0, pos - overlap_samples)
+        win_end = min(total_samples, pos + step_samples + overlap_samples)
+        chunk = waveform[:, win_start:win_end]
+        if chunk.shape[1] < 400:
+            break
+        with torch.inference_mode():
+            em, _ = model(chunk.to(device))
+        em = em.cpu()
+
+        # Trim overlapped left/right frames proportionally
+        n_frames = em.shape[1]
+        win_len = win_end - win_start
+        keep_start_s = pos - win_start
+        keep_end_s = min(total_samples, pos + step_samples) - win_start
+        f_start = int(round(n_frames * (keep_start_s / win_len)))
+        f_end = int(round(n_frames * (keep_end_s / win_len)))
+        if f_end > f_start:
+            pieces.append(em[:, f_start:f_end, :])
+
+        pos += step_samples
+
+    return torch.cat(pieces, dim=1)
+
+
+def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path, tmp_dir: Path) -> dict:
+    t0 = time.time()
+    mp3_path = tmp_dir / f"{ep['id']}.mp3"
+    wav_path = tmp_dir / f"{ep['id']}.16k.wav"
+
+    download_audio(ep["audio_url"], mp3_path)
+    waveform, sr = mp3_to_16k_tensor(mp3_path, wav_path)
+    duration = waveform.shape[1] / sr
+
+    raw_text = (repo_root / ep["text_path"]).read_text(encoding="utf-8").strip()
+    paragraphs = [p.strip() for p in re.split(r"\n\s*\n", raw_text) if p.strip()]
+
+    words_meta = []
+    tokens_per_word = []
+    flat_tokens = []
+
+    for p_idx, para in enumerate(paragraphs):
+        for w in para.split():
+            rom = romanize_word(w, allowed)
+            toks = [dictionary[c] for c in rom if c in dictionary]
+            if not toks:
+                toks = [dictionary["*"]]
+            words_meta.append({"p": p_idx, "text": w})
+            tokens_per_word.append(len(toks))
+            flat_tokens.extend(toks)
+
+    emission = compute_emissions_overlapped(model, waveform, sr, device)
+    targets = torch.tensor([flat_tokens], dtype=torch.int32)
+    aligned_tokens, scores = torchaudio.functional.forced_align(emission, targets, blank=0)
+    token_spans = torchaudio.functional.merge_tokens(aligned_tokens[0], scores[0].exp())
+
+    ratio = duration / emission.shape[1]
+    result_words = []
+    span_idx = 0
+    for meta, n_toks in zip(words_meta, tokens_per_word):
+        word_spans = token_spans[span_idx:span_idx + n_toks]
+        span_idx += n_toks
+        start_s = round(word_spans[0].start * ratio, 3)
+        end_s = round(word_spans[-1].end * ratio, 3)
+        conf = round(sum(s.score for s in word_spans) / len(word_spans), 3)
+        result_words.append({
+            "p": meta["p"],
+            "text": meta["text"],
+            "start": start_s,
+            "end": end_s,
+            "conf": conf,
+        })
+
+    confs = sorted(w["conf"] for w in result_words)
+    mean_conf = round(sum(confs) / len(confs), 3) if confs else 0.0
+    median_conf = round(confs[len(confs) // 2], 3) if confs else 0.0
+    low_conf_count = sum(1 for c in confs if c < 0.5)
+
+    # Clean up temp audio immediately to save disk
+    mp3_path.unlink(missing_ok=True)
+    wav_path.unlink(missing_ok=True)
+
+    return {
+        "id": ep["id"],
+        "index": ep["index"],
+        "title": ep["title"],
+        "audio_url": ep["audio_url"],
+        "duration": round(duration, 2),
+        "word_count": len(result_words),
+        "mean_conf": mean_conf,
+        "median_conf": median_conf,
+        "low_conf_count": low_conf_count,
+        "elapsed_sec": round(time.time() - t0, 1),
+        "paragraphs": len(paragraphs),
+        "words": result_words,
+    }
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--book", default="ikm", help="Book ID under books/<book>")
+    parser.add_argument("--episodes", nargs="*", help="Optional subset of episode IDs (e.g. ikm-p01 ikm-p02)")
+    parser.add_argument("--force", action="store_true", help="Re-align even if output JSON exists")
+    args = parser.parse_args()
+
+    repo_root = Path(__file__).resolve().parent.parent
+    book_dir = repo_root / "books" / args.book
+    manifest = json.loads((book_dir / "manifest.json").read_text(encoding="utf-8"))
+
+    device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+    print(f"Using device: {device}", flush=True)
+
+    t_load = time.time()
+    bundle = torchaudio.pipelines.MMS_FA
+    model = bundle.get_model().to(device)
+    model.eval()
+    dictionary = bundle.get_dict()
+    allowed = set(dictionary.keys()) - {"-", "*"}
+    print(f"Loaded MMS_FA model in {time.time() - t_load:.1f}s", flush=True)
+
+    episodes = manifest["episodes"]
+    if args.episodes:
+        wanted = set(args.episodes)
+        episodes = [e for e in episodes if e["id"] in wanted]
+
+    report = []
+    with tempfile.TemporaryDirectory() as tmp_str:
+        tmp_dir = Path(tmp_str)
+        for ep in episodes:
+            out_path = repo_root / ep["aligned_path"]
+            out_path.parent.mkdir(parents=True, exist_ok=True)
+            if out_path.exists() and not args.force:
+                existing = json.loads(out_path.read_text(encoding="utf-8"))
+                print(
+                    f"[SKIP] {ep['id']} | already aligned | mean={existing.get('mean_conf')} median={existing.get('median_conf')}",
+                    flush=True,
+                )
+                report.append({
+                    "id": ep["id"],
+                    "title": ep["title"],
+                    "mean_conf": existing.get("mean_conf"),
+                    "median_conf": existing.get("median_conf"),
+                    "low_conf_count": existing.get("low_conf_count"),
+                    "word_count": existing.get("word_count"),
+                    "status": "ok" if (existing.get("mean_conf", 0) >= 0.8) else "review",
+                })
+                continue
+
+            print(f"[RUN ] {ep['id']} | {ep['title']} ({ep['duration_str']})...", flush=True)
+            data = align_episode(model, dictionary, allowed, device, ep, repo_root, tmp_dir)
+            out_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
+            status = "ok" if data["mean_conf"] >= 0.8 else "review"
+            print(
+                f"[DONE] {ep['id']} | {data['elapsed_sec']}s | words={data['word_count']} | "
+                f"mean={data['mean_conf']:.3f} median={data['median_conf']:.3f} low(<0.5)={data['low_conf_count']} [{status}]",
+                flush=True,
+            )
+            report.append({
+                "id": ep["id"],
+                "title": ep["title"],
+                "mean_conf": data["mean_conf"],
+                "median_conf": data["median_conf"],
+                "low_conf_count": data["low_conf_count"],
+                "word_count": data["word_count"],
+                "status": status,
+            })
+
+    (book_dir / "quality_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    ok_cnt = sum(1 for r in report if r["status"] == "ok")
+    rev_cnt = len(report) - ok_cnt
+    print(f"\nQuality report saved. OK: {ok_cnt}, Needs review: {rev_cnt}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

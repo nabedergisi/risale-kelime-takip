@@ -1,0 +1,476 @@
+{
+  "book_id": "ikm",
+  "title": "İman ve Küfür Muvazeneleri",
+  "edition": "RNK Neşriyat",
+  "speaker": "Abdullah Köseoğlu",
+  "source_podcast_xml": "https://radyo.rnk.com.tr/api/podcastler/ikm.xml",
+  "episode_count": 33,
+  "total_duration_sec": 27316,
+  "episodes": [
+    {
+      "id": "ikm-p01",
+      "index": 1,
+      "title": "Gayet Mühim Bir Sual",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p01-gayet-muhim-bir-sual-koseoglu.mp3",
+      "duration_sec": 862,
+      "duration_str": "00:14:22",
+      "text_path": "books/ikm/texts/ikm-p01.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p01.json",
+      "word_count": 1517,
+      "erisale_slugs": [
+        "gayet-muhim-bir-suale-verilen-cok-ehemmiyetli-bir-cevab"
+      ]
+    },
+    {
+      "id": "ikm-p02",
+      "index": 2,
+      "title": "Birinci Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p02-birinci-soz-koseoglu.mp3",
+      "duration_sec": 362,
+      "duration_str": "00:06:02",
+      "text_path": "books/ikm/texts/ikm-p02.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p02.json",
+      "word_count": 666,
+      "erisale_slugs": [
+        "birinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p03",
+      "index": 3,
+      "title": "İkinci Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p03-ikinci-soz-koseoglu.mp3",
+      "duration_sec": 309,
+      "duration_str": "00:05:09",
+      "text_path": "books/ikm/texts/ikm-p03.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p03.json",
+      "word_count": 563,
+      "erisale_slugs": [
+        "ikinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p04",
+      "index": 4,
+      "title": "Üçüncü Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p04-ucuncu-soz-koseoglu.mp3",
+      "duration_sec": 335,
+      "duration_str": "00:05:35",
+      "text_path": "books/ikm/texts/ikm-p04.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p04.json",
+      "word_count": 648,
+      "erisale_slugs": [
+        "ucuncu-soz"
+      ]
+    },
+    {
+      "id": "ikm-p05",
+      "index": 5,
+      "title": "Dördüncü Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p05-dorduncu-soz-koseoglu.mp3",
+      "duration_sec": 235,
+      "duration_str": "00:03:55",
+      "text_path": "books/ikm/texts/ikm-p05.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p05.json",
+      "word_count": 491,
+      "erisale_slugs": [
+        "dorduncu-soz"
+      ]
+    },
+    {
+      "id": "ikm-p06",
+      "index": 6,
+      "title": "Beşinci Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p06-besinci-soz-koseoglu.mp3",
+      "duration_sec": 323,
+      "duration_str": "00:05:23",
+      "text_path": "books/ikm/texts/ikm-p06.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p06.json",
+      "word_count": 620,
+      "erisale_slugs": [
+        "besinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p07",
+      "index": 7,
+      "title": "Altıncı Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p07-altinci-soz-koseoglu.mp3",
+      "duration_sec": 672,
+      "duration_str": "00:11:12",
+      "text_path": "books/ikm/texts/ikm-p07.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p07.json",
+      "word_count": 1252,
+      "erisale_slugs": [
+        "altinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p08",
+      "index": 8,
+      "title": "Yedinci Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p08-yedinci-soz-koseoglu.mp3",
+      "duration_sec": 620,
+      "duration_str": "00:10:20",
+      "text_path": "books/ikm/texts/ikm-p08.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p08.json",
+      "word_count": 1152,
+      "erisale_slugs": [
+        "yedinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p09",
+      "index": 9,
+      "title": "Sekizinci Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p09-sekizinci-soz-koseoglu.mp3",
+      "duration_sec": 985,
+      "duration_str": "00:16:25",
+      "text_path": "books/ikm/texts/ikm-p09.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p09.json",
+      "word_count": 2003,
+      "erisale_slugs": [
+        "sekizinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p10",
+      "index": 10,
+      "title": "On İkinci Söz'den",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p10-onikinci-sozden-koseoglu.mp3",
+      "duration_sec": 232,
+      "duration_str": "00:03:52",
+      "text_path": "books/ikm/texts/ikm-p10.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p10.json",
+      "word_count": 386,
+      "erisale_slugs": [
+        "onikinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p11",
+      "index": 11,
+      "title": "On Üçüncü Söz İkinci Makam",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p11-onucuncu-soz-ikinci-makam-koseoglu.mp3",
+      "duration_sec": 2057,
+      "duration_str": "00:34:17",
+      "text_path": "books/ikm/texts/ikm-p11.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p11.json",
+      "word_count": 3926,
+      "erisale_slugs": [
+        "onucuncu-sozun-ikinci-makami"
+      ]
+    },
+    {
+      "id": "ikm-p12",
+      "index": 12,
+      "title": "On Dördüncü Sözün Hatimesi",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p12-ondorduncu-sozun-hatimesi-koseoglu.mp3",
+      "duration_sec": 254,
+      "duration_str": "00:04:14",
+      "text_path": "books/ikm/texts/ikm-p12.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p12.json",
+      "word_count": 464,
+      "erisale_slugs": [
+        "ondorduncu-sozun-hatimesi-gafil-kafaya-bir-tokmak-ve-bir-ders-i-ibrettir"
+      ]
+    },
+    {
+      "id": "ikm-p13",
+      "index": 13,
+      "title": "On Yedinci Söz",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p13-onyedinci-soz-koseoglu.mp3",
+      "duration_sec": 1741,
+      "duration_str": "00:29:01",
+      "text_path": "books/ikm/texts/ikm-p13.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p13.json",
+      "word_count": 3278,
+      "erisale_slugs": [
+        "onyedinci-soz"
+      ]
+    },
+    {
+      "id": "ikm-p14",
+      "index": 14,
+      "title": "Yirmi Üçüncü Söz Birinci Mebhas",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p14-yirmiucuncu-soz-birinci-mebhas-koseoglu.mp3",
+      "duration_sec": 1394,
+      "duration_str": "00:23:14",
+      "text_path": "books/ikm/texts/ikm-p14.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p14.json",
+      "word_count": 2519,
+      "erisale_slugs": [
+        "yirmiucuncu-soz-birinci-mebhas"
+      ]
+    },
+    {
+      "id": "ikm-p15",
+      "index": 15,
+      "title": "Yirmi Üçüncü Söz İkinci Mebhas",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p15-yirmiucuncu-soz-ikinci-mebhas-koseoglu.mp3",
+      "duration_sec": 2142,
+      "duration_str": "00:35:42",
+      "text_path": "books/ikm/texts/ikm-p15.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p15.json",
+      "word_count": 4085,
+      "erisale_slugs": [
+        "yirmiucuncu-soz-ikinci-mebhas"
+      ]
+    },
+    {
+      "id": "ikm-p16",
+      "index": 16,
+      "title": "Yirmi Dördüncü Söz Beşinci Dal",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p16-yirmidorduncu-soz-besinci-dal-koseoglu.mp3",
+      "duration_sec": 1206,
+      "duration_str": "00:20:06",
+      "text_path": "books/ikm/texts/ikm-p16.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p16.json",
+      "word_count": 2170,
+      "erisale_slugs": [
+        "yirmidorduncu-sozden-besinci-dal"
+      ]
+    },
+    {
+      "id": "ikm-p17",
+      "index": 17,
+      "title": "Yirmi Beşinci Söz İkinci Cilve",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p17-yirmibesinci-soz-ikinci-cilve-koseoglu.mp3",
+      "duration_sec": 935,
+      "duration_str": "00:15:35",
+      "text_path": "books/ikm/texts/ikm-p17.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p17.json",
+      "word_count": 1476,
+      "erisale_slugs": [
+        "yirmibesinci-sozden-ikinci-cilve"
+      ]
+    },
+    {
+      "id": "ikm-p18",
+      "index": 18,
+      "title": "Onuncu Mesele Hatime",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p18-onuncu-mesele-hatime-koseoglu.mp3",
+      "duration_sec": 380,
+      "duration_str": "00:06:20",
+      "text_path": "books/ikm/texts/ikm-p18.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p18.json",
+      "word_count": 632,
+      "erisale_slugs": [
+        "meyve-risalesinden-bir-hatime"
+      ]
+    },
+    {
+      "id": "ikm-p19",
+      "index": 19,
+      "title": "Yirmi Altıncı Söz'den",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p19-yirmialtici-sozden-koseoglu.mp3",
+      "duration_sec": 586,
+      "duration_str": "00:09:46",
+      "text_path": "books/ikm/texts/ikm-p19.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p19.json",
+      "word_count": 1031,
+      "erisale_slugs": [
+        "yirmialtinci-sozden-ucuncu-mebhasin-sonu-ve-dorduncu-mebhas",
+        "yirmialtinci-sozden-hatime"
+      ]
+    },
+    {
+      "id": "ikm-p20",
+      "index": 20,
+      "title": "Otuzuncu Söz Birinci Maksat",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p20-otuzuncu-soz-birinci-maksat-koseoglu.mp3",
+      "duration_sec": 2055,
+      "duration_str": "00:34:15",
+      "text_path": "books/ikm/texts/ikm-p20.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p20.json",
+      "word_count": 3473,
+      "erisale_slugs": [
+        "otuzuncu-sozden-birinci-maksad"
+      ]
+    },
+    {
+      "id": "ikm-p21",
+      "index": 21,
+      "title": "Otuz İkinci Söz'den",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p21-otuzikinci-sozden-koseoglu.mp3",
+      "duration_sec": 1204,
+      "duration_str": "00:20:04",
+      "text_path": "books/ikm/texts/ikm-p21.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p21.json",
+      "word_count": 2219,
+      "erisale_slugs": [
+        "otuzikinci-sozden-ikinci-noktanin-ikinci-mebhasi"
+      ]
+    },
+    {
+      "id": "ikm-p22",
+      "index": 22,
+      "title": "Birinci Lem’a",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p22-birinci-lema-koseoglu.mp3",
+      "duration_sec": 438,
+      "duration_str": "00:07:18",
+      "text_path": "books/ikm/texts/ikm-p22.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p22.json",
+      "word_count": 776,
+      "erisale_slugs": [
+        "birinci-lema"
+      ]
+    },
+    {
+      "id": "ikm-p23",
+      "index": 23,
+      "title": "Beşinci Nota",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p23-besinci-nota-koseoglu.mp3",
+      "duration_sec": 1156,
+      "duration_str": "00:19:16",
+      "text_path": "books/ikm/texts/ikm-p23.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p23.json",
+      "word_count": 2095,
+      "erisale_slugs": [
+        "onyedinci-lemadan-besinci-nota"
+      ]
+    },
+    {
+      "id": "ikm-p24",
+      "index": 24,
+      "title": "Yirmi Dördüncü Lem’a",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p24-yirmidorduncu-lema-koseoglu.mp3",
+      "duration_sec": 736,
+      "duration_str": "00:12:16",
+      "text_path": "books/ikm/texts/ikm-p24.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p24.json",
+      "word_count": 1203,
+      "erisale_slugs": [
+        "yirmidorduncu-lema-tesettur-risalesi"
+      ]
+    },
+    {
+      "id": "ikm-p25",
+      "index": 25,
+      "title": "Birinci Mektup Dördüncü Sual",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p25-birinci-mektup-dorduncu-sual-koseoglu.mp3",
+      "duration_sec": 287,
+      "duration_str": "00:04:47",
+      "text_path": "books/ikm/texts/ikm-p25.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p25.json",
+      "word_count": 532,
+      "erisale_slugs": [
+        "birinci-mektubun-dorduncu-suali"
+      ]
+    },
+    {
+      "id": "ikm-p26",
+      "index": 26,
+      "title": "Dokuzuncu Mektup'tan",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p26-dokuzuncu-mektuptan-koseoglu.mp3",
+      "duration_sec": 469,
+      "duration_str": "00:07:49",
+      "text_path": "books/ikm/texts/ikm-p26.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p26.json",
+      "word_count": 869,
+      "erisale_slugs": [
+        "dokuzuncu-mektubun-ucuncu-kismi"
+      ]
+    },
+    {
+      "id": "ikm-p27",
+      "index": 27,
+      "title": "Yirmi Dokuzuncu Mektup Beşinci Kısım",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p27-yirmidokuzuncu-mektup-besinci-kisim-koseoglu.mp3",
+      "duration_sec": 511,
+      "duration_str": "00:08:31",
+      "text_path": "books/ikm/texts/ikm-p27.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p27.json",
+      "word_count": 931,
+      "erisale_slugs": [
+        "yirmidokuzuncu-mektubdan-besinci-risale-olan-besinci-kisim"
+      ]
+    },
+    {
+      "id": "ikm-p28",
+      "index": 28,
+      "title": "Gençlik Rehberi'nden",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p28-genclik-rehberinden-koseoglu.mp3",
+      "duration_sec": 593,
+      "duration_str": "00:09:53",
+      "text_path": "books/ikm/texts/ikm-p28.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p28.json",
+      "word_count": 965,
+      "erisale_slugs": [
+        "bir-zaman-eskisehir-hapishanesinin-penceresinde-oturmustum",
+        "birden-ihtar-edilen-bir-mesele-i-muhimme"
+      ]
+    },
+    {
+      "id": "ikm-p29",
+      "index": 29,
+      "title": "Meyve Risalesi İkinci Mesele",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p29-meyve-ikinci-mesele-koseoglu.mp3",
+      "duration_sec": 521,
+      "duration_str": "00:08:41",
+      "text_path": "books/ikm/texts/ikm-p29.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p29.json",
+      "word_count": 955,
+      "erisale_slugs": [
+        "meyve-risalesinden-ikinci-meselenin-hulasasi"
+      ]
+    },
+    {
+      "id": "ikm-p30",
+      "index": 30,
+      "title": "Meyve Risalesi Üçüncü, Dördüncü Mesele",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p30-meyve-ucuncu-dorduncu-mesele-koseoglu.mp3",
+      "duration_sec": 921,
+      "duration_str": "00:15:21",
+      "text_path": "books/ikm/texts/ikm-p30.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p30.json",
+      "word_count": 1681,
+      "erisale_slugs": [
+        "meyve-risalesinden-ucuncu-mesele",
+        "meyve-risalesinden-dorduncu-mesele"
+      ]
+    },
+    {
+      "id": "ikm-p31",
+      "index": 31,
+      "title": "Meyve Risalesi Sekizinci Mesele",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p31-meyve-sekizinci-mesele-koseoglu.mp3",
+      "duration_sec": 1000,
+      "duration_str": "00:16:40",
+      "text_path": "books/ikm/texts/ikm-p31.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p31.json",
+      "word_count": 1799,
+      "erisale_slugs": [
+        "meyve-risalesinden-sekizinci-meselenin-bir-hulasasi"
+      ]
+    },
+    {
+      "id": "ikm-p32",
+      "index": 32,
+      "title": "Elhüccetü’z-zehra İkinci Makam",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p32-elhuccetuzzehra-ikinci-makam-koseoglu.mp3",
+      "duration_sec": 635,
+      "duration_str": "00:10:35",
+      "text_path": "books/ikm/texts/ikm-p32.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p32.json",
+      "word_count": 1096,
+      "erisale_slugs": [
+        "el-huccetuz-zehranin-ikinci-makami"
+      ]
+    },
+    {
+      "id": "ikm-p33",
+      "index": 33,
+      "title": "Yirmi Dokuzuncu Lem’a İkinci Bab",
+      "audio_url": "https://www.rnknesriyat.com/kulliyatseslisayfalar/risalesesyeni/ikm/ikm-p33-yirmidokuzuncu-lema-ikinci-bab-koseoglu.mp3",
+      "duration_sec": 1160,
+      "duration_str": "00:19:20",
+      "text_path": "books/ikm/texts/ikm-p33.txt",
+      "aligned_path": "books/ikm/aligned/ikm-p33.json",
+      "word_count": 2004,
+      "erisale_slugs": [
+        "yirmidokuzuncu-lemadan-ikinci-bab"
+      ]
+    }
+  ]
+}
