@@ -172,8 +172,9 @@ def run_forced_align(emission: Any, targets: Any) -> tuple[Any, Any]:
         return aligned_tokens[0], scores[0].exp()
 
     # Long chapter: use banded C++ Viterbi CTC aligner (< 800 MB RAM)
+    # Note: MMS_FA emissions are already log-softmax (with star_dim=0.0), so do NOT re-apply log_softmax.
     lib = get_banded_ctc_lib()
-    lp = torch.log_softmax(emission[0].float(), dim=-1).contiguous()
+    lp = emission[0].float().contiguous()
     tgt = targets[0].to(torch.int32).contiguous()
     out_path = torch.zeros(T, dtype=torch.int32)
     out_scores = torch.zeros(T, dtype=torch.float32)
