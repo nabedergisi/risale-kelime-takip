@@ -1,0 +1,89 @@
+name: Align Book (Parallel Shards)
+
+on:
+  workflow_dispatch:
+    inputs:
+      book:
+        description: "Book ID under books/<book>"
+        required: true
+        default: "ikm"
+      force:
+        description: "Re-align already aligned episodes"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  align:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ffmpeg & CPU PyTorch/Torchaudio
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          pip install --quiet --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+
+      - name: Run forced alignment (shard ${{ matrix.shard }}/6)
+        run: |
+          FORCE_FLAG=""
+          if [ "${{ inputs.force }}" = "true" ]; then
+            FORCE_FLAG="--force"
+          fi
+          python3 scripts/align_book.py \
+            --book "${{ inputs.book || 'ikm' }}" \
+            --shard-index "${{ matrix.shard }}" \
+            --shard-total 6 \
+            $FORCE_FLAG
+
+      - name: Upload aligned shard JSONs
+        uses: actions/upload-artifact@v4
+        with:
+          name: aligned-shard-${{ matrix.shard }}
+          path: books/${{ inputs.book || 'ikm' }}/aligned/*.json
+          if-no-files-found: warn
+
+  merge-and-push:
+    needs: align
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Download all shard artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: aligned-shard-*
+          path: books/${{ inputs.book || 'ikm' }}/aligned
+          merge-multiple: true
+
+      - name: Rebuild quality report
+        run: |
+          python3 scripts/align_book.py --book "${{ inputs.book || 'ikm' }}" --merge-report
+          cat "books/${{ inputs.book || 'ikm' }}/quality_report.json"
+
+      - name: Commit and push aligned JSONs
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add "books/${{ inputs.book || 'ikm' }}/aligned" "books/${{ inputs.book || 'ikm' }}/quality_report.json"
+          if git diff --cached --quiet; then
+            echo "No new aligned files to commit."
+          else
+            git commit -m "Align ${{ inputs.book || 'ikm' }} chapters via GitHub Actions"
+            git push origin HEAD:main
+          fi

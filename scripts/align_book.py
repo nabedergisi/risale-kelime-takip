@@ -17,9 +17,7 @@ import unicodedata
 import urllib.request
 import wave
 from pathlib import Path
-
-import torch
-import torchaudio
+from typing import Any
 
 ARABIC_MAP = {
     'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'a', 'ٱ': 'a',
@@ -82,7 +80,8 @@ def download_audio(url: str, dst: Path):
             f.write(chunk)
 
 
-def mp3_to_16k_tensor(mp3_path: Path, wav_path: Path) -> tuple[torch.Tensor, int]:
+def mp3_to_16k_tensor(mp3_path: Path, wav_path: Path) -> tuple[Any, int]:
+    import torch
     subprocess.run(
         ["ffmpeg", "-y", "-loglevel", "error", "-i", str(mp3_path), "-ac", "1", "-ar", "16000", str(wav_path)],
         check=True,
@@ -97,10 +96,11 @@ def mp3_to_16k_tensor(mp3_path: Path, wav_path: Path) -> tuple[torch.Tensor, int
 
 
 def compute_emissions_overlapped(
-    model, waveform: torch.Tensor, sr: int, device: torch.device,
+    model, waveform: Any, sr: int, device: Any,
     chunk_sec: float = 30.0, overlap_sec: float = 2.0
-) -> torch.Tensor:
+) -> Any:
     """Compute acoustic emissions in overlapped chunks and trim edges to avoid boundary artifacts."""
+    import torch
     total_samples = waveform.shape[1]
     chunk_samples = int(chunk_sec * sr)
     overlap_samples = int(overlap_sec * sr)
@@ -139,6 +139,8 @@ def compute_emissions_overlapped(
 
 
 def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path, tmp_dir: Path) -> dict:
+    import torch
+    import torchaudio
     t0 = time.time()
     mp3_path = tmp_dir / f"{ep['id']}.mp3"
     wav_path = tmp_dir / f"{ep['id']}.16k.wav"
@@ -211,10 +213,44 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
     }
 
 
+def build_report(book_dir: Path, manifest: dict, repo_root: Path) -> list[dict]:
+    report = []
+    for ep in manifest["episodes"]:
+        out_path = repo_root / ep["aligned_path"]
+        if not out_path.exists():
+            report.append({
+                "id": ep["id"],
+                "title": ep["title"],
+                "word_count": ep["word_count"],
+                "mean_conf": None,
+                "median_conf": None,
+                "low_conf_count": None,
+                "status": "missing",
+            })
+            continue
+        d = json.loads(out_path.read_text(encoding="utf-8"))
+        report.append({
+            "id": ep["id"],
+            "title": ep["title"],
+            "word_count": d.get("word_count"),
+            "mean_conf": d.get("mean_conf"),
+            "median_conf": d.get("median_conf"),
+            "low_conf_count": d.get("low_conf_count"),
+            "status": "ok" if (d.get("mean_conf") or 0) >= 0.8 else "review",
+        })
+    (book_dir / "quality_report.json").write_text(
+        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    return report
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--book", default="ikm", help="Book ID under books/<book>")
     parser.add_argument("--episodes", nargs="*", help="Optional subset of episode IDs (e.g. ikm-p01 ikm-p02)")
+    parser.add_argument("--shard-index", type=int, default=0, help="Shard index (0-based) for parallel runs")
+    parser.add_argument("--shard-total", type=int, default=1, help="Total number of parallel shards")
+    parser.add_argument("--merge-report", action="store_true", help="Only rebuild quality_report.json from existing JSONs")
     parser.add_argument("--force", action="store_true", help="Re-align even if output JSON exists")
     args = parser.parse_args()
 
@@ -222,8 +258,19 @@ def main():
     book_dir = repo_root / "books" / args.book
     manifest = json.loads((book_dir / "manifest.json").read_text(encoding="utf-8"))
 
+    if args.merge_report:
+        report = build_report(book_dir, manifest, repo_root)
+        ok_cnt = sum(1 for r in report if r["status"] == "ok")
+        rev_cnt = sum(1 for r in report if r["status"] == "review")
+        miss_cnt = sum(1 for r in report if r["status"] == "missing")
+        print(f"Merged report: OK={ok_cnt}, Review={rev_cnt}, Missing={miss_cnt}", flush=True)
+        return
+
+    import torch
+    import torchaudio
+
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Using device: {device}", flush=True)
+    print(f"Using device: {device} (shard {args.shard_index + 1}/{args.shard_total})", flush=True)
 
     t_load = time.time()
     bundle = torchaudio.pipelines.MMS_FA
@@ -237,8 +284,11 @@ def main():
     if args.episodes:
         wanted = set(args.episodes)
         episodes = [e for e in episodes if e["id"] in wanted]
+    elif args.shard_total > 1:
+        episodes = [e for i, e in enumerate(episodes) if i % args.shard_total == args.shard_index]
 
-    report = []
+    print(f"Assigned {len(episodes)} episodes: {[e['id'] for e in episodes]}", flush=True)
+
     with tempfile.TemporaryDirectory() as tmp_str:
         tmp_dir = Path(tmp_str)
         for ep in episodes:
@@ -250,15 +300,6 @@ def main():
                     f"[SKIP] {ep['id']} | already aligned | mean={existing.get('mean_conf')} median={existing.get('median_conf')}",
                     flush=True,
                 )
-                report.append({
-                    "id": ep["id"],
-                    "title": ep["title"],
-                    "mean_conf": existing.get("mean_conf"),
-                    "median_conf": existing.get("median_conf"),
-                    "low_conf_count": existing.get("low_conf_count"),
-                    "word_count": existing.get("word_count"),
-                    "status": "ok" if (existing.get("mean_conf", 0) >= 0.8) else "review",
-                })
                 continue
 
             print(f"[RUN ] {ep['id']} | {ep['title']} ({ep['duration_str']})...", flush=True)
@@ -270,22 +311,12 @@ def main():
                 f"mean={data['mean_conf']:.3f} median={data['median_conf']:.3f} low(<0.5)={data['low_conf_count']} [{status}]",
                 flush=True,
             )
-            report.append({
-                "id": ep["id"],
-                "title": ep["title"],
-                "mean_conf": data["mean_conf"],
-                "median_conf": data["median_conf"],
-                "low_conf_count": data["low_conf_count"],
-                "word_count": data["word_count"],
-                "status": status,
-            })
 
-    (book_dir / "quality_report.json").write_text(
-        json.dumps(report, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    ok_cnt = sum(1 for r in report if r["status"] == "ok")
-    rev_cnt = len(report) - ok_cnt
-    print(f"\nQuality report saved. OK: {ok_cnt}, Needs review: {rev_cnt}", flush=True)
+    if args.shard_total == 1:
+        report = build_report(book_dir, manifest, repo_root)
+        ok_cnt = sum(1 for r in report if r["status"] == "ok")
+        rev_cnt = sum(1 for r in report if r["status"] == "review")
+        print(f"\nQuality report saved. OK: {ok_cnt}, Needs review: {rev_cnt}", flush=True)
 
 
 if __name__ == "__main__":
