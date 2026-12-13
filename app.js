@@ -55,6 +55,8 @@
     fontIncBtn: document.getElementById('fontIncBtn'),
     lineHeightRange: document.getElementById('lineHeightRange'),
     lineHeightVal: document.getElementById('lineHeightVal'),
+    syncOffsetRange: document.getElementById('syncOffsetRange'),
+    syncOffsetVal: document.getElementById('syncOffsetVal'),
     justifyToggle: document.getElementById('justifyToggle'),
     autoNextToggle: document.getElementById('autoNextToggle'),
   };
@@ -64,6 +66,7 @@
     theme: 'sepia',
     fontSize: 19,
     lineHeight: 1.9,
+    syncOffset: 0.18,
     justify: false,
     autoNext: true,
     speed: 1.0,
@@ -85,6 +88,8 @@
   let userDetachedScroll = false;
   let programmaticScrollUntil = 0;
   let lastSaveTs = 0;
+  let lastUiTs = 0;
+  let lastActiveTop = -1;
 
   function loadState() {
     try {
@@ -133,6 +138,8 @@
     els.fontSizeVal.textContent = `${state.fontSize} px`;
     els.lineHeightRange.value = String(state.lineHeight);
     els.lineHeightVal.textContent = state.lineHeight.toFixed(2);
+    els.syncOffsetRange.value = String(state.syncOffset);
+    els.syncOffsetVal.textContent = `${state.syncOffset >= 0 ? '+' : ''}${state.syncOffset.toFixed(2)} sn`;
     els.justifyToggle.checked = state.justify;
     els.autoNextToggle.checked = state.autoNext;
     els.speedBtn.textContent = `${state.speed}x`;
@@ -392,12 +399,13 @@
   }
 
   function findWordAt(t) {
+    const target = t + state.syncOffset;
     let lo = 0;
     let hi = words.length - 1;
     let ans = -1;
     while (lo <= hi) {
       const mid = (lo + hi) >> 1;
-      if (words[mid].start <= t + 0.04) {
+      if (words[mid].start <= target) {
         ans = mid;
         lo = mid + 1;
       } else {
@@ -429,26 +437,31 @@
       const el = wordEls[activeIdx];
       el.classList.add('active');
       if (allowScroll && state.follow && !userDetachedScroll) {
-        scrollToWord(el, true);
+        const top = el.offsetTop;
+        if (top !== lastActiveTop) {
+          lastActiveTop = top;
+          scrollToWord(el, true);
+        }
       }
     }
   }
 
-  function tick() {
+  function tick(now) {
     const t = els.audio.currentTime;
-    const dur = els.audio.duration || (currentData && currentData.duration) || 1;
-
-    els.curTime.textContent = fmtTime(t);
-    if (!isSeeking) {
-      els.seekBar.value = String(t);
-    }
-    const pct = Math.min(100, Math.max(0, (t / dur) * 100));
-    els.readProgressFill.style.width = `${pct.toFixed(2)}%`;
-
     const idx = findWordAt(t);
     if (idx >= 0) setActive(idx, true);
 
-    const now = performance.now();
+    if (now - lastUiTs >= 250) {
+      lastUiTs = now;
+      const dur = els.audio.duration || (currentData && currentData.duration) || 1;
+      els.curTime.textContent = fmtTime(t);
+      if (!isSeeking) {
+        els.seekBar.value = String(t);
+      }
+      const pct = Math.min(100, Math.max(0, (t / dur) * 100));
+      els.readProgressFill.style.width = `${pct.toFixed(1)}%`;
+    }
+
     if (currentEp && now - lastSaveTs > 2000) {
       lastSaveTs = now;
       state.positions[currentEp.id] = Math.floor(t);
@@ -627,6 +640,14 @@
     state.lineHeight = Number(els.lineHeightRange.value);
     applyAppearance();
     saveState();
+  });
+
+  els.syncOffsetRange.addEventListener('input', () => {
+    state.syncOffset = Number(els.syncOffsetRange.value);
+    applyAppearance();
+    saveState();
+    const idx = findWordAt(els.audio.currentTime);
+    if (idx >= 0) setActive(idx, false);
   });
 
   els.justifyToggle.addEventListener('change', () => {

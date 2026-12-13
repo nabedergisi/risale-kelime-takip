@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="./styles.css" />
+  <link rel="stylesheet" href="./styles.css?v=2" />
 </head>
 <body>
   <!-- Slim Top Bar -->
@@ -221,6 +221,14 @@
       <input type="range" id="lineHeightRange" min="1.55" max="2.30" step="0.05" value="1.90" />
     </div>
 
+    <div class="setting-group">
+      <div class="setting-row-between">
+        <span class="setting-label">Senkron Avansı (Ses / Kelime)</span>
+        <span class="setting-value" id="syncOffsetVal">+0.18 sn</span>
+      </div>
+      <input type="range" id="syncOffsetRange" min="-0.50" max="0.60" step="0.02" value="0.18" />
+    </div>
+
     <div class="setting-group setting-toggles">
       <label class="toggle-row">
         <span>İki yana yasla</span>
@@ -236,6 +244,6 @@
   <!-- Cross-origin safe audio element (no crossorigin attribute) -->
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="./app.js"></script>
+  <script src="./app.js?v=2"></script>
 </body>
 </html>

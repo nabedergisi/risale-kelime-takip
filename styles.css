@@ -252,27 +252,18 @@ html, body {
 
 .w {
   cursor: pointer;
-  border-radius: 4px;
-  padding: 1px 1.5px;
-  margin: 0 -1.5px;
-  transition: background-color 0.08s ease, color 0.08s ease;
-}
-
-.w:hover {
-  background: var(--word-hover);
+  border-radius: 3px;
 }
 
 .w.active {
   background: var(--word-hl-bg);
   color: var(--word-hl-ink);
-  box-shadow: 0 0 0 1.5px var(--word-hl-bg);
 }
 
 .w.ar {
   font-family: var(--font-arabic);
   font-size: 1.28em;
   line-height: 1.4;
-  padding: 0 3px;
 }
 
 /* Skeleton Loader */
