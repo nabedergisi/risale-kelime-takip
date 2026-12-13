@@ -17,6 +17,15 @@
       "episode_count": 26,
       "total_duration_sec": 34636,
       "manifest_path": "books/kastamonu/manifest.json"
+    },
+    {
+      "id": "emirdag2",
+      "title": "Emirdağ Lâhikası 2",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 28,
+      "total_duration_sec": 34717,
+      "manifest_path": "books/emirdag2/manifest.json"
     }
   ]
 }
