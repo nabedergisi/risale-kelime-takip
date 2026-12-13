@@ -1,4 +1,4 @@
-name: Align Book (Parallel Shards)
+name: Align Book (16x Parallel Cached Shards)
 
 on:
   workflow_dispatch:
@@ -23,7 +23,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3, 4, 5]
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -33,12 +33,20 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Cache pip and Meta MMS_FA checkpoint
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/pip
+            ~/.cache/torch/hub/checkpoints
+          key: mms-fa-py312-v1
+
       - name: Install ffmpeg & CPU PyTorch/Torchaudio
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
-          pip install --quiet --no-cache-dir torch torchaudio --index-url https://download.pytorch.org/whl/cpu
+          pip install --quiet torch torchaudio --index-url https://download.pytorch.org/whl/cpu
 
-      - name: Run forced alignment (shard ${{ matrix.shard }}/6)
+      - name: Run forced alignment (shard ${{ matrix.shard }}/16)
         run: |
           FORCE_FLAG=""
           if [ "${{ inputs.force }}" = "true" ]; then
@@ -47,7 +55,7 @@ jobs:
           python3 scripts/align_book.py \
             --book "${{ inputs.book || 'ikm' }}" \
             --shard-index "${{ matrix.shard }}" \
-            --shard-total 6 \
+            --shard-total 16 \
             $FORCE_FLAG
 
       - name: Upload aligned shard JSONs
@@ -56,7 +64,7 @@ jobs:
         with:
           name: aligned-shard-${{ matrix.shard }}
           path: books/${{ inputs.book || 'ikm' }}/aligned/*.json
-          if-no-files-found: warn
+          if-no-files-found: ignore
 
   merge-and-push:
     needs: align
@@ -87,5 +95,6 @@ jobs:
             echo "No new aligned files to commit."
           else
             git commit -m "Align ${{ inputs.book || 'ikm' }} chapters via GitHub Actions"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi

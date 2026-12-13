@@ -97,7 +97,7 @@ def mp3_to_16k_tensor(mp3_path: Path, wav_path: Path) -> tuple[Any, int]:
 
 def compute_emissions_overlapped(
     model, waveform: Any, sr: int, device: Any,
-    chunk_sec: float = 30.0, overlap_sec: float = 2.0
+    chunk_sec: float = 15.0, overlap_sec: float = 1.5
 ) -> Any:
     """Compute acoustic emissions in overlapped chunks and trim edges to avoid boundary artifacts."""
     import torch
@@ -315,11 +315,37 @@ def main():
         print(f"Merged report: OK={ok_cnt}, Review={rev_cnt}, Missing={miss_cnt}", flush=True)
         return
 
+    episodes = manifest["episodes"]
+    if args.episodes:
+        wanted = set(args.episodes)
+        episodes = [e for e in episodes if e["id"] in wanted]
+    elif args.shard_total > 1:
+        # LPT (Longest Processing Time) balanced sharding over pending episodes
+        pending = [
+            e for e in episodes
+            if args.force or not (repo_root / e["aligned_path"]).exists()
+        ]
+        pending.sort(key=lambda e: (-e.get("duration_sec", 0), e["index"]))
+        buckets: list[list[dict]] = [[] for _ in range(args.shard_total)]
+        loads = [0] * args.shard_total
+        for ep in pending:
+            k = min(range(args.shard_total), key=lambda idx: loads[idx])
+            buckets[k].append(ep)
+            loads[k] += ep.get("duration_sec", 0)
+        episodes = sorted(buckets[args.shard_index], key=lambda e: e["index"])
+        total_min = loads[args.shard_index] / 60.0
+        print(f"Balanced shard {args.shard_index + 1}/{args.shard_total}: {total_min:.1f} min across {len(episodes)} pending episodes", flush=True)
+
+    print(f"Assigned {len(episodes)} episodes: {[e['id'] for e in episodes]}", flush=True)
+    if not episodes:
+        print("Nothing to align in this shard — skipping model load.", flush=True)
+        return
+
     import torch
     import torchaudio
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Using device: {device} (shard {args.shard_index + 1}/{args.shard_total})", flush=True)
+    print(f"Using device: {device}", flush=True)
 
     t_load = time.time()
     bundle = torchaudio.pipelines.MMS_FA
@@ -328,15 +354,6 @@ def main():
     dictionary = bundle.get_dict()
     allowed = set(dictionary.keys()) - {"-", "*"}
     print(f"Loaded MMS_FA model in {time.time() - t_load:.1f}s", flush=True)
-
-    episodes = manifest["episodes"]
-    if args.episodes:
-        wanted = set(args.episodes)
-        episodes = [e for e in episodes if e["id"] in wanted]
-    elif args.shard_total > 1:
-        episodes = [e for i, e in enumerate(episodes) if i % args.shard_total == args.shard_index]
-
-    print(f"Assigned {len(episodes)} episodes: {[e['id'] for e in episodes]}", flush=True)
 
     with tempfile.TemporaryDirectory() as tmp_str:
         tmp_dir = Path(tmp_str)
