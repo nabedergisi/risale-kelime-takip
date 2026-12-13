@@ -1,0 +1,10 @@
+{
+  "name": "Risale-i Nur — Kelime Takipli Okuyucu",
+  "short_name": "Risale Takip",
+  "description": "RNK Neşriyat seslendirmesi ile kelime takipli Risale-i Nur okuyucusu",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#F8F3E8",
+  "theme_color": "#F8F3E8",
+  "lang": "tr"
+}

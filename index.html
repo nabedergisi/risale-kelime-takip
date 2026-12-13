@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="tr" data-theme="sepia">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F3E8" id="metaThemeColor" />
+  <title>Risale-i Nur — Kelime Takipli Okuyucu</title>
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Inter:wght@400;500;600&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,500;0,7..72,600;0,7..72,700;1,7..72,400&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Slim Top Bar -->
+  <header class="topbar" id="topbar">
+    <div class="topbar-inner">
+      <button class="icon-btn" id="openTocBtn" aria-label="İçindekiler" title="Fihrist (İçindekiler)">
+        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="4" y1="6" x2="20" y2="6" />
+          <line x1="4" y1="12" x2="16" y2="12" />
+          <line x1="4" y1="18" x2="20" y2="18" />
+        </svg>
+      </button>
+
+      <div class="topbar-title-wrap" id="topbarTitleBtn" role="button" tabindex="0">
+        <div class="topbar-book" id="topbarBook">İman ve Küfür Muvazeneleri</div>
+        <div class="topbar-chapter" id="topbarChapter">Yükleniyor…</div>
+      </div>
+
+      <button class="icon-btn aa-btn" id="openSettingsBtn" aria-label="Görünüm ayarları" title="Yazı ve Tema Ayarları">
+        <span>Aa</span>
+      </button>
+    </div>
+    <div class="read-progress-bar"><div class="read-progress-fill" id="readProgressFill"></div></div>
+  </header>
+
+  <!-- Main Book Reading Surface -->
+  <main class="reader-shell" id="readerShell">
+    <article class="book-page" id="bookPage">
+      <div class="chapter-header" id="chapterHeader">
+        <div class="chapter-eyebrow" id="chapterEyebrow">İMAN VE KÜFÜR MUVAZENELERİ · RNK</div>
+        <h1 class="chapter-title" id="chapterTitle">Yükleniyor…</h1>
+        <div class="chapter-meta" id="chapterMeta"></div>
+        <div class="ornament" aria-hidden="true"><span>✦</span></div>
+      </div>
+
+      <div class="chapter-body" id="chapterBody">
+        <div class="loading-skeleton">
+          <div class="skel-line w-full"></div>
+          <div class="skel-line w-11/12"></div>
+          <div class="skel-line w-10/12"></div>
+          <div class="skel-line w-full"></div>
+          <div class="skel-line w-9/12"></div>
+        </div>
+      </div>
+
+      <nav class="chapter-footer-nav" id="chapterFooterNav" hidden>
+        <button class="chapter-nav-btn" id="footerPrevBtn">
+          <span class="nav-dir">← Önceki Bölüm</span>
+          <span class="nav-name" id="footerPrevName"></span>
+        </button>
+        <button class="chapter-nav-btn align-right" id="footerNextBtn">
+          <span class="nav-dir">Sonraki Bölüm →</span>
+          <span class="nav-name" id="footerNextName"></span>
+        </button>
+      </nav>
+    </article>
+  </main>
+
+  <!-- Floating "Return to Active Word" Pill -->
+  <button class="return-pill" id="returnActiveBtn" hidden>
+    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="12" cy="12" r="3" />
+      <path d="M12 2v4M12 18v4M2 12h4M18 12h4" />
+    </svg>
+    <span>Aktif kelimeye dön</span>
+  </button>
+
+  <!-- Floating Bottom Audio Dock -->
+  <section class="player-dock" id="playerDock" aria-label="Ses oynatıcı">
+    <div class="dock-scrubber-wrap">
+      <input
+        id="seekBar"
+        class="dock-scrubber"
+        type="range"
+        min="0"
+        max="100"
+        step="0.05"
+        value="0"
+        aria-label="Ses konumu"
+      />
+    </div>
+
+    <div class="dock-inner">
+      <div class="dock-times">
+        <span id="curTime" class="time-mono">00:00</span>
+        <span id="audioStatus" class="audio-status"></span>
+        <span id="durTime" class="time-mono">00:00</span>
+      </div>
+
+      <div class="dock-controls">
+        <button class="dock-btn speed-pill" id="speedBtn" title="Oynatma hızı">1.0x</button>
+
+        <div class="dock-center-group">
+          <button class="dock-btn" id="rewBtn" aria-label="10 saniye geri" title="10 sn geri">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+              <text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="600" fill="currentColor" stroke="none" font-family="Inter, sans-serif">10</text>
+            </svg>
+          </button>
+
+          <button class="play-btn" id="playBtn" aria-label="Oynat / Duraklat">
+            <svg id="playIconSvg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor">
+              <polygon points="7,4.5 20,12 7,19.5" />
+            </svg>
+            <svg id="pauseIconSvg" viewBox="0 0 24 24" width="24" height="24" fill="currentColor" hidden>
+              <rect x="6" y="4.5" width="4.2" height="15" rx="1.2" />
+              <rect x="13.8" y="4.5" width="4.2" height="15" rx="1.2" />
+            </svg>
+            <span class="play-spinner" id="playSpinner" hidden></span>
+          </button>
+
+          <button class="dock-btn" id="fwdBtn" aria-label="10 saniye ileri" title="10 sn ileri">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 12a9 9 0 1 1-3-6.7L21 8" />
+              <path d="M21 3v5h-5" />
+              <text x="12" y="15.2" text-anchor="middle" font-size="7.5" font-weight="600" fill="currentColor" stroke="none" font-family="Inter, sans-serif">10</text>
+            </svg>
+          </button>
+        </div>
+
+        <button class="dock-btn follow-pill active" id="followBtn" title="Otomatik kelime takibi">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14M5 12l7 7 7-7" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TOC (Fihrist) Slide-over Drawer -->
+  <div class="drawer-backdrop" id="tocBackdrop" hidden></div>
+  <aside class="drawer" id="tocDrawer" aria-label="İçindekiler" aria-hidden="true">
+    <div class="drawer-header">
+      <div>
+        <div class="drawer-title">İman ve Küfür Muvazeneleri</div>
+        <div class="drawer-sub" id="tocSubtitle">33 Bölüm · RNK Neşriyat</div>
+      </div>
+      <button class="icon-btn" id="closeTocBtn" aria-label="Kapat">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="drawer-search-wrap">
+      <input
+        type="search"
+        id="tocSearch"
+        class="drawer-search"
+        placeholder="Bölüm ara (ör. Birinci Söz, Meyve…)"
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="toc-list" id="tocList"></div>
+  </aside>
+
+  <!-- Appearance Settings Sheet / Popover -->
+  <div class="sheet-backdrop" id="settingsBackdrop" hidden></div>
+  <section class="settings-sheet" id="settingsSheet" aria-label="Görünüm ayarları" aria-hidden="true">
+    <div class="sheet-handle"></div>
+    <div class="sheet-header">
+      <span class="sheet-title">Okuma Ayarları</span>
+      <button class="icon-btn" id="closeSettingsBtn" aria-label="Kapat">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+          <line x1="6" y1="6" x2="18" y2="18" />
+          <line x1="18" y1="6" x2="6" y2="18" />
+        </svg>
+      </button>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-label">Tema</div>
+      <div class="theme-grid">
+        <button class="theme-chip" data-theme-pick="sepia">
+          <span class="swatch swatch-sepia"></span>
+          <span>Sepya</span>
+        </button>
+        <button class="theme-chip" data-theme-pick="light">
+          <span class="swatch swatch-light"></span>
+          <span>Aydınlık</span>
+        </button>
+        <button class="theme-chip" data-theme-pick="dark">
+          <span class="swatch swatch-dark"></span>
+          <span>Gece</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-row-between">
+        <span class="setting-label">Yazı Boyutu</span>
+        <span class="setting-value" id="fontSizeVal">19 px</span>
+      </div>
+      <div class="stepper-row">
+        <button class="stepper-btn" id="fontDecBtn">A−</button>
+        <input type="range" id="fontSizeRange" min="15" max="28" step="1" value="19" />
+        <button class="stepper-btn" id="fontIncBtn">A+</button>
+      </div>
+    </div>
+
+    <div class="setting-group">
+      <div class="setting-row-between">
+        <span class="setting-label">Satır Aralığı</span>
+        <span class="setting-value" id="lineHeightVal">1.90</span>
+      </div>
+      <input type="range" id="lineHeightRange" min="1.55" max="2.30" step="0.05" value="1.90" />
+    </div>
+
+    <div class="setting-group setting-toggles">
+      <label class="toggle-row">
+        <span>İki yana yasla</span>
+        <input type="checkbox" id="justifyToggle" />
+      </label>
+      <label class="toggle-row">
+        <span>Bölüm bitince sonrakine geç</span>
+        <input type="checkbox" id="autoNextToggle" checked />
+      </label>
+    </div>
+  </section>
+
+  <!-- Cross-origin safe audio element (no crossorigin attribute) -->
+  <audio id="audio" preload="metadata"></audio>
+
+  <script src="./app.js"></script>
+</body>
+</html>
