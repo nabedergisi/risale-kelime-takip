@@ -518,6 +518,7 @@
     dotCurY = null;
     dotLineGlide = null;
     if (!els.wordDot) return;
+    els.wordDot.style.opacity = '';
     els.wordDot.classList.remove('visible');
   }
 
@@ -539,10 +540,11 @@
     };
   }
 
-  function placeDot(x, y) {
+  function placeDot(x, y, opacityScale = 1) {
     if (!els.wordDot) return;
     const r = state.dotSize / 2;
     els.wordDot.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(y - r).toFixed(2)}px, 0)`;
+    els.wordDot.style.opacity = String((state.dotOpacity * opacityScale).toFixed(3));
     els.wordDot.classList.add('visible');
   }
 
@@ -554,38 +556,62 @@
     const curr = getWordAnchor(activeIdx);
     if (!curr) return;
 
+    const w = words[activeIdx];
+    const isRtl = w && ARABIC_RE.test(w.text);
+    const startX = isRtl ? curr.right : curr.left;
+    const endX = isRtl ? curr.left : curr.right;
+
     if (instant || !state.dotSmooth || els.audio.paused) {
-      dotCurX = curr.x;
+      const snapX = els.audio.paused ? startX : curr.x;
+      dotCurX = snapX;
       dotCurY = curr.y;
       dotLineGlide = null;
       dotLastFrameTs = now;
-      placeDot(curr.x, curr.y);
+      placeDot(snapX, curr.y, 1);
       return;
     }
 
-    // Target strictly inside the currently spoken word (never jumping ahead to the next word)
-    const w = words[activeIdx];
+    // Compute steady, constant-velocity target across the current word and the space into the next word
     const targetT = t + state.syncOffset;
-    const wDur = w ? Math.max(0.08, (w.end || w.start + 0.25) - w.start) : 0.25;
-    const wp = w ? Math.min(1, Math.max(0, (targetT - w.start) / wDur)) : 0.5;
-    const wpEase = wp * wp * (3 - 2 * wp);
-    const isRtl = w && ARABIC_RE.test(w.text);
-    const frac = isRtl ? (0.82 - 0.64 * wpEase) : (0.18 + 0.64 * wpEase);
-    const tx = curr.left + curr.width * frac;
+    const wStart = w ? w.start : targetT;
+    const wEnd = w ? Math.max(wStart + 0.08, w.end || wStart + 0.25) : targetT + 0.25;
+    const nextW = words[activeIdx + 1];
+
+    let tx = startX;
     const ty = curr.y;
 
+    if (targetT <= wEnd) {
+      // Steady linear sweep from word start -> word end (eliminates stop-and-go speed changes)
+      const wp = Math.min(1, Math.max(0, (targetT - wStart) / (wEnd - wStart)));
+      tx = startX + (endX - startX) * wp;
+    } else if (nextW) {
+      const next = getWordAnchor(activeIdx + 1);
+      const gap = nextW.start - wEnd;
+      // If next word is on the same line and follows soon, glide steadily across the space to its start
+      if (next && Math.abs(next.lineY - curr.lineY) < 12 && gap > 0 && gap <= 0.65) {
+        const nextIsRtl = ARABIC_RE.test(nextW.text);
+        const nextStartX = nextIsRtl ? next.right : next.left;
+        const gp = Math.min(1, Math.max(0, (targetT - wEnd) / gap));
+        tx = endX + (nextStartX - endX) * gp;
+      } else {
+        tx = endX;
+      }
+    } else {
+      tx = endX;
+    }
+
     if (dotCurX === null || dotCurY === null) {
-      dotCurX = tx;
+      dotCurX = startX;
       dotCurY = ty;
       dotLastFrameTs = now;
-      placeDot(tx, ty);
+      placeDot(startX, ty, 1);
       return;
     }
 
-    // Detect line break -> trigger smooth duration-scaled glide to the start of the new line
+    // Detect line wrap -> crisp, graceful return to the START of the new line's first word
     const lineDelta = Math.abs(ty - dotCurY);
     if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
-      const wrapDurMs = Math.min(340, Math.max(180, 260 / Math.max(0.5, state.speed)));
+      const wrapDurMs = Math.min(190, Math.max(110, 150 / Math.max(0.5, state.speed)));
       dotLineGlide = {
         fromX: dotCurX,
         fromY: dotCurY,
@@ -595,24 +621,32 @@
       };
     }
 
+    let opacityScale = 1;
     if (dotLineGlide) {
       const u = Math.min(1, (now - dotLineGlide.startTs) / dotLineGlide.durMs);
-      const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-      dotCurX = dotLineGlide.fromX + (tx - dotLineGlide.fromX) * ease;
+      // Smooth ease-out landing right at the start of the new word
+      const ease = 1 - Math.pow(1 - u, 3);
+      // Aim directly at the start edge while returning across lines, then seamlessly join tx
+      const landX = startX + (tx - startX) * Math.pow(u, 2);
+      dotCurX = dotLineGlide.fromX + (landX - dotLineGlide.fromX) * ease;
       dotCurY = dotLineGlide.fromY + (ty - dotLineGlide.fromY) * ease;
+      // Subtle opacity dip mid-return so the horizontal sweep back feels soft and effortless
+      opacityScale = 1 - 0.45 * Math.sin(Math.PI * u);
       if (u >= 1) {
         dotLineGlide = null;
+        opacityScale = 1;
       }
     } else {
+      // Consistent, gentle smoothing for fluid, even reading velocity
       const dt = Math.min(0.05, Math.max(0.004, (now - dotLastFrameTs) / 1000));
-      const tau = Math.min(0.09, Math.max(0.04, (wDur * 0.24) / Math.max(0.5, state.speed)));
+      const tau = 0.052;
       const alpha = 1 - Math.exp(-dt / tau);
       dotCurX += (tx - dotCurX) * alpha;
       dotCurY += (ty - dotCurY) * alpha;
     }
 
     dotLastFrameTs = now;
-    placeDot(dotCurX, dotCurY);
+    placeDot(dotCurX, dotCurY, opacityScale);
   }
 
   function setActive(idx, allowScroll = true, forceTop = false) {
