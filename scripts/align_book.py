@@ -243,11 +243,18 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
     median_conf = round(confs[len(confs) // 2], 3) if confs else 0.0
     low_conf_count = sum(1 for c in confs if c < 0.5)
 
+    mp3_seek = None
+    try:
+        from build_seek_tables import index_mp3_bytes
+        mp3_seek = index_mp3_bytes(mp3_path.read_bytes())
+    except Exception:
+        mp3_seek = None
+
     # Clean up temp audio immediately to save disk
     mp3_path.unlink(missing_ok=True)
     wav_path.unlink(missing_ok=True)
 
-    return {
+    out = {
         "id": ep["id"],
         "index": ep["index"],
         "title": ep["title"],
@@ -261,6 +268,9 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
         "paragraphs": len(paragraphs),
         "words": result_words,
     }
+    if mp3_seek and mp3_seek.get("offsets"):
+        out["mp3_seek"] = mp3_seek
+    return out
 
 
 def build_report(book_dir: Path, manifest: dict, repo_root: Path) -> list[dict]:
