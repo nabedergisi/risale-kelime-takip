@@ -6,26 +6,16 @@
   <meta name="theme-color" content="#F7F2E7" id="metaThemeColor" />
   <title>Risale-i Nur — Kelime Takipli Okuyucu</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=22" />
+  <link rel="stylesheet" href="./styles.css?v=23" />
 </head>
 <body>
   <!-- Minimal Top Bar (scrolls naturally with page) -->
   <header class="topbar" id="topbar">
     <div class="topbar-inner">
-      <button type="button" class="icon-btn" id="openTocBtn" aria-label="Menü" title="Fihrist ve Ayarlar">
-        <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7" />
-          <line x1="4" y1="12" x2="16" y2="12" />
-          <line x1="4" y1="17" x2="20" y2="17" />
-        </svg>
-      </button>
-
       <div class="topbar-title-wrap" id="topbarTitleBtn" role="button" tabindex="0">
         <div class="topbar-book" id="topbarBook">Risale-i Nur</div>
         <div class="topbar-chapter" id="topbarChapter">Yükleniyor…</div>
       </div>
-
-      <div class="topbar-spacer" aria-hidden="true"></div>
     </div>
   </header>
 
@@ -58,27 +48,15 @@
 
   <!-- Minimal Bottom Audio Dock -->
   <section class="player-dock" id="playerDock" aria-label="Ses oynatıcı">
-    <div class="dock-scrubber-wrap">
-      <input
-        id="seekBar"
-        class="dock-scrubber"
-        type="range"
-        min="0"
-        max="100"
-        step="0.05"
-        value="0"
-        aria-label="Ses konumu"
-      />
-    </div>
-
     <div class="dock-inner">
-      <div class="dock-times">
-        <span id="curTime" class="time-mono">00:00</span>
-        <span id="audioStatus" class="audio-status"></span>
-        <span id="durTime" class="time-mono">00:00</span>
-      </div>
-
       <div class="dock-controls">
+        <button type="button" class="dock-btn" id="openSettingsBtn" aria-label="Ayarlar" title="Ayarlar">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+
         <button type="button" class="dock-btn" id="rewBtn" aria-label="Önceki cümle" title="Önceki cümle">
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <line x1="6" y1="6" x2="6" y2="18" />
@@ -101,6 +79,17 @@
           <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <polyline points="6.5 6 14 12 6.5 18" />
             <line x1="18" y1="6" x2="18" y2="18" />
+          </svg>
+        </button>
+
+        <button type="button" class="dock-btn" id="openTocBtn" aria-label="Fihrist" title="Fihrist">
+          <svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="8" y1="6" x2="20" y2="6" />
+            <line x1="8" y1="12" x2="20" y2="12" />
+            <line x1="8" y1="18" x2="20" y2="18" />
+            <circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none" />
+            <circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none" />
+            <circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none" />
           </svg>
         </button>
       </div>
@@ -246,6 +235,6 @@
   <!-- Cross-origin safe audio element (no crossorigin attribute) -->
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="./app.js?v=22"></script>
+  <script src="./app.js?v=23"></script>
 </body>
 </html>

@@ -23,13 +23,10 @@
     footerNextName: document.getElementById('footerNextName'),
     playerDock: document.getElementById('playerDock'),
     audio: document.getElementById('audio'),
-    seekBar: document.getElementById('seekBar'),
-    curTime: document.getElementById('curTime'),
-    durTime: document.getElementById('durTime'),
-    audioStatus: document.getElementById('audioStatus'),
     playBtn: document.getElementById('playBtn'),
     rewBtn: document.getElementById('rewBtn'),
     fwdBtn: document.getElementById('fwdBtn'),
+    openSettingsBtn: document.getElementById('openSettingsBtn'),
     openTocBtn: document.getElementById('openTocBtn'),
     closeTocBtn: document.getElementById('closeTocBtn'),
     tocBackdrop: document.getElementById('tocBackdrop'),
@@ -98,10 +95,8 @@
   let lastSpokenIdx = -1;
   let lastBarTop = -1;
   let rafId = null;
-  let isSeeking = false;
   let programmaticScrollUntil = 0;
   let lastSaveTs = 0;
-  let lastUiTs = 0;
   let lastActiveTop = -1;
   let loadToken = 0;
   let dotCurX = null;
@@ -452,7 +447,6 @@
     }
 
     els.topbarChapter.textContent = `${ep.index}. ${ep.title}`;
-    els.audioStatus.textContent = 'Yükleniyor…';
     els.chapterFooterNav.hidden = true;
     activeIdx = -1;
     lastActiveTop = -1;
@@ -503,7 +497,6 @@
     } catch (err) {
       if (token !== loadToken) return;
       els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Bölüm yüklenemedi (${escapeHtml(err.message)}). İnternet bağlantınızı kontrol edip tekrar deneyin.</p>`;
-      els.audioStatus.textContent = 'Hata';
       return;
     }
 
@@ -514,8 +507,6 @@
 
     const audioUrl = currentData.audio_url || ep.audio_url;
     const dur = currentData.duration || ep.duration_sec;
-    els.seekBar.max = String(dur);
-    els.durTime.textContent = fmtTime(dur);
 
     const savedPos = fromStart ? 0 : (state.positions[ep.id] || 0);
     const startAt = savedPos > 3 && savedPos < dur - 5 ? savedPos : 0;
@@ -544,17 +535,11 @@
     if (!startedEarly || (audioUrl && audioUrl !== ep.audio_url)) {
       els.audio.src = audioUrl;
       els.audio.playbackRate = state.speed;
-      els.seekBar.value = String(startAt);
-      els.curTime.textContent = fmtTime(startAt);
 
       els.audio.addEventListener(
         'loadedmetadata',
         () => {
           if (token !== loadToken) return;
-          if (sliceBaseTime === 0 && isFinite(els.audio.duration)) {
-            els.seekBar.max = String(els.audio.duration);
-            els.durTime.textContent = fmtTime(els.audio.duration);
-          }
           if (pendingSeekTime !== null) {
             const target = pendingSeekTime;
             pendingSeekTime = null;
@@ -573,7 +558,6 @@
               updateDotPosition(startAt, true);
             }
           }
-          els.audioStatus.textContent = '';
           if (autoplay || pendingAutoplay) {
             pendingAutoplay = false;
             els.audio.play().catch(() => {});
@@ -588,13 +572,10 @@
     } else {
       // Already playing from early start; sync word immediately
       const nowT = getPlaybackTime();
-      els.seekBar.value = String(nowT);
-      els.curTime.textContent = fmtTime(nowT);
       const idx = findWordAt(nowT);
       if (idx >= 0) setActive(idx, true, false);
     }
 
-    els.audioStatus.textContent = '';
     updateMediaSession();
   }
 
@@ -821,14 +802,6 @@
     if (idx >= 0) setActive(idx, true, false);
     updateDotPosition(t, false, now);
 
-    if (now - lastUiTs >= 250) {
-      lastUiTs = now;
-      els.curTime.textContent = fmtTime(t);
-      if (!isSeeking) {
-        els.seekBar.value = String(t);
-      }
-    }
-
     if (currentEp && now - lastSaveTs > 2000) {
       lastSaveTs = now;
       state.positions[currentEp.id] = Math.floor(t);
@@ -847,8 +820,6 @@
     const dur = getTotalDuration();
     const clamped = Math.max(0, dur > 0 ? Math.min(dur, targetTime) : targetTime);
     userSeekedCurrentEp = true;
-    els.curTime.textContent = fmtTime(clamped);
-    els.seekBar.value = String(clamped);
 
     const idx = snapIdx >= 0 ? snapIdx : findWordAt(clamped);
     if (idx >= 0) {
@@ -954,7 +925,6 @@
   });
   els.audio.addEventListener('playing', () => {
     setPlayUI('playing');
-    els.audioStatus.textContent = '';
     els.audio.playbackRate = state.speed;
     dotLastFrameTs = performance.now();
     if (rafId) cancelAnimationFrame(rafId);
@@ -982,7 +952,6 @@
   });
   els.audio.addEventListener('error', () => {
     setPlayUI('paused');
-    els.audioStatus.textContent = 'Ses yüklenemedi';
   });
 
   // Player controls
@@ -1001,22 +970,9 @@
   els.rewBtn.addEventListener('click', () => stepSentence(-1));
   els.fwdBtn.addEventListener('click', () => stepSentence(1));
 
-  els.seekBar.addEventListener('input', () => {
-    isSeeking = true;
-    els.curTime.textContent = fmtTime(Number(els.seekBar.value));
-  });
-  els.seekBar.addEventListener('change', () => {
-    const t = Number(els.seekBar.value);
-    isSeeking = false;
-    seekToExactTime(t, {
-      autoplay: !els.audio.paused,
-      allowScroll: true,
-      forceTop: true,
-    });
-  });
-
   // Navigation & drawer panels
-  els.openTocBtn.addEventListener('click', () => setDrawerOpen(true));
+  els.openSettingsBtn.addEventListener('click', () => setDrawerOpen(true, 'settings'));
+  els.openTocBtn.addEventListener('click', () => setDrawerOpen(true, 'toc'));
   els.topbarTitleBtn.addEventListener('click', () => setDrawerOpen(true, 'toc'));
   els.closeTocBtn.addEventListener('click', () => setDrawerOpen(false));
   els.tocBackdrop.addEventListener('click', () => setDrawerOpen(false));
