@@ -815,27 +815,35 @@
       return;
     }
 
-    // Detect line wrap -> 3-stage channel glide:
-    // 1) Step down from upper line's end to just above the lower line
-    // 2) Glide horizontally along the top of the lower line to its start edge
-    // 3) Drop smoothly down onto the exact start of the lower line's first word
+    // Detect line wrap -> page-edge wrap glide:
+    // 1) Step down from upper line's end to just above the lower line (midY)
+    // 2) Glide straight out past the page edge at midY and clip out of view
+    // 3) Off-screen, snap instantly to the lower line height (ty)
+    // 4) Re-enter smoothly from the page edge right onto the start of the lower line's first word
     const lineDelta = Math.abs(ty - dotCurY);
     if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
       const dx = Math.abs(tx - dotCurX);
-      const fallbackMs = (320 + Math.min(140, dx * 0.24)) / Math.pow(Math.max(0.5, state.speed), 0.7);
+      const fallbackMs = (340 + Math.min(140, dx * 0.24)) / Math.pow(Math.max(0.5, state.speed), 0.7);
       const remainingMs = inPreWrap
         ? (Math.max(0, nextW.start - targetT) / Math.max(0.5, state.speed)) * 1000
         : fallbackMs;
-      const wrapDurMs = Math.min(480, Math.max(220, remainingMs));
+      const wrapDurMs = Math.min(500, Math.max(240, remainingMs));
       const targetTop = inPreWrap && next ? next.top : curr.top;
       const midY =
         ty > dotCurY
           ? Math.max(dotCurY + 6, Math.min(ty - 6, targetTop - 2))
           : dotCurY + (ty - dotCurY) * 0.5;
+      const pageRect = els.bookPage.getBoundingClientRect();
+      const shellRect = els.readerShell ? els.readerShell.getBoundingClientRect() : pageRect;
+      const goesLeft = tx <= dotCurX;
+      const offEdgeX = goesLeft
+        ? shellRect.left - pageRect.left - state.dotSize - 3
+        : shellRect.right - pageRect.left + state.dotSize + 3;
       dotLineGlide = {
         fromX: dotCurX,
         fromY: dotCurY,
         midY,
+        offEdgeX,
         startTs: now,
         durMs: wrapDurMs,
         targetLineY: ty,
@@ -847,17 +855,25 @@
       const smooth = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
       // Aim at the exact start edge of the word on the new line (never mid-word)
       const landX = inPreWrap ? nextStartX : startX;
-      const uDown1 = Math.min(1, u / 0.22);
-      const uHoriz = Math.max(0, Math.min(1, (u - 0.14) / 0.66));
-      const uDown2 = Math.max(0, Math.min(1, (u - 0.72) / 0.28));
-      const e1 = smooth(uDown1);
-      const ex = smooth(uHoriz);
-      const e2 = smooth(uDown2);
-      dotCurX = dotLineGlide.fromX + (landX - dotLineGlide.fromX) * ex;
-      dotCurY =
-        dotLineGlide.fromY +
-        (dotLineGlide.midY - dotLineGlide.fromY) * e1 +
-        (ty - dotLineGlide.midY) * e2;
+      const exitEnd = 0.78;
+
+      if (u < exitEnd) {
+        // Phase 1 & 2: step down to midY, then glide straight out past the page edge
+        const uDown = Math.min(1, u / 0.16);
+        const uOut = Math.max(0, Math.min(1, (u - 0.10) / (exitEnd - 0.10)));
+        const easeDown = smooth(uDown);
+        // Smooth departure, steady momentum as it exits the page edge
+        const easeOut = 1 - Math.cos(uOut * Math.PI * 0.5);
+        dotCurX = dotLineGlide.fromX + (dotLineGlide.offEdgeX - dotLineGlide.fromX) * easeOut;
+        dotCurY = dotLineGlide.fromY + (dotLineGlide.midY - dotLineGlide.fromY) * easeDown;
+      } else {
+        // Phase 3: off-screen vertical snap to ty, then smooth re-entry from the page edge into landX
+        const uIn = Math.min(1, (u - exitEnd) / (1 - exitEnd));
+        const easeIn = Math.sin(uIn * Math.PI * 0.5);
+        dotCurX = dotLineGlide.offEdgeX + (landX - dotLineGlide.offEdgeX) * easeIn;
+        dotCurY = ty;
+      }
+
       if (u >= 1) {
         dotLineGlide = null;
       }
