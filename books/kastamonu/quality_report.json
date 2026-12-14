@@ -2,10 +2,10 @@
   {
     "id": "kastamonu-p01",
     "title": "Kastamonu-01 (s1-9)",
-    "word_count": 1283,
-    "mean_conf": 0.942,
+    "word_count": 1294,
+    "mean_conf": 0.944,
     "median_conf": 0.988,
-    "low_conf_count": 10,
+    "low_conf_count": 6,
     "status": "ok"
   },
   {
