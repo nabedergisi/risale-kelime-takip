@@ -103,6 +103,9 @@
   let dotCurY = null;
   let dotLastFrameTs = 0;
   let dotLineGlide = null;
+  let pendingSeekTime = null;
+  let pendingAutoplay = false;
+  let userSeekedCurrentEp = false;
 
   function loadState() {
     try {
@@ -304,6 +307,9 @@
     lastActiveTop = -1;
     words = [];
     wordEls = [];
+    pendingSeekTime = null;
+    pendingAutoplay = false;
+    userSeekedCurrentEp = false;
     hideDot();
 
     els.chapterBody.innerHTML = `
@@ -336,7 +342,7 @@
     }
 
     try {
-      const res = await fetch(`./${ep.aligned_path}`);
+      const res = await fetch(`./${ep.aligned_path}?t=${Date.now()}`, { cache: 'no-store' });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const data = await res.json();
       if (token !== loadToken) return;
@@ -374,13 +380,23 @@
             els.seekBar.max = String(els.audio.duration);
             els.durTime.textContent = fmtTime(els.audio.duration);
           }
-          if (startAt > 0) {
+          if (pendingSeekTime !== null) {
+            const target = pendingSeekTime;
+            pendingSeekTime = null;
+            els.audio.currentTime = target;
+            const idx = findWordAt(target);
+            if (idx >= 0) {
+              setActive(idx, false, false);
+              updateDotPosition(target, true);
+            }
+          } else if (!userSeekedCurrentEp && startAt > 0) {
             els.audio.currentTime = startAt;
             const idx = findWordAt(startAt);
             if (idx >= 0) setActive(idx, true, true);
           }
           els.audioStatus.textContent = '';
-          if (autoplay) {
+          if (autoplay || pendingAutoplay) {
+            pendingAutoplay = false;
             els.audio.play().catch(() => {});
           }
         },
@@ -449,9 +465,24 @@
     if (!span) return;
     const idx = Number(span.dataset.idx);
     if (!Number.isFinite(idx) || !words[idx]) return;
-    els.audio.currentTime = words[idx].start;
+    const targetTime = Math.max(0, words[idx].start - state.syncOffset);
+    userSeekedCurrentEp = true;
+    els.seekBar.value = String(targetTime);
+    els.curTime.textContent = fmtTime(targetTime);
     setActive(idx, false, false);
-    els.audio.play().catch(() => {});
+    updateDotPosition(targetTime, true);
+
+    if (els.audio.readyState >= 1) {
+      pendingSeekTime = null;
+      els.audio.currentTime = targetTime;
+      els.audio.play().catch(() => {});
+    } else {
+      pendingSeekTime = targetTime;
+      pendingAutoplay = true;
+      setPlayUI('loading');
+      // Calling play() inside the tap gesture unlocks mobile playback while metadata finishes loading
+      els.audio.play().catch(() => {});
+    }
   });
 
   function updateFooterNav() {
@@ -675,6 +706,12 @@
   }
 
   function tick(now) {
+    if (pendingSeekTime !== null) {
+      if (!els.audio.paused) {
+        rafId = requestAnimationFrame(tick);
+      }
+      return;
+    }
     const t = els.audio.currentTime;
     const idx = findWordAt(t);
     if (idx >= 0) setActive(idx, true, false);
