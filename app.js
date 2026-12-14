@@ -725,6 +725,7 @@
       right: left + width,
       width,
       x: left + width / 2,
+      top: rect.top - pageRect.top,
       y: rect.bottom - pageRect.top + state.dotOffset,
       lineY: rect.bottom - pageRect.top,
     };
@@ -767,13 +768,13 @@
 
     const wrapEligible = nextIsNewLine && !instant && state.dotSmooth && !els.audio.paused;
     const dxToNext = wrapEligible ? Math.abs(nextStartX - endX) : 0;
-    const desiredWrapSec = 0.30 + Math.min(0.12, dxToNext * 0.00022);
+    const desiredWrapSec = 0.32 + Math.min(0.14, dxToNext * 0.00024);
     const desiredWrapAudio = desiredWrapSec * Math.max(0.5, state.speed);
 
     // Finish the line's last word slightly early so the dot arrives right at the START of the next line's first word
     const wordDur = wEnd - wStart;
     const neededLead = wrapEligible ? Math.max(0, desiredWrapAudio - Math.max(0, gap)) : 0;
-    const earlyLead = Math.min(neededLead, wordDur * 0.45, 0.35);
+    const earlyLead = Math.min(neededLead, wordDur * 0.45, 0.36);
     const sweepEnd = Math.max(wStart + 0.06, wEnd - earlyLead);
 
     const timeUntilNext = nextW ? nextW.start - targetT : Infinity;
@@ -814,18 +815,27 @@
       return;
     }
 
-    // Detect line wrap -> calm two-stage glide: straight horizontally to start side, then smoothly down onto word start
+    // Detect line wrap -> 3-stage channel glide:
+    // 1) Step down from upper line's end to just above the lower line
+    // 2) Glide horizontally along the top of the lower line to its start edge
+    // 3) Drop smoothly down onto the exact start of the lower line's first word
     const lineDelta = Math.abs(ty - dotCurY);
     if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
       const dx = Math.abs(tx - dotCurX);
-      const fallbackMs = (300 + Math.min(120, dx * 0.22)) / Math.pow(Math.max(0.5, state.speed), 0.7);
+      const fallbackMs = (320 + Math.min(140, dx * 0.24)) / Math.pow(Math.max(0.5, state.speed), 0.7);
       const remainingMs = inPreWrap
         ? (Math.max(0, nextW.start - targetT) / Math.max(0.5, state.speed)) * 1000
         : fallbackMs;
-      const wrapDurMs = Math.min(460, Math.max(210, remainingMs));
+      const wrapDurMs = Math.min(480, Math.max(220, remainingMs));
+      const targetTop = inPreWrap && next ? next.top : curr.top;
+      const midY =
+        ty > dotCurY
+          ? Math.max(dotCurY + 6, Math.min(ty - 6, targetTop - 2))
+          : dotCurY + (ty - dotCurY) * 0.5;
       dotLineGlide = {
         fromX: dotCurX,
         fromY: dotCurY,
+        midY,
         startTs: now,
         durMs: wrapDurMs,
         targetLineY: ty,
@@ -834,16 +844,20 @@
 
     if (dotLineGlide) {
       const u = Math.min(1, (now - dotLineGlide.startTs) / dotLineGlide.durMs);
+      const smooth = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
       // Aim at the exact start edge of the word on the new line (never mid-word)
       const landX = inPreWrap ? nextStartX : startX;
-      // 1) Move straight horizontally back to the start side (u: 0 -> 0.72)
-      // 2) Gently round the corner and drop down onto the start of the new line (u: 0.62 -> 1.0)
-      const ux = Math.min(1, u / 0.72);
-      const uy = Math.max(0, Math.min(1, (u - 0.62) / 0.38));
-      const easeX = ux < 0.5 ? 4 * ux * ux * ux : 1 - Math.pow(-2 * ux + 2, 3) / 2;
-      const easeY = uy < 0.5 ? 4 * uy * uy * uy : 1 - Math.pow(-2 * uy + 2, 3) / 2;
-      dotCurX = dotLineGlide.fromX + (landX - dotLineGlide.fromX) * easeX;
-      dotCurY = dotLineGlide.fromY + (ty - dotLineGlide.fromY) * easeY;
+      const uDown1 = Math.min(1, u / 0.22);
+      const uHoriz = Math.max(0, Math.min(1, (u - 0.14) / 0.66));
+      const uDown2 = Math.max(0, Math.min(1, (u - 0.72) / 0.28));
+      const e1 = smooth(uDown1);
+      const ex = smooth(uHoriz);
+      const e2 = smooth(uDown2);
+      dotCurX = dotLineGlide.fromX + (landX - dotLineGlide.fromX) * ex;
+      dotCurY =
+        dotLineGlide.fromY +
+        (dotLineGlide.midY - dotLineGlide.fromY) * e1 +
+        (ty - dotLineGlide.midY) * e2;
       if (u >= 1) {
         dotLineGlide = null;
       }
