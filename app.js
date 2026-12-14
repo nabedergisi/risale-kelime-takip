@@ -106,6 +106,141 @@
   let pendingSeekTime = null;
   let pendingAutoplay = false;
   let userSeekedCurrentEp = false;
+  let mp3Bytes = null;
+  let mp3Index = null;
+  let mp3FetchCtrl = null;
+  let activeBlobUrl = null;
+  let sliceBaseTime = 0;
+  let sentenceStarts = [];
+
+  function getPlaybackTime() {
+    return sliceBaseTime + (els.audio.currentTime || 0);
+  }
+
+  function getTotalDuration() {
+    return (
+      (mp3Index && mp3Index.duration) ||
+      (currentData && currentData.duration) ||
+      (currentEp && currentEp.duration_sec) ||
+      (isFinite(els.audio.duration) ? els.audio.duration : 0)
+    );
+  }
+
+  function cleanupMp3State() {
+    if (mp3FetchCtrl) {
+      mp3FetchCtrl.abort();
+      mp3FetchCtrl = null;
+    }
+    if (activeBlobUrl) {
+      URL.revokeObjectURL(activeBlobUrl);
+      activeBlobUrl = null;
+    }
+    mp3Bytes = null;
+    mp3Index = null;
+    sliceBaseTime = 0;
+  }
+
+  function indexMp3Frames(bytes) {
+    const BITRATES_V1_L3 = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
+    const BITRATES_V2_L3 = [0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160, 0];
+    const SR_V1 = [44100, 48000, 32000];
+    const SR_V2 = [22050, 24000, 16000];
+    const SR_V25 = [11025, 12000, 8000];
+
+    let pos = 0;
+    if (bytes.length >= 10 && bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+      const size =
+        ((bytes[6] & 0x7f) << 21) |
+        ((bytes[7] & 0x7f) << 14) |
+        ((bytes[8] & 0x7f) << 7) |
+        (bytes[9] & 0x7f);
+      pos = 10 + size;
+    }
+
+    const offsets = [];
+    let frameDur = 0;
+    let skippedXing = false;
+
+    while (pos + 4 <= bytes.length) {
+      if (bytes[pos] === 0xff && (bytes[pos + 1] & 0xe0) === 0xe0) {
+        const b1 = bytes[pos + 1];
+        const b2 = bytes[pos + 2];
+        const ver = (b1 >> 3) & 3;
+        const layer = (b1 >> 1) & 3;
+        const brIdx = (b2 >> 4) & 0xf;
+        const srIdx = (b2 >> 2) & 3;
+        const pad = (b2 >> 1) & 1;
+
+        if (ver !== 1 && layer === 1 && brIdx > 0 && brIdx < 15 && srIdx < 3) {
+          const sr = ver === 3 ? SR_V1[srIdx] : (ver === 2 ? SR_V2[srIdx] : SR_V25[srIdx]);
+          const br = (ver === 3 ? BITRATES_V1_L3[brIdx] : BITRATES_V2_L3[brIdx]) * 1000;
+          const spf = ver === 3 ? 1152 : 576;
+          const frameLen = Math.floor(((spf / 8) * br) / sr) + pad;
+          if (frameLen >= 24 && pos + frameLen <= bytes.length) {
+            if (!skippedXing && offsets.length === 0) {
+              let isXing = false;
+              const scanEnd = Math.min(pos + 64, pos + frameLen - 4);
+              for (let k = pos + 4; k < scanEnd; k++) {
+                if (
+                  (bytes[k] === 0x58 && bytes[k + 1] === 0x69 && bytes[k + 2] === 0x6e && bytes[k + 3] === 0x67) ||
+                  (bytes[k] === 0x49 && bytes[k + 1] === 0x6e && bytes[k + 2] === 0x66 && bytes[k + 3] === 0x6f)
+                ) {
+                  isXing = true;
+                  break;
+                }
+              }
+              if (isXing) {
+                skippedXing = true;
+                pos += frameLen;
+                continue;
+              }
+            }
+            if (!frameDur) frameDur = spf / sr;
+            offsets.push(pos);
+            pos += frameLen;
+            continue;
+          }
+        }
+      }
+      pos++;
+    }
+    return { offsets: new Uint32Array(offsets), frameDur, duration: offsets.length * frameDur };
+  }
+
+  async function prefetchMp3ForExactSeek(url, token, savedStartAt) {
+    if (!url || !window.fetch || !window.Blob || !window.URL) return;
+    const ctrl = new AbortController();
+    mp3FetchCtrl = ctrl;
+    try {
+      const res = await fetch(url, { signal: ctrl.signal });
+      if (!res.ok) return;
+      const buf = await res.arrayBuffer();
+      if (token !== loadToken || ctrl.signal.aborted) return;
+      const bytes = new Uint8Array(buf);
+      const idx = indexMp3Frames(bytes);
+      if (!idx.offsets.length || !idx.frameDur) return;
+      mp3Bytes = bytes;
+      mp3Index = idx;
+      // If paused at a saved position before first play, pre-stage exact frame slice so Play starts with 0.00s error
+      if (els.audio.paused && sliceBaseTime === 0 && !userSeekedCurrentEp && savedStartAt > 0) {
+        seekToExactTime(savedStartAt, { autoplay: false, allowScroll: false, forceTop: false });
+      }
+    } catch {
+      // Ignore abort or network errors; streaming fallback remains active
+    }
+  }
+
+  function buildSentenceStarts() {
+    sentenceStarts = [];
+    if (!words.length) return;
+    sentenceStarts.push(0);
+    const endRe = /[.!?…]["”’»)\]]*$/;
+    for (let i = 1; i < words.length; i++) {
+      if (words[i].p !== words[i - 1].p || endRe.test(words[i - 1].text)) {
+        sentenceStarts.push(i);
+      }
+    }
+  }
 
   function loadState() {
     try {
@@ -194,7 +329,7 @@
       btn.classList.toggle('active', btn.dataset.dotColor === state.dotColor);
     });
 
-    updateDotPosition(els.audio.currentTime || 0, true);
+    updateDotPosition(getPlaybackTime(), true);
   }
 
   // Drawer helpers
@@ -278,8 +413,8 @@
     });
     navigator.mediaSession.setActionHandler('play', () => els.audio.play().catch(() => {}));
     navigator.mediaSession.setActionHandler('pause', () => els.audio.pause());
-    navigator.mediaSession.setActionHandler('seekbackward', () => seekRelative(-10));
-    navigator.mediaSession.setActionHandler('seekforward', () => seekRelative(10));
+    navigator.mediaSession.setActionHandler('seekbackward', () => stepSentence(-1));
+    navigator.mediaSession.setActionHandler('seekforward', () => stepSentence(1));
     navigator.mediaSession.setActionHandler('previoustrack', () => stepEpisode(-1, { autoplay: true, fromStart: true }));
     navigator.mediaSession.setActionHandler('nexttrack', () => stepEpisode(1, { autoplay: true, fromStart: true }));
   }
@@ -307,9 +442,11 @@
     lastActiveTop = -1;
     words = [];
     wordEls = [];
+    sentenceStarts = [];
     pendingSeekTime = null;
     pendingAutoplay = false;
     userSeekedCurrentEp = false;
+    cleanupMp3State();
     hideDot();
 
     els.chapterBody.innerHTML = `
@@ -355,6 +492,7 @@
     }
 
     words = currentData.words || [];
+    buildSentenceStarts();
     renderWords();
     updateFooterNav();
 
@@ -366,6 +504,9 @@
     const savedPos = fromStart ? 0 : (state.positions[ep.id] || 0);
     const startAt = savedPos > 3 && savedPos < dur - 5 ? savedPos : 0;
 
+    // Fetch MP3 bytes in the background so any seek/word-click uses exact MP3 frame slicing (0.026s precision)
+    prefetchMp3ForExactSeek(audioUrl, token, startAt);
+
     if (!startedEarly || (audioUrl && audioUrl !== ep.audio_url)) {
       els.audio.src = audioUrl;
       els.audio.playbackRate = state.speed;
@@ -376,7 +517,7 @@
         'loadedmetadata',
         () => {
           if (token !== loadToken) return;
-          if (isFinite(els.audio.duration)) {
+          if (sliceBaseTime === 0 && isFinite(els.audio.duration)) {
             els.seekBar.max = String(els.audio.duration);
             els.durTime.textContent = fmtTime(els.audio.duration);
           }
@@ -389,7 +530,7 @@
               setActive(idx, false, false);
               updateDotPosition(target, true);
             }
-          } else if (!userSeekedCurrentEp && startAt > 0) {
+          } else if (!userSeekedCurrentEp && sliceBaseTime === 0 && startAt > 0) {
             els.audio.currentTime = startAt;
             const idx = findWordAt(startAt);
             if (idx >= 0) setActive(idx, true, true);
@@ -408,9 +549,10 @@
       }
     } else {
       // Already playing from early start; sync word immediately
-      els.seekBar.value = String(els.audio.currentTime || 0);
-      els.curTime.textContent = fmtTime(els.audio.currentTime || 0);
-      const idx = findWordAt(els.audio.currentTime || 0);
+      const nowT = getPlaybackTime();
+      els.seekBar.value = String(nowT);
+      els.curTime.textContent = fmtTime(nowT);
+      const idx = findWordAt(nowT);
       if (idx >= 0) setActive(idx, true, false);
     }
 
@@ -466,23 +608,12 @@
     const idx = Number(span.dataset.idx);
     if (!Number.isFinite(idx) || !words[idx]) return;
     const targetTime = Math.max(0, words[idx].start - state.syncOffset);
-    userSeekedCurrentEp = true;
-    els.seekBar.value = String(targetTime);
-    els.curTime.textContent = fmtTime(targetTime);
-    setActive(idx, false, false);
-    updateDotPosition(targetTime, true);
-
-    if (els.audio.readyState >= 1) {
-      pendingSeekTime = null;
-      els.audio.currentTime = targetTime;
-      els.audio.play().catch(() => {});
-    } else {
-      pendingSeekTime = targetTime;
-      pendingAutoplay = true;
-      setPlayUI('loading');
-      // Calling play() inside the tap gesture unlocks mobile playback while metadata finishes loading
-      els.audio.play().catch(() => {});
-    }
+    seekToExactTime(targetTime, {
+      autoplay: true,
+      snapIdx: idx,
+      allowScroll: false,
+      forceTop: false,
+    });
   });
 
   function updateFooterNav() {
@@ -698,7 +829,7 @@
         }
       }
       if (forceTop || !state.dotSmooth || els.audio.paused) {
-        updateDotPosition(els.audio.currentTime || 0, true);
+        updateDotPosition(getPlaybackTime(), true);
       }
     } else {
       hideDot();
@@ -712,7 +843,7 @@
       }
       return;
     }
-    const t = els.audio.currentTime;
+    const t = getPlaybackTime();
     const idx = findWordAt(t);
     if (idx >= 0) setActive(idx, true, false);
     updateDotPosition(t, false, now);
@@ -736,17 +867,109 @@
     }
   }
 
-  function seekRelative(delta) {
-    const dur = els.audio.duration || (currentData && currentData.duration) || 0;
-    const target = Math.min(dur, Math.max(0, els.audio.currentTime + delta));
-    els.audio.currentTime = target;
-    els.curTime.textContent = fmtTime(target);
-    els.seekBar.value = String(target);
-    const idx = findWordAt(target);
+  function seekToExactTime(
+    targetTime,
+    { autoplay = false, snapIdx = -1, allowScroll = true, forceTop = true } = {}
+  ) {
+    const dur = getTotalDuration();
+    const clamped = Math.max(0, dur > 0 ? Math.min(dur, targetTime) : targetTime);
+    userSeekedCurrentEp = true;
+    els.curTime.textContent = fmtTime(clamped);
+    els.seekBar.value = String(clamped);
+
+    const idx = snapIdx >= 0 ? snapIdx : findWordAt(clamped);
     if (idx >= 0) {
-      setActive(idx, true, true);
-      updateDotPosition(target, true);
+      setActive(idx, allowScroll, forceTop);
+      updateDotPosition(clamped, true);
     }
+
+    // Exact MP3 frame-sliced Blob playback (eliminates Chrome VBR seek drift completely)
+    if (mp3Bytes && mp3Index && mp3Index.offsets.length > 0 && mp3Index.frameDur > 0) {
+      const targetFrame = Math.min(
+        mp3Index.offsets.length - 1,
+        Math.max(0, Math.floor(clamped / mp3Index.frameDur))
+      );
+      // Include 1 preceding frame when possible so the MP3 bit reservoir is intact
+      const startFrame = targetFrame > 0 ? targetFrame - 1 : 0;
+      const byteOffset = mp3Index.offsets[startFrame];
+      sliceBaseTime = startFrame * mp3Index.frameDur;
+
+      if (activeBlobUrl) {
+        URL.revokeObjectURL(activeBlobUrl);
+      }
+      const sliceBlob = new Blob([mp3Bytes.subarray(byteOffset)], { type: 'audio/mpeg' });
+      activeBlobUrl = URL.createObjectURL(sliceBlob);
+      pendingSeekTime = null;
+      pendingAutoplay = false;
+
+      els.audio.src = activeBlobUrl;
+      els.audio.playbackRate = state.speed;
+      if (autoplay) {
+        setPlayUI('loading');
+        els.audio.play().catch(() => {
+          setPlayUI('paused');
+        });
+      } else {
+        els.audio.pause();
+        setPlayUI('paused');
+      }
+      return;
+    }
+
+    // Streaming fallback while background MP3 prefetch is still in flight
+    if (els.audio.readyState >= 1) {
+      pendingSeekTime = null;
+      els.audio.currentTime = Math.max(0, clamped - sliceBaseTime);
+      if (autoplay) {
+        els.audio.play().catch(() => {});
+      }
+    } else {
+      pendingSeekTime = clamped;
+      pendingAutoplay = autoplay;
+      if (autoplay) {
+        setPlayUI('loading');
+        els.audio.play().catch(() => {});
+      }
+    }
+  }
+
+  function stepSentence(delta) {
+    if (!words.length || !sentenceStarts.length) return;
+    const nowT = getPlaybackTime();
+    const curWordIdx = activeIdx >= 0 ? activeIdx : Math.max(0, findWordAt(nowT));
+
+    // Find current sentence index
+    let sIdx = 0;
+    for (let i = 0; i < sentenceStarts.length; i++) {
+      if (sentenceStarts[i] <= curWordIdx) {
+        sIdx = i;
+      } else {
+        break;
+      }
+    }
+
+    let targetSIdx = sIdx;
+    if (delta < 0) {
+      const curSentStartT = words[sentenceStarts[sIdx]].start;
+      // If more than 1.5s into the current sentence, restart it; otherwise go to previous sentence
+      if (nowT - curSentStartT > 1.5) {
+        targetSIdx = sIdx;
+      } else {
+        targetSIdx = Math.max(0, sIdx - 1);
+      }
+    } else if (delta > 0) {
+      targetSIdx = Math.min(sentenceStarts.length - 1, sIdx + 1);
+    }
+
+    const targetWordIdx = sentenceStarts[targetSIdx];
+    const targetTime = Math.max(0, words[targetWordIdx].start - state.syncOffset);
+    const shouldPlay = !els.audio.paused;
+    seekToExactTime(targetTime, {
+      autoplay: shouldPlay,
+      snapIdx: targetWordIdx,
+      allowScroll: true,
+      forceTop: true,
+    });
   }
 
   // Audio events
@@ -768,7 +991,7 @@
     setPlayUI('paused');
     if (rafId) cancelAnimationFrame(rafId);
     if (currentEp) {
-      state.positions[currentEp.id] = Math.floor(els.audio.currentTime);
+      state.positions[currentEp.id] = Math.floor(getPlaybackTime());
       saveState();
     }
   });
@@ -802,8 +1025,8 @@
     }
   });
 
-  els.rewBtn.addEventListener('click', () => seekRelative(-10));
-  els.fwdBtn.addEventListener('click', () => seekRelative(10));
+  els.rewBtn.addEventListener('click', () => stepSentence(-1));
+  els.fwdBtn.addEventListener('click', () => stepSentence(1));
 
   els.seekBar.addEventListener('input', () => {
     isSeeking = true;
@@ -811,10 +1034,12 @@
   });
   els.seekBar.addEventListener('change', () => {
     const t = Number(els.seekBar.value);
-    els.audio.currentTime = t;
     isSeeking = false;
-    const idx = findWordAt(t);
-    if (idx >= 0) setActive(idx, true, true);
+    seekToExactTime(t, {
+      autoplay: !els.audio.paused,
+      allowScroll: true,
+      forceTop: true,
+    });
   });
 
   // Navigation & drawer panels
@@ -910,10 +1135,11 @@
       state.syncOffset = Number(els.syncOffsetRange.value);
       applyAppearance();
       saveState();
-      const idx = findWordAt(els.audio.currentTime || 0);
+      const t = getPlaybackTime();
+      const idx = findWordAt(t);
       if (idx >= 0) {
         setActive(idx, false, true);
-        updateDotPosition(els.audio.currentTime || 0, true);
+        updateDotPosition(t, true);
       }
     });
   }
@@ -927,7 +1153,7 @@
   });
 
   window.addEventListener('resize', () => {
-    updateDotPosition(els.audio.currentTime || 0, true);
+    updateDotPosition(getPlaybackTime(), true);
   }, { passive: true });
 
   // Keyboard shortcuts (desktop)
@@ -937,9 +1163,9 @@
       e.preventDefault();
       els.playBtn.click();
     } else if (e.code === 'ArrowLeft') {
-      seekRelative(-10);
+      stepSentence(-1);
     } else if (e.code === 'ArrowRight') {
-      seekRelative(10);
+      stepSentence(1);
     } else if (e.code === 'Escape') {
       setDrawerOpen(false);
     }
