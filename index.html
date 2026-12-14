@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F7F2E7" id="metaThemeColor" />
   <title>Risale-i Nur — Kelime Takipli Okuyucu</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=20" />
+  <link rel="stylesheet" href="./styles.css?v=21" />
 </head>
 <body>
   <!-- Minimal Top Bar (scrolls naturally with page) -->
@@ -204,11 +204,11 @@
         </label>
       </div>
 
-      <div class="setting-section-title">Takip Çizgisi</div>
+      <div class="setting-section-title">Kelime Takibi</div>
 
       <div class="setting-group setting-toggles-plain">
         <label class="toggle-row">
-          <span>Kelime altı çizgisini göster</span>
+          <span>Okunan kelimeyi hafifçe kalınlaştır</span>
           <input type="checkbox" id="dotEnabledToggle" checked />
         </label>
       </div>
@@ -223,55 +223,18 @@
 
         <div class="setting-group">
           <div class="setting-row-between">
-            <span class="setting-label">Çizgi Kalınlığı</span>
-            <span class="setting-value" id="dotSizeVal">1.5 px</span>
+            <span class="setting-label">Kalınlık Derecesi</span>
+            <span class="setting-value" id="dotSizeVal">0.35 px</span>
           </div>
-          <input type="range" id="dotSizeRange" min="1" max="4" step="0.5" value="1.5" />
+          <input type="range" id="dotSizeRange" min="0.15" max="0.75" step="0.05" value="0.35" />
         </div>
 
         <div class="setting-group">
           <div class="setting-row-between">
-            <span class="setting-label">Kelimeye Uzaklık</span>
-            <span class="setting-value" id="dotOffsetVal">2 px</span>
-          </div>
-          <input type="range" id="dotOffsetRange" min="0" max="8" step="1" value="2" />
-        </div>
-
-        <div class="setting-group">
-          <div class="setting-row-between">
-            <span class="setting-label">Çizgi Opaklığı</span>
-            <span class="setting-value" id="dotOpacityVal">%45</span>
-          </div>
-          <input type="range" id="dotOpacityRange" min="0.15" max="0.90" step="0.05" value="0.45" />
-        </div>
-
-        <div class="setting-group">
-          <div class="setting-row-between">
-            <span class="setting-label">Ses–Çizgi Senkronu</span>
+            <span class="setting-label">Ses–Metin Senkronu</span>
             <span class="setting-value" id="syncOffsetVal">0.00 sn</span>
           </div>
           <input type="range" id="syncOffsetRange" min="-0.60" max="0.60" step="0.05" value="0" />
-        </div>
-
-        <div class="setting-group">
-          <div class="setting-label">Çizgi Rengi</div>
-          <div class="dot-color-grid">
-            <button type="button" class="dot-color-chip active" data-dot-color="accent" title="Tema rengi">
-              <span class="dot-swatch dot-swatch-accent"></span>
-            </button>
-            <button type="button" class="dot-color-chip" data-dot-color="#B91C1C" title="Bordo">
-              <span class="dot-swatch" style="background:#B91C1C"></span>
-            </button>
-            <button type="button" class="dot-color-chip" data-dot-color="#111111" title="Siyah">
-              <span class="dot-swatch" style="background:#111111"></span>
-            </button>
-            <button type="button" class="dot-color-chip" data-dot-color="#1D4ED8" title="Mavi">
-              <span class="dot-swatch" style="background:#1D4ED8"></span>
-            </button>
-            <button type="button" class="dot-color-chip" data-dot-color="#6B655D" title="Kül">
-              <span class="dot-swatch" style="background:#6B655D"></span>
-            </button>
-          </div>
         </div>
       </div>
     </div>
@@ -280,6 +243,6 @@
   <!-- Cross-origin safe audio element (no crossorigin attribute) -->
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="./app.js?v=20"></script>
+  <script src="./app.js?v=21"></script>
 </body>
 </html>

@@ -75,11 +75,12 @@
     speed: 1.0,
     dotEnabled: true,
     dotSmooth: true,
-    dotSize: 1.5,
+    dotSize: 0.35,
     dotOffset: 2,
     dotOpacity: 0.45,
     dotColor: 'accent',
     lineStyleV1: true,
+    boldStyleV1: true,
     lastEpId: null,
     lastBookId: null,
     positions: {}, // epId -> seconds
@@ -259,12 +260,10 @@
         merged.syncOffset = 0.0;
         merged.syncV2 = true;
       }
-      // Migrate old floating-dot sizing/opacity to subtle underline defaults
-      if (!parsed.lineStyleV1) {
-        merged.dotSize = 1.5;
-        merged.dotOffset = 2;
-        merged.dotOpacity = 0.45;
-        merged.lineStyleV1 = true;
+      // Migrate old floating-dot / underline sizing to subtle word-boldness default
+      if (!parsed.boldStyleV1) {
+        merged.dotSize = 0.35;
+        merged.boldStyleV1 = true;
       }
       return merged;
     } catch {
@@ -298,13 +297,7 @@
     document.documentElement.style.setProperty('--reader-font-size', `${state.fontSize}px`);
     document.documentElement.style.setProperty('--reader-line-height', String(state.lineHeight));
     document.documentElement.style.setProperty('--reader-align', state.justify ? 'justify' : 'left');
-    document.documentElement.style.setProperty('--dot-size', `${state.dotSize}px`);
-    document.documentElement.style.setProperty('--dot-offset', `${state.dotOffset}px`);
-    document.documentElement.style.setProperty('--dot-opacity', String(state.dotOpacity));
-    document.documentElement.style.setProperty(
-      '--dot-color',
-      state.dotColor === 'accent' ? 'var(--accent)' : state.dotColor
-    );
+    document.documentElement.style.setProperty('--bold-spread', `${state.dotSize}px`);
     if (els.bookPage) {
       els.bookPage.classList.toggle('tracking-on', Boolean(state.dotEnabled));
       els.bookPage.classList.toggle('tracking-smooth', Boolean(state.dotSmooth));
@@ -320,12 +313,18 @@
     els.dotEnabledToggle.checked = state.dotEnabled;
     els.dotSettingsSub.classList.toggle('disabled', !state.dotEnabled);
     els.dotSmoothToggle.checked = state.dotSmooth;
-    els.dotSizeRange.value = String(state.dotSize);
-    els.dotSizeVal.textContent = `${state.dotSize} px`;
-    els.dotOffsetRange.value = String(state.dotOffset);
-    els.dotOffsetVal.textContent = `${state.dotOffset} px`;
-    els.dotOpacityRange.value = String(state.dotOpacity);
-    els.dotOpacityVal.textContent = `%${Math.round(state.dotOpacity * 100)}`;
+    if (els.dotSizeRange && els.dotSizeVal) {
+      els.dotSizeRange.value = String(state.dotSize);
+      els.dotSizeVal.textContent = `${Number(state.dotSize).toFixed(2)} px`;
+    }
+    if (els.dotOffsetRange && els.dotOffsetVal) {
+      els.dotOffsetRange.value = String(state.dotOffset);
+      els.dotOffsetVal.textContent = `${state.dotOffset} px`;
+    }
+    if (els.dotOpacityRange && els.dotOpacityVal) {
+      els.dotOpacityRange.value = String(state.dotOpacity);
+      els.dotOpacityVal.textContent = `%${Math.round(state.dotOpacity * 100)}`;
+    }
     if (els.syncOffsetRange && els.syncOffsetVal) {
       els.syncOffsetRange.value = String(state.syncOffset);
       els.syncOffsetVal.textContent = `${state.syncOffset > 0 ? '+' : ''}${state.syncOffset.toFixed(2)} sn`;
@@ -336,9 +335,6 @@
     });
     document.querySelectorAll('[data-speed]').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.speed));
-    });
-    document.querySelectorAll('[data-dot-color]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.dotColor === state.dotColor);
     });
   }
 
@@ -1023,23 +1019,29 @@
     saveState();
   });
 
-  els.dotSizeRange.addEventListener('input', () => {
-    state.dotSize = Number(els.dotSizeRange.value);
-    applyAppearance();
-    saveState();
-  });
+  if (els.dotSizeRange) {
+    els.dotSizeRange.addEventListener('input', () => {
+      state.dotSize = Number(els.dotSizeRange.value);
+      applyAppearance();
+      saveState();
+    });
+  }
 
-  els.dotOffsetRange.addEventListener('input', () => {
-    state.dotOffset = Number(els.dotOffsetRange.value);
-    applyAppearance();
-    saveState();
-  });
+  if (els.dotOffsetRange) {
+    els.dotOffsetRange.addEventListener('input', () => {
+      state.dotOffset = Number(els.dotOffsetRange.value);
+      applyAppearance();
+      saveState();
+    });
+  }
 
-  els.dotOpacityRange.addEventListener('input', () => {
-    state.dotOpacity = Number(els.dotOpacityRange.value);
-    applyAppearance();
-    saveState();
-  });
+  if (els.dotOpacityRange) {
+    els.dotOpacityRange.addEventListener('input', () => {
+      state.dotOpacity = Number(els.dotOpacityRange.value);
+      applyAppearance();
+      saveState();
+    });
+  }
 
   if (els.syncOffsetRange) {
     els.syncOffsetRange.addEventListener('input', () => {

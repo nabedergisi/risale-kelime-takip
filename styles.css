@@ -42,6 +42,7 @@ html[data-theme="sepia"] {
   --surface: #EFE8D9;
   --surface-glass: rgba(247, 242, 231, 0.94);
   --ink: #292118;
+  --ink-rgb: 41, 33, 24;
   --ink-muted: #7C6E5B;
   --border: rgba(94, 73, 46, 0.12);
   --accent: #8B4513;
@@ -55,6 +56,7 @@ html[data-theme="light"] {
   --surface: #F3F1EC;
   --surface-glass: rgba(252, 251, 249, 0.94);
   --ink: #1C1A17;
+  --ink-rgb: 28, 26, 23;
   --ink-muted: #706A61;
   --border: rgba(28, 26, 23, 0.09);
   --accent: #9A3412;
@@ -68,6 +70,7 @@ html[data-theme="dark"] {
   --surface: #1C1F24;
   --surface-glass: rgba(19, 21, 24, 0.94);
   --ink: #E6E0D5;
+  --ink-rgb: 230, 224, 213;
   --ink-muted: #938C7F;
   --border: rgba(255, 255, 255, 0.08);
   --accent: #DFAA5D;
@@ -226,31 +229,23 @@ html, body {
   margin: 0.6em 0 1em;
 }
 
-/* Word Tracking — subtle, unobtrusive underline under the active word */
+/* Word Tracking — subtle, zero-reflow weight increase on the active word */
 .w {
-  position: relative;
   cursor: pointer;
+  text-shadow: 0 0 0 transparent, 0 0 0 transparent;
 }
 
-.book-page.tracking-on .w::after {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: calc(-1 * var(--dot-offset, 2px));
-  height: var(--dot-size, 1.5px);
-  border-radius: 99px;
-  background: var(--dot-color);
-  opacity: 0;
-  pointer-events: none;
+.book-page.tracking-on.tracking-smooth .w {
+  transition: text-shadow 0.2s ease;
 }
 
-.book-page.tracking-on.tracking-smooth .w::after {
-  transition: opacity 0.22s ease;
-}
-
-.book-page.tracking-on .w.active::after {
-  opacity: var(--dot-opacity);
+.book-page.tracking-on .w.active {
+  text-shadow:
+    var(--bold-spread, 0.35px) 0 0 rgba(var(--ink-rgb), 0.55),
+    calc(-1 * var(--bold-spread, 0.35px)) 0 0 rgba(var(--ink-rgb), 0.55);
+  text-shadow:
+    var(--bold-spread, 0.35px) 0 0 color-mix(in srgb, currentColor 58%, transparent),
+    calc(-1 * var(--bold-spread, 0.35px)) 0 0 color-mix(in srgb, currentColor 58%, transparent);
 }
 
 .w.ar {
