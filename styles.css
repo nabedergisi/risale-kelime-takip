@@ -29,6 +29,10 @@
   --reader-font-size: 20px;
   --reader-line-height: 1.9;
   --reader-align: left;
+  --dot-size: 5px;
+  --dot-offset: 4px;
+  --dot-opacity: 0.85;
+  --dot-color: var(--accent);
   --radius-md: 12px;
 }
 
@@ -179,61 +183,17 @@ html, body {
 .reader-shell {
   max-width: 700px;
   margin: 0 auto;
-  padding: 28px 22px 44vh;
+  padding: 20px 22px 44vh;
 }
 
 @media (min-width: 640px) {
   .reader-shell {
-    padding: 44px 36px 42vh;
+    padding: 32px 36px 42vh;
   }
 }
 
-.chapter-header {
-  text-align: center;
-  margin-bottom: 30px;
-}
-
-.chapter-eyebrow {
-  font-family: var(--font-script);
-  font-size: 22px;
-  line-height: 1.25;
-  color: var(--accent);
-  margin-bottom: 6px;
-}
-
-.chapter-title {
-  font-family: var(--font-display);
-  font-size: clamp(30px, 6.5vw, 40px);
-  font-weight: 400;
-  line-height: 1.25;
-  margin: 0 0 8px;
-  color: var(--ink);
-}
-
-.chapter-meta {
-  font-family: var(--font-body);
-  font-size: 12px;
-  color: var(--ink-muted);
-}
-
-.ornament {
-  margin-top: 18px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  color: var(--accent);
-  opacity: 0.5;
-  font-size: 11px;
-}
-
-.ornament::before,
-.ornament::after {
-  content: "";
-  width: 44px;
-  height: 1px;
-  background: currentColor;
-  opacity: 0.45;
+.book-page {
+  position: relative;
 }
 
 /* Book Body Typography */
@@ -265,24 +225,29 @@ html, body {
   margin: 0.6em 0 1em;
 }
 
-/* Word Tracking — ONLY a calm dot underneath, zero layout/shape/color shift */
+/* Word Tracking — single floating dot that glides smoothly across words */
 .w {
   cursor: pointer;
-  position: relative;
 }
 
-.w.active::after {
-  content: "";
+.word-dot {
   position: absolute;
-  left: 50%;
-  bottom: -5px;
-  width: 4.5px;
-  height: 4.5px;
+  top: 0;
+  left: 0;
+  width: var(--dot-size);
+  height: var(--dot-size);
   border-radius: 50%;
-  background: var(--accent);
-  opacity: 0.85;
-  transform: translateX(-50%);
+  background: var(--dot-color);
+  opacity: 0;
   pointer-events: none;
+  will-change: transform, opacity;
+  transform: translate3d(-9999px, -9999px, 0);
+  transition: opacity 0.16s ease, width 0.12s ease, height 0.12s ease, background-color 0.15s ease;
+  z-index: 2;
+}
+
+.word-dot.visible {
+  opacity: var(--dot-opacity);
 }
 
 .w.ar {
@@ -471,6 +436,24 @@ html, body {
 
 .play-btn:active {
   transform: scale(0.95);
+}
+
+.play-btn .play-icon,
+.play-btn .pause-icon,
+.play-btn .play-spinner {
+  display: none;
+}
+
+.play-btn[data-mode="paused"] .play-icon {
+  display: block;
+}
+
+.play-btn[data-mode="playing"] .pause-icon {
+  display: block;
+}
+
+.play-btn[data-mode="loading"] .play-spinner {
+  display: block;
 }
 
 .play-spinner {
@@ -826,4 +809,62 @@ html, body {
   width: 18px;
   height: 18px;
   accent-color: var(--accent);
+}
+
+.setting-section-title {
+  margin: 22px 0 14px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-family: var(--font-body);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.setting-toggles-plain {
+  margin-bottom: 16px;
+}
+
+.dot-sub {
+  transition: opacity 0.18s ease;
+}
+
+.dot-sub.disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.dot-color-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+}
+
+.dot-color-chip {
+  height: 36px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.dot-color-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.dot-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+}
+
+.dot-swatch-accent {
+  background: var(--accent);
 }

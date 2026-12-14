@@ -13,9 +13,8 @@
     topbarBook: document.getElementById('topbarBook'),
     topbarChapter: document.getElementById('topbarChapter'),
     topbarTitleBtn: document.getElementById('topbarTitleBtn'),
-    chapterEyebrow: document.getElementById('chapterEyebrow'),
-    chapterTitle: document.getElementById('chapterTitle'),
-    chapterMeta: document.getElementById('chapterMeta'),
+    bookPage: document.getElementById('bookPage'),
+    wordDot: document.getElementById('wordDot'),
     chapterBody: document.getElementById('chapterBody'),
     chapterFooterNav: document.getElementById('chapterFooterNav'),
     footerPrevBtn: document.getElementById('footerPrevBtn'),
@@ -29,9 +28,6 @@
     durTime: document.getElementById('durTime'),
     audioStatus: document.getElementById('audioStatus'),
     playBtn: document.getElementById('playBtn'),
-    playIconSvg: document.getElementById('playIconSvg'),
-    pauseIconSvg: document.getElementById('pauseIconSvg'),
-    playSpinner: document.getElementById('playSpinner'),
     rewBtn: document.getElementById('rewBtn'),
     fwdBtn: document.getElementById('fwdBtn'),
     openTocBtn: document.getElementById('openTocBtn'),
@@ -55,6 +51,15 @@
     lineHeightRange: document.getElementById('lineHeightRange'),
     lineHeightVal: document.getElementById('lineHeightVal'),
     justifyToggle: document.getElementById('justifyToggle'),
+    dotEnabledToggle: document.getElementById('dotEnabledToggle'),
+    dotSettingsSub: document.getElementById('dotSettingsSub'),
+    dotSmoothToggle: document.getElementById('dotSmoothToggle'),
+    dotSizeRange: document.getElementById('dotSizeRange'),
+    dotSizeVal: document.getElementById('dotSizeVal'),
+    dotOffsetRange: document.getElementById('dotOffsetRange'),
+    dotOffsetVal: document.getElementById('dotOffsetVal'),
+    dotOpacityRange: document.getElementById('dotOpacityRange'),
+    dotOpacityVal: document.getElementById('dotOpacityVal'),
   };
 
   // Persistent state
@@ -65,6 +70,12 @@
     syncOffset: 0.18,
     justify: false,
     speed: 1.0,
+    dotEnabled: true,
+    dotSmooth: true,
+    dotSize: 5,
+    dotOffset: 4,
+    dotOpacity: 0.85,
+    dotColor: 'accent',
     lastEpId: null,
     lastBookId: null,
     positions: {}, // epId -> seconds
@@ -128,6 +139,13 @@
     document.documentElement.style.setProperty('--reader-font-size', `${state.fontSize}px`);
     document.documentElement.style.setProperty('--reader-line-height', String(state.lineHeight));
     document.documentElement.style.setProperty('--reader-align', state.justify ? 'justify' : 'left');
+    document.documentElement.style.setProperty('--dot-size', `${state.dotSize}px`);
+    document.documentElement.style.setProperty('--dot-offset', `${state.dotOffset}px`);
+    document.documentElement.style.setProperty('--dot-opacity', String(state.dotOpacity));
+    document.documentElement.style.setProperty(
+      '--dot-color',
+      state.dotColor === 'accent' ? 'var(--accent)' : state.dotColor
+    );
 
     els.fontSizeRange.value = String(state.fontSize);
     els.fontSizeVal.textContent = `${state.fontSize} px`;
@@ -136,12 +154,27 @@
     els.justifyToggle.checked = state.justify;
     els.audio.playbackRate = state.speed;
 
+    els.dotEnabledToggle.checked = state.dotEnabled;
+    els.dotSettingsSub.classList.toggle('disabled', !state.dotEnabled);
+    els.dotSmoothToggle.checked = state.dotSmooth;
+    els.dotSizeRange.value = String(state.dotSize);
+    els.dotSizeVal.textContent = `${state.dotSize} px`;
+    els.dotOffsetRange.value = String(state.dotOffset);
+    els.dotOffsetVal.textContent = `${state.dotOffset} px`;
+    els.dotOpacityRange.value = String(state.dotOpacity);
+    els.dotOpacityVal.textContent = `%${Math.round(state.dotOpacity * 100)}`;
+
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.themePick === state.theme);
     });
     document.querySelectorAll('[data-speed]').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.speed));
     });
+    document.querySelectorAll('[data-dot-color]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.dotColor === state.dotColor);
+    });
+
+    updateDotPosition(els.audio.currentTime || 0, true);
   }
 
   // Drawer helpers
@@ -210,9 +243,7 @@
 
   function setPlayUI(mode) {
     // mode: 'playing' | 'paused' | 'loading'
-    els.playIconSvg.hidden = mode !== 'paused';
-    els.pauseIconSvg.hidden = mode !== 'playing';
-    els.playSpinner.hidden = mode !== 'loading';
+    els.playBtn.dataset.mode = mode;
     els.playBtn.setAttribute(
       'aria-label',
       mode === 'playing' ? 'Duraklat' : mode === 'loading' ? 'Yükleniyor' : 'Oynat'
@@ -250,14 +281,13 @@
     }
 
     els.topbarChapter.textContent = `${ep.index}. ${ep.title}`;
-    els.chapterTitle.textContent = ep.title;
-    els.chapterMeta.textContent = `${fmtTime(ep.duration_sec)} · ${ep.word_count.toLocaleString('tr-TR')} kelime`;
     els.audioStatus.textContent = 'Yükleniyor…';
     els.chapterFooterNav.hidden = true;
     activeIdx = -1;
     lastActiveTop = -1;
     words = [];
     wordEls = [];
+    hideDot();
 
     els.chapterBody.innerHTML = `
       <div class="loading-skeleton">
@@ -466,8 +496,74 @@
     }
   }
 
+  function hideDot() {
+    if (!els.wordDot) return;
+    els.wordDot.classList.remove('visible');
+  }
+
+  function getWordAnchor(idx) {
+    const el = wordEls[idx];
+    if (!el || !els.bookPage) return null;
+    const pageRect = els.bookPage.getBoundingClientRect();
+    const rects = el.getClientRects();
+    const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
+    return {
+      x: rect.left - pageRect.left + rect.width / 2,
+      y: rect.bottom - pageRect.top + state.dotOffset,
+      lineY: rect.bottom - pageRect.top,
+    };
+  }
+
+  function placeDot(x, y) {
+    if (!els.wordDot) return;
+    const r = state.dotSize / 2;
+    els.wordDot.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(y - r).toFixed(2)}px, 0)`;
+    els.wordDot.classList.add('visible');
+  }
+
+  function updateDotPosition(t, instant = false) {
+    if (!state.dotEnabled || activeIdx < 0 || !wordEls[activeIdx]) {
+      hideDot();
+      return;
+    }
+    const curr = getWordAnchor(activeIdx);
+    if (!curr) return;
+
+    if (instant || !state.dotSmooth || els.audio.paused) {
+      placeDot(curr.x, curr.y);
+      return;
+    }
+
+    const w = words[activeIdx];
+    const nextW = words[activeIdx + 1];
+    if (w && nextW) {
+      const next = getWordAnchor(activeIdx + 1);
+      if (next && Math.abs(next.lineY - curr.lineY) < 12) {
+        const targetT = t + state.syncOffset;
+        const gap = Math.max(0.06, nextW.start - w.start);
+        let p = 0;
+        if (gap <= 1.2) {
+          p = Math.min(1, Math.max(0, (targetT - w.start) / gap));
+        } else {
+          // During a long pause, linger calmly under the current word, then glide smoothly into the next
+          const glideWindow = 0.35;
+          p = Math.min(1, Math.max(0, (targetT - (nextW.start - glideWindow)) / glideWindow));
+        }
+        // Smoothstep easing for natural, fluid word-to-word glide
+        const ease = p * p * (3 - 2 * p);
+        const x = curr.x + (next.x - curr.x) * ease;
+        const y = curr.y + (next.y - curr.y) * ease;
+        placeDot(x, y);
+        return;
+      }
+    }
+
+    placeDot(curr.x, curr.y);
+  }
+
   function setActive(idx, allowScroll = true, forceTop = false) {
-    if (idx === activeIdx && !forceTop) return;
+    const changed = idx !== activeIdx;
+    if (!changed && !forceTop) return;
     if (activeIdx >= 0 && wordEls[activeIdx]) {
       wordEls[activeIdx].classList.remove('active');
     }
@@ -482,6 +578,11 @@
           scrollToWordIfNeeded(el, forceTop);
         }
       }
+      if (forceTop || !state.dotSmooth || els.audio.paused) {
+        updateDotPosition(els.audio.currentTime || 0, true);
+      }
+    } else {
+      hideDot();
     }
   }
 
@@ -489,6 +590,7 @@
     const t = els.audio.currentTime;
     const idx = findWordAt(t);
     if (idx >= 0) setActive(idx, true, false);
+    updateDotPosition(t, false);
 
     if (now - lastUiTs >= 250) {
       lastUiTs = now;
@@ -516,7 +618,10 @@
     els.curTime.textContent = fmtTime(target);
     els.seekBar.value = String(target);
     const idx = findWordAt(target);
-    if (idx >= 0) setActive(idx, true, true);
+    if (idx >= 0) {
+      setActive(idx, true, true);
+      updateDotPosition(target, true);
+    }
   }
 
   // Audio events
@@ -645,6 +750,48 @@
     saveState();
   });
 
+  els.dotEnabledToggle.addEventListener('change', () => {
+    state.dotEnabled = els.dotEnabledToggle.checked;
+    applyAppearance();
+    saveState();
+  });
+
+  els.dotSmoothToggle.addEventListener('change', () => {
+    state.dotSmooth = els.dotSmoothToggle.checked;
+    applyAppearance();
+    saveState();
+  });
+
+  els.dotSizeRange.addEventListener('input', () => {
+    state.dotSize = Number(els.dotSizeRange.value);
+    applyAppearance();
+    saveState();
+  });
+
+  els.dotOffsetRange.addEventListener('input', () => {
+    state.dotOffset = Number(els.dotOffsetRange.value);
+    applyAppearance();
+    saveState();
+  });
+
+  els.dotOpacityRange.addEventListener('input', () => {
+    state.dotOpacity = Number(els.dotOpacityRange.value);
+    applyAppearance();
+    saveState();
+  });
+
+  document.querySelectorAll('[data-dot-color]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.dotColor = btn.dataset.dotColor;
+      applyAppearance();
+      saveState();
+    });
+  });
+
+  window.addEventListener('resize', () => {
+    updateDotPosition(els.audio.currentTime || 0, true);
+  }, { passive: true });
+
   // Keyboard shortcuts (desktop)
   document.addEventListener('keydown', (e) => {
     if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
@@ -674,7 +821,7 @@
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       manifest = await res.json();
     } catch (err) {
-      els.chapterTitle.textContent = 'Kitap yüklenemedi';
+      els.topbarChapter.textContent = 'Kitap yüklenemedi';
       els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Manifest okunamadı: ${escapeHtml(err.message)}</p>`;
       return;
     }
@@ -685,7 +832,6 @@
 
     els.topbarBook.textContent = manifest.title;
     els.drawerBookTitle.textContent = manifest.title;
-    els.chapterEyebrow.textContent = manifest.title;
     els.tocSubtitle.textContent = `${manifest.episode_count} Bölüm · ${fmtTime(manifest.total_duration_sec)}`;
     if (els.bookSelect) els.bookSelect.value = currentBookId;
 
