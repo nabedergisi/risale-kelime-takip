@@ -26,6 +26,15 @@
       "episode_count": 28,
       "total_duration_sec": 34717,
       "manifest_path": "books/emirdag2/manifest.json"
+    },
+    {
+      "id": "barla",
+      "title": "Barla Lâhikası",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 40,
+      "total_duration_sec": 51510,
+      "manifest_path": "books/barla/manifest.json"
     }
   ]
 }
