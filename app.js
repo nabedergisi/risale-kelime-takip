@@ -10,6 +10,8 @@
   const els = {
     html: document.documentElement,
     appScroll: document.getElementById('appScroll'),
+    topCurtain: document.getElementById('topCurtain'),
+    bottomCurtain: document.getElementById('bottomCurtain'),
     metaTheme: document.getElementById('metaThemeColor'),
     topbarBook: document.getElementById('topbarBook'),
     topbarChapter: document.getElementById('topbarChapter'),
@@ -111,6 +113,8 @@
   const MSE_INITIAL_STEPS = 12; // ~12s (~290 KB) for instant startup
   const MSE_CHUNK_STEPS = 35;   // ~35s (~850 KB) per subsequent read-ahead chunk
   const MSE_BUFFER_AHEAD_SEC = 22; // fetch next chunk only when <22s buffered ahead
+  const MSE_FETCH_TIMEOUT_MS = 15000; // abort stalled mobile HTTP Range fetch after 15s
+  const MSE_MAX_CHUNK_RETRIES = 2;
   const MAX_CHUNK_CACHE_BYTES = 16 * 1024 * 1024; // 16 MB per-chapter in-memory LRU cache
 
   let dotCurY = null;
@@ -133,6 +137,18 @@
   let lastBufferCheckTs = 0;
   let chunkCache = new Map();
   let chunkCacheBytes = 0;
+
+  // Playback resilience & stall watchdog state
+  let wantPlaying = false;
+  let lastAudioAdvanceTime = -1;
+  let lastAudioAdvanceTs = 0;
+  let lastRecoveryTs = 0;
+  let stallWatchdogTimer = null;
+
+  // Smooth scroll & edge-curtain state
+  let scrollAnimId = null;
+  let scrollSettleTimer = null;
+  let effectiveBottomSafe = null;
 
   function getPlaybackTime() {
     if (!streamStarted && stagedStartAt > 0) {
@@ -167,6 +183,8 @@
   }
 
   function cleanupMp3State() {
+    wantPlaying = false;
+    stopStallWatchdog();
     teardownMseStream();
     currentAudioUrl = null;
     currentMp3Seek = null;
@@ -201,7 +219,7 @@
     chunkCacheBytes += buf.byteLength;
   }
 
-  async function fetchMp3RangeChunk(url, seek, idxA, idxB, signal) {
+  async function fetchMp3RangeChunk(url, seek, idxA, idxB, parentSignal) {
     const key = `${idxA}-${idxB}`;
     const cached = chunkCache.get(key);
     if (cached) {
@@ -212,19 +230,53 @@
     }
     const startByte = seek.offsets[idxA];
     const endByte = (idxB < seek.offsets.length ? seek.offsets[idxB] : seek.end) - 1;
-    const res = await fetch(url, {
-      headers: { Range: `bytes=${startByte}-${endByte}` },
-      signal,
+
+    const localCtrl = new AbortController();
+    let timedOut = false;
+    const onParentAbort = () => localCtrl.abort();
+    if (parentSignal) {
+      if (parentSignal.aborted) {
+        const abortErr = new Error('Aborted');
+        abortErr.name = 'AbortError';
+        throw abortErr;
+      }
+      parentSignal.addEventListener('abort', onParentAbort, { once: true });
+    }
+    const timer = setTimeout(() => {
+      timedOut = true;
+      localCtrl.abort();
+    }, MSE_FETCH_TIMEOUT_MS);
+
+    try {
+      const res = await fetch(url, {
+        headers: { Range: `bytes=${startByte}-${endByte}` },
+        signal: localCtrl.signal,
+      });
+      if (!res.ok && res.status !== 206) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      let buf = await res.arrayBuffer();
+      if (res.status === 200 && buf.byteLength > endByte + 1) {
+        buf = buf.slice(startByte, endByte + 1);
+      }
+      cachePutChunk(key, buf);
+      return buf;
+    } catch (err) {
+      if (timedOut) {
+        throw new Error('Range fetch timeout');
+      }
+      throw err;
+    } finally {
+      clearTimeout(timer);
+      if (parentSignal) parentSignal.removeEventListener('abort', onParentAbort);
+    }
+  }
+
+  function waitSourceBufferIdle(sb) {
+    if (!sb || !sb.updating) return Promise.resolve();
+    return new Promise((resolve) => {
+      sb.addEventListener('updateend', () => resolve(), { once: true });
     });
-    if (!res.ok && res.status !== 206) {
-      throw new Error(`HTTP ${res.status}`);
-    }
-    let buf = await res.arrayBuffer();
-    if (res.status === 200 && buf.byteLength > endByte + 1) {
-      buf = buf.slice(startByte, endByte + 1);
-    }
-    cachePutChunk(key, buf);
-    return buf;
   }
 
   function appendToSourceBuffer(sb, buf) {
@@ -293,6 +345,62 @@
     return false;
   }
 
+  function recoverPlayback() {
+    if (!currentAudioUrl || !wantPlaying) return;
+    const now = performance.now();
+    if (now - lastRecoveryTs < 4000) return;
+    lastRecoveryTs = now;
+    const resumeAt = getPlaybackTime();
+    lastAudioAdvanceTime = -1;
+    lastAudioAdvanceTs = now;
+    teardownMseStream();
+    startDirectStreamAt(resumeAt, { autoplay: true });
+  }
+
+  function startStallWatchdog() {
+    if (stallWatchdogTimer) return;
+    lastAudioAdvanceTime = els.audio.currentTime || 0;
+    lastAudioAdvanceTs = performance.now();
+    stallWatchdogTimer = setInterval(() => {
+      if (!wantPlaying || !currentAudioUrl) {
+        stopStallWatchdog();
+        return;
+      }
+      if (els.audio.error) {
+        recoverPlayback();
+        return;
+      }
+      const cur = els.audio.currentTime || 0;
+      const now = performance.now();
+      if (Math.abs(cur - lastAudioAdvanceTime) > 0.05) {
+        lastAudioAdvanceTime = cur;
+        lastAudioAdvanceTs = now;
+        return;
+      }
+      // Audio time has not moved while playback is desired
+      if (now - lastAudioAdvanceTs > 6500) {
+        if (mseState && !mseState.eof) {
+          if (mseState.mediaSource.readyState !== 'open') {
+            recoverPlayback();
+          } else if (!mseState.fetching) {
+            maybeBufferAhead(true);
+          } else if (now - lastAudioAdvanceTs > 16000) {
+            recoverPlayback();
+          }
+        } else if (!els.audio.paused && els.audio.readyState < 3) {
+          recoverPlayback();
+        }
+      }
+    }, 2000);
+  }
+
+  function stopStallWatchdog() {
+    if (stallWatchdogTimer) {
+      clearInterval(stallWatchdogTimer);
+      stallWatchdogTimer = null;
+    }
+  }
+
   async function pumpMseChunks(st) {
     if (!st || st.id !== mseStreamSeq || st.fetching || st.eof || !st.sb) return;
     const offsets = st.seek.offsets;
@@ -312,10 +420,32 @@
     st.ctrl = ctrl;
 
     try {
-      const buf = await fetchMp3RangeChunk(st.url, st.seek, idxA, idxB, ctrl.signal);
+      let buf = null;
+      let lastErr = null;
+      for (let attempt = 0; attempt <= MSE_MAX_CHUNK_RETRIES; attempt++) {
+        if (st.id !== mseStreamSeq || ctrl.signal.aborted || st.mediaSource.readyState !== 'open') {
+          return;
+        }
+        try {
+          buf = await fetchMp3RangeChunk(st.url, st.seek, idxA, idxB, ctrl.signal);
+          lastErr = null;
+          break;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          lastErr = err;
+          if (attempt < MSE_MAX_CHUNK_RETRIES) {
+            await new Promise((r) => setTimeout(r, 600 * (attempt + 1)));
+          }
+        }
+      }
+      if (lastErr || !buf) throw lastErr || new Error('Chunk fetch failed');
+
       if (st.id !== mseStreamSeq || ctrl.signal.aborted || st.mediaSource.readyState !== 'open') {
         return;
       }
+
+      await waitSourceBufferIdle(st.sb);
+      if (st.id !== mseStreamSeq || st.mediaSource.readyState !== 'open') return;
 
       // Append to SourceBuffer (evict old played audio if QuotaExceededError)
       try {
@@ -343,6 +473,7 @@
         }
         if (st.wantAutoplay && els.audio.paused) {
           els.audio.play().catch(() => {
+            wantPlaying = false;
             setPlayUI('paused');
           });
         }
@@ -356,12 +487,14 @@
       }
     } catch (err) {
       if (err && err.name === 'AbortError') return;
-      // Graceful fallback to direct streaming if Range/MSE fails on this network
-      if (st.id === mseStreamSeq && st.chunksAppended === 0 && currentAudioUrl) {
-        const fallbackTarget = sliceBaseTime + st.intraOffset;
-        const wantPlay = st.wantAutoplay;
+      // Graceful fallback to direct streaming if Range/MSE fails at startup OR mid-playback
+      if (st.id === mseStreamSeq && currentAudioUrl) {
+        const fallbackTarget = st.chunksAppended === 0
+          ? sliceBaseTime + st.intraOffset
+          : getPlaybackTime();
+        const shouldPlay = st.chunksAppended === 0 ? st.wantAutoplay : (wantPlaying || !els.audio.paused);
         teardownMseStream();
-        startDirectStreamAt(fallbackTarget, { autoplay: wantPlay });
+        startDirectStreamAt(fallbackTarget, { autoplay: shouldPlay });
       }
     } finally {
       if (st.ctrl === ctrl) st.ctrl = null;
@@ -369,7 +502,7 @@
     }
 
     // If still below buffer-ahead threshold while playing, queue one more chunk
-    if (st.id === mseStreamSeq && !st.eof && !els.audio.paused) {
+    if (st.id === mseStreamSeq && !st.eof && (wantPlaying || !els.audio.paused)) {
       maybeBufferAhead(true);
     }
   }
@@ -395,16 +528,21 @@
     teardownMseStream();
     sliceBaseTime = 0;
     streamStarted = true;
+    wantPlaying = autoplay;
     pendingSeekTime = targetTime > 0 ? targetTime : null;
     pendingAutoplay = autoplay;
     els.audio.src = currentAudioUrl;
     els.audio.playbackRate = state.speed;
     if (autoplay) {
       setPlayUI('loading');
+      startStallWatchdog();
       els.audio.play().catch(() => {
+        wantPlaying = false;
+        stopStallWatchdog();
         setPlayUI('paused');
       });
     } else {
+      stopStallWatchdog();
       els.audio.pause();
       setPlayUI('paused');
     }
@@ -427,6 +565,7 @@
     sliceBaseTime = startIdx * stepDur;
     const intraOffset = Math.max(0, clamped - sliceBaseTime);
     streamStarted = true;
+    wantPlaying = autoplay;
     pendingSeekTime = null;
     pendingAutoplay = false;
 
@@ -470,11 +609,13 @@
     els.audio.playbackRate = state.speed;
     if (autoplay) {
       setPlayUI('loading');
+      startStallWatchdog();
       // Call play() synchronously inside user gesture so mobile autoplay policy stays unlocked
       els.audio.play().catch(() => {
         // Will retry right after first chunk appends if play() rejected before data arrived
       });
     } else {
+      stopStallWatchdog();
       els.audio.pause();
       setPlayUI('paused');
     }
@@ -610,6 +751,7 @@
     });
 
     updateLineBar(true);
+    updateEdgeCurtains();
   }
 
   // Drawer helpers
@@ -693,14 +835,20 @@
       album: manifest.title,
     });
     navigator.mediaSession.setActionHandler('play', () => {
+      wantPlaying = true;
       if (!streamStarted && currentAudioUrl) {
         startMseStreamAt(stagedStartAt, { autoplay: true });
       } else {
-        els.audio.play().catch(() => {});
+        startStallWatchdog();
+        els.audio.play().catch(() => recoverPlayback());
         maybeBufferAhead(true);
       }
     });
-    navigator.mediaSession.setActionHandler('pause', () => els.audio.pause());
+    navigator.mediaSession.setActionHandler('pause', () => {
+      wantPlaying = false;
+      stopStallWatchdog();
+      els.audio.pause();
+    });
     navigator.mediaSession.setActionHandler('seekbackward', () => stepSentence(-1));
     navigator.mediaSession.setActionHandler('seekforward', () => stepSentence(1));
     navigator.mediaSession.setActionHandler('previoustrack', () => stepEpisode(-1, { autoplay: true, fromStart: true }));
@@ -733,6 +881,8 @@
     pendingSeekTime = null;
     pendingAutoplay = false;
     userSeekedCurrentEp = false;
+    cancelScrollAnim();
+    clearEdgeCurtains();
     cleanupMp3State();
     hideDot();
 
@@ -798,6 +948,13 @@
             }
           });
         }
+      }
+    } else {
+      updateEdgeCurtains();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          if (token === loadToken) updateEdgeCurtains();
+        });
       }
     }
 
@@ -925,33 +1082,268 @@
     return ans;
   }
 
+  function cancelScrollAnim() {
+    if (scrollAnimId !== null) {
+      cancelAnimationFrame(scrollAnimId);
+      scrollAnimId = null;
+    }
+  }
+
+  function clearEdgeCurtains() {
+    if (els.topCurtain) els.topCurtain.style.height = '0px';
+    if (els.bottomCurtain) els.bottomCurtain.style.height = '0px';
+  }
+
+  function findFirstWordBottomAfter(y) {
+    let lo = 0;
+    let hi = wordEls.length - 1;
+    let ans = wordEls.length;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      const w = wordEls[mid];
+      if (!w) { lo = mid + 1; continue; }
+      if (w.getBoundingClientRect().bottom > y) {
+        ans = mid;
+        hi = mid - 1;
+      } else {
+        lo = mid + 1;
+      }
+    }
+    return ans;
+  }
+
+  function updateEdgeCurtains() {
+    const scroller = els.appScroll;
+    if (!scroller || !wordEls.length || scrollAnimId !== null) {
+      if (!wordEls.length) clearEdgeCurtains();
+      return;
+    }
+
+    const scrollerRect = scroller.getBoundingClientRect();
+    const viewTop = scrollerRect.top;
+    const dockRect = els.playerDock ? els.playerDock.getBoundingClientRect() : null;
+    const dockTop = dockRect ? dockRect.top : scrollerRect.bottom;
+    const dockBottomOffset = Math.max(0, Math.round(window.innerHeight - dockTop));
+
+    if (els.bottomCurtain) {
+      els.bottomCurtain.style.bottom = `${dockBottomOffset}px`;
+    }
+
+    // 1) Top curtain: hide any partially sliced line peeking at the very top
+    let topCurtainH = 0;
+    if (scroller.scrollTop >= 56) {
+      const firstIdx = findFirstWordBottomAfter(viewTop + 0.5);
+      if (firstIdx < wordEls.length && wordEls[firstIdx]) {
+        const r0 = wordEls[firstIdx].getBoundingClientRect();
+        // Partially clipped if its top is above the viewport top edge
+        if (r0.top < viewTop + 3 && r0.bottom > viewTop + 0.5) {
+          let clippedBottom = r0.bottom;
+          let isActiveOnClippedLine = firstIdx === activeIdx;
+          let nextLineTop = Infinity;
+          // Scan forward across this line and into the start of the next line
+          const limit = Math.min(wordEls.length, firstIdx + 32);
+          for (let i = firstIdx + 1; i < limit; i++) {
+            const w = wordEls[i];
+            if (!w) continue;
+            const r = w.getBoundingClientRect();
+            if (r.top < viewTop + 3) {
+              if (r.bottom > clippedBottom) clippedBottom = r.bottom;
+              if (i === activeIdx) isActiveOnClippedLine = true;
+            } else if (r.top >= clippedBottom - 4) {
+              nextLineTop = Math.min(nextLineTop, r.top);
+              if (r.top > clippedBottom + 12) break;
+            }
+          }
+          if (!isActiveOnClippedLine) {
+            const desired = Math.ceil(clippedBottom - viewTop + 3);
+            const maxSafe = isFinite(nextLineTop) ? Math.max(0, Math.floor(nextLineTop - viewTop - 2)) : desired;
+            topCurtainH = Math.max(0, Math.min(desired, maxSafe, 80));
+          }
+        }
+      }
+    }
+    if (els.topCurtain) {
+      els.topCurtain.style.height = `${topCurtainH}px`;
+    }
+
+    // 2) Bottom curtain: hide any partially sliced line straddling the top edge of the dock
+    let bottomCurtainH = 0;
+    effectiveBottomSafe = dockTop - 8;
+
+    const footerVisible =
+      els.chapterFooterNav &&
+      !els.chapterFooterNav.hidden &&
+      els.chapterFooterNav.getBoundingClientRect().top < dockTop - 4;
+
+    if (!footerVisible) {
+      const idxNearBottom = findFirstWordBottomAfter(dockTop - 5);
+      if (idxNearBottom < wordEls.length && wordEls[idxNearBottom]) {
+        const rb = wordEls[idxNearBottom].getBoundingClientRect();
+        // Partially clipped if it starts above dockTop but extends past dockTop - 5
+        if (rb.top < dockTop - 1 && rb.bottom > dockTop - 5) {
+          let slicedTop = rb.top;
+          let prevLineBottom = -Infinity;
+          // Scan backward across the same visual line (and find the previous intact line)
+          for (let i = idxNearBottom - 1; i >= Math.max(0, idxNearBottom - 28); i--) {
+            const w = wordEls[i];
+            if (!w) continue;
+            const r = w.getBoundingClientRect();
+            if (Math.abs(r.top - rb.top) <= Math.max(10, rb.height * 0.55)) {
+              if (r.top < slicedTop) slicedTop = r.top;
+            } else if (r.bottom <= slicedTop + 4) {
+              prevLineBottom = Math.max(prevLineBottom, r.bottom);
+              if (r.bottom < slicedTop - 16) break;
+            }
+          }
+          // Also scan forward on the same visual line in case an Arabic word is taller
+          for (let i = idxNearBottom + 1; i < Math.min(wordEls.length, idxNearBottom + 20); i++) {
+            const w = wordEls[i];
+            if (!w) continue;
+            const r = w.getBoundingClientRect();
+            if (Math.abs(r.top - rb.top) <= Math.max(10, rb.height * 0.55)) {
+              if (r.top < slicedTop) slicedTop = r.top;
+            } else {
+              break;
+            }
+          }
+          const desired = Math.ceil(dockTop - slicedTop + 3);
+          const maxSafe = isFinite(prevLineBottom)
+            ? Math.max(0, Math.floor(dockTop - prevLineBottom - 2))
+            : desired;
+          bottomCurtainH = Math.max(0, Math.min(desired, maxSafe, 84));
+          if (bottomCurtainH > 0) {
+            effectiveBottomSafe = dockTop - bottomCurtainH - 2;
+          }
+        }
+      }
+    }
+    if (els.bottomCurtain) {
+      els.bottomCurtain.style.height = `${bottomCurtainH}px`;
+    }
+  }
+
+  function animateScrollTo(targetY, smooth = true) {
+    const scroller = els.appScroll;
+    if (!scroller) {
+      window.scrollTo({ top: Math.max(0, targetY), behavior: smooth ? 'smooth' : 'instant' });
+      return;
+    }
+
+    cancelScrollAnim();
+    const maxY = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+    const clampedTarget = Math.max(0, Math.min(maxY, Math.round(targetY)));
+    const startY = scroller.scrollTop;
+    const delta = clampedTarget - startY;
+
+    if (!smooth || Math.abs(delta) < 2) {
+      programmaticScrollUntil = performance.now() + 120;
+      scroller.scrollTop = clampedTarget;
+      updateEdgeCurtains();
+      updateLineBar(true);
+      return;
+    }
+
+    const duration = Math.min(680, Math.max(420, 340 + Math.abs(delta) * 0.38));
+    const startTs = performance.now();
+    programmaticScrollUntil = startTs + duration + 120;
+
+    // Clear edge curtains during the glide so text flows seamlessly without popping
+    clearEdgeCurtains();
+
+    const step = (now) => {
+      const elapsed = now - startTs;
+      const p = Math.min(1, elapsed / duration);
+      // Smooth easeInOutCubic: calm start, fluid glide, feather-soft landing
+      const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+      scroller.scrollTop = startY + delta * eased;
+
+      if (p < 1) {
+        scrollAnimId = requestAnimationFrame(step);
+      } else {
+        scrollAnimId = null;
+        scroller.scrollTop = clampedTarget;
+        updateEdgeCurtains();
+        updateLineBar(true);
+      }
+    };
+    scrollAnimId = requestAnimationFrame(step);
+  }
+
+  function getLineMetrics(el) {
+    const rect = el.getBoundingClientRect();
+    let lineTop = rect.top;
+    let prevLineBottom = null;
+    const idx = Number(el.dataset.idx);
+    if (Number.isFinite(idx) && wordEls.length) {
+      const sameLineTol = Math.max(10, rect.height * 0.55);
+      // Scan backward across the same visual line, then find the previous line's bottom
+      for (let i = idx - 1; i >= Math.max(0, idx - 36); i--) {
+        const w = wordEls[i];
+        if (!w) continue;
+        const r = w.getBoundingClientRect();
+        if (Math.abs(r.top - rect.top) <= sameLineTol) {
+          if (r.top < lineTop) lineTop = r.top;
+        } else if (r.bottom <= lineTop + 4) {
+          if (prevLineBottom === null || r.bottom > prevLineBottom) {
+            prevLineBottom = r.bottom;
+          }
+          if (r.top < prevLineBottom - rect.height * 1.5) break;
+        }
+      }
+      // Scan forward on the same visual line in case an Arabic word is taller
+      for (let i = idx + 1; i < Math.min(wordEls.length, idx + 20); i++) {
+        const w = wordEls[i];
+        if (!w) continue;
+        const r = w.getBoundingClientRect();
+        if (Math.abs(r.top - rect.top) <= sameLineTol) {
+          if (r.top < lineTop) lineTop = r.top;
+        } else {
+          break;
+        }
+      }
+    }
+    return { lineTop, prevLineBottom };
+  }
+
   function scrollWordToTop(el, smooth = true) {
     if (!el) return;
     const scroller = els.appScroll;
-    const rect = el.getBoundingClientRect();
-    programmaticScrollUntil = performance.now() + (smooth ? 600 : 120);
+    const { lineTop, prevLineBottom } = getLineMetrics(el);
+    // Position the line cleanly at top while keeping the previous line above the viewport edge
+    let topOffset = 18;
+    if (prevLineBottom !== null) {
+      const gap = Math.max(4, lineTop - prevLineBottom);
+      topOffset = Math.min(20, Math.max(12, Math.round(gap * 0.65) + 4));
+    }
     if (scroller) {
       const scrollerRect = scroller.getBoundingClientRect();
-      const targetY = Math.max(0, scroller.scrollTop + (rect.top - scrollerRect.top) - 16);
-      scroller.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
+      const targetY = Math.max(0, scroller.scrollTop + (lineTop - scrollerRect.top) - topOffset);
+      animateScrollTo(targetY, smooth);
     } else {
-      const targetY = Math.max(0, window.scrollY + rect.top - 16);
+      const targetY = Math.max(0, window.scrollY + lineTop - topOffset);
       window.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
     }
   }
 
   // Page-turn auto-scroll:
-  // Track calmly across the visible screen; once the active word reaches past the bottom
-  // of the visible reading area, smoothly scroll so that the continuing line is at the very top.
+  // Track calmly across the visible screen; once the active word reaches past the last
+  // intact visible line, smoothly glide so that the continuing line lands cleanly at the top.
   function scrollToWordIfNeeded(el, forceTop = false) {
     if (!el) return;
-    if (!forceTop && performance.now() < programmaticScrollUntil) return;
+    if (!forceTop && (scrollAnimId !== null || performance.now() < programmaticScrollUntil)) return;
 
     const rect = el.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const dockH = els.playerDock ? els.playerDock.getBoundingClientRect().height : 96;
-    const topSafe = 16;
-    const bottomSafe = vh - dockH - 22;
+    const scrollerRect = els.appScroll ? els.appScroll.getBoundingClientRect() : null;
+    const viewTop = scrollerRect ? scrollerRect.top : 0;
+    const dockTop = els.playerDock
+      ? els.playerDock.getBoundingClientRect().top
+      : (scrollerRect ? scrollerRect.bottom : window.innerHeight);
+
+    const topSafe = viewTop + 10;
+    const bottomSafe =
+      effectiveBottomSafe !== null && effectiveBottomSafe < dockTop
+        ? effectiveBottomSafe
+        : dockTop - 10;
 
     const passedBottom = rect.bottom > bottomSafe;
     const outOfView = forceTop && (rect.top < topSafe || rect.bottom > bottomSafe);
@@ -1189,24 +1581,42 @@
     // Keep play button calm without flashing spinner or status text
     maybeBufferAhead(true);
   });
+  els.audio.addEventListener('stalled', () => {
+    if (wantPlaying && !els.audio.paused) {
+      maybeBufferAhead(true);
+    }
+  });
   els.audio.addEventListener('timeupdate', () => {
     // Ensures read-ahead chunking keeps running even when screen is locked (rAF throttled)
     if (!els.audio.paused) {
+      lastAudioAdvanceTime = els.audio.currentTime || 0;
+      lastAudioAdvanceTs = performance.now();
       maybeBufferAhead();
     }
   });
   els.audio.addEventListener('play', () => {
+    wantPlaying = true;
     setPlayUI('playing');
+    startStallWatchdog();
   });
   els.audio.addEventListener('playing', () => {
+    wantPlaying = true;
     setPlayUI('playing');
     els.audio.playbackRate = state.speed;
     dotLastFrameTs = performance.now();
+    lastAudioAdvanceTime = els.audio.currentTime || 0;
+    lastAudioAdvanceTs = performance.now();
+    startStallWatchdog();
     maybeBufferAhead();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
   });
   els.audio.addEventListener('pause', () => {
+    const isInitialLoad = pendingAutoplay || (mseState && mseState.chunksAppended === 0 && mseState.wantAutoplay);
+    if (!els.audio.error && !isInitialLoad) {
+      wantPlaying = false;
+      stopStallWatchdog();
+    }
     setPlayUI('paused');
     if (rafId) cancelAnimationFrame(rafId);
     if (currentEp) {
@@ -1215,6 +1625,14 @@
     }
   });
   els.audio.addEventListener('ended', () => {
+    // Guard against premature MSE end if chunks remain
+    if (mseState && !mseState.eof && currentAudioUrl) {
+      wantPlaying = true;
+      recoverPlayback();
+      return;
+    }
+    wantPlaying = false;
+    stopStallWatchdog();
     setPlayUI('paused');
     if (rafId) cancelAnimationFrame(rafId);
     if (currentEp) {
@@ -1227,6 +1645,11 @@
     stepEpisode(1, { autoplay: true, fromStart: true });
   });
   els.audio.addEventListener('error', () => {
+    if (wantPlaying && currentAudioUrl) {
+      recoverPlayback();
+      return;
+    }
+    stopStallWatchdog();
     setPlayUI('paused');
   });
 
@@ -1234,16 +1657,30 @@
   els.playBtn.addEventListener('click', () => {
     els.playBtn.blur();
     if (els.audio.paused) {
-      if (!streamStarted && currentAudioUrl) {
-        startMseStreamAt(stagedStartAt, { autoplay: true });
+      wantPlaying = true;
+      const streamBroken =
+        !!els.audio.error ||
+        (mseState && mseState.mediaSource && mseState.mediaSource.readyState === 'closed');
+      if ((!streamStarted || streamBroken) && currentAudioUrl) {
+        const startPos = streamStarted ? getPlaybackTime() : stagedStartAt;
+        startMseStreamAt(startPos, { autoplay: true });
         return;
       }
       setPlayUI('loading');
+      startStallWatchdog();
       els.audio.play().catch(() => {
-        setPlayUI('paused');
+        if (currentAudioUrl) {
+          recoverPlayback();
+        } else {
+          wantPlaying = false;
+          stopStallWatchdog();
+          setPlayUI('paused');
+        }
       });
       maybeBufferAhead(true);
     } else {
+      wantPlaying = false;
+      stopStallWatchdog();
       els.audio.pause();
     }
   });
@@ -1378,7 +1815,24 @@
 
   window.addEventListener('resize', () => {
     updateLineBar(true);
+    updateEdgeCurtains();
   }, { passive: true });
+
+  if (els.appScroll) {
+    const onUserScrollStart = () => {
+      cancelScrollAnim();
+    };
+    els.appScroll.addEventListener('touchstart', onUserScrollStart, { passive: true });
+    els.appScroll.addEventListener('wheel', onUserScrollStart, { passive: true });
+    els.appScroll.addEventListener('scroll', () => {
+      if (scrollAnimId !== null) return;
+      if (scrollSettleTimer) clearTimeout(scrollSettleTimer);
+      scrollSettleTimer = setTimeout(() => {
+        scrollSettleTimer = null;
+        updateEdgeCurtains();
+      }, 90);
+    }, { passive: true });
+  }
 
   // Keyboard shortcuts (desktop)
   document.addEventListener('keydown', (e) => {

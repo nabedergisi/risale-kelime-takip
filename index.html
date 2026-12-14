@@ -6,9 +6,11 @@
   <meta name="theme-color" content="#F7F2E7" id="metaThemeColor" />
   <title>Risale-i Nur — Kelime Takipli Okuyucu</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=28" />
+  <link rel="stylesheet" href="./styles.css?v=29" />
 </head>
 <body>
+  <div class="edge-curtain edge-curtain-top" id="topCurtain" aria-hidden="true"></div>
+  <div class="edge-curtain edge-curtain-bottom" id="bottomCurtain" aria-hidden="true"></div>
   <div class="app-scroll" id="appScroll">
   <!-- Minimal Top Bar (scrolls naturally with page) -->
   <header class="topbar" id="topbar">
@@ -237,6 +239,6 @@
   <!-- Cross-origin safe audio element (no crossorigin attribute) -->
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="./app.js?v=28"></script>
+  <script src="./app.js?v=29"></script>
 </body>
 </html>

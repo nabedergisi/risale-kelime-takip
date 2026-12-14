@@ -46,6 +46,7 @@ html[data-theme="sepia"] {
   --ink-muted: #7C6E5B;
   --border: rgba(94, 73, 46, 0.12);
   --accent: #8B4513;
+  --accent-rgb: 139, 69, 19;
   --accent-soft: rgba(139, 69, 19, 0.10);
   --shade-bg: rgba(139, 69, 19, 0.10);
   --shadow: 0 8px 28px rgba(42, 34, 24, 0.08);
@@ -61,6 +62,7 @@ html[data-theme="light"] {
   --ink-muted: #706A61;
   --border: rgba(28, 26, 23, 0.09);
   --accent: #9A3412;
+  --accent-rgb: 154, 52, 18;
   --accent-soft: rgba(154, 52, 18, 0.09);
   --shade-bg: rgba(154, 52, 18, 0.08);
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
@@ -76,6 +78,7 @@ html[data-theme="dark"] {
   --ink-muted: #938C7F;
   --border: rgba(255, 255, 255, 0.08);
   --accent: #DFAA5D;
+  --accent-rgb: 223, 170, 93;
   --accent-soft: rgba(223, 170, 93, 0.13);
   --shade-bg: rgba(223, 170, 93, 0.13);
   --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
@@ -126,6 +129,26 @@ html, body {
   overscroll-behavior-y: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
+}
+
+.edge-curtain {
+  position: fixed;
+  left: 0;
+  right: 0;
+  height: 0;
+  background: var(--bg);
+  pointer-events: none;
+  transition: background-color 0.2s ease;
+}
+
+.edge-curtain-top {
+  top: 0;
+  z-index: 20;
+}
+
+.edge-curtain-bottom {
+  bottom: 0;
+  z-index: 35;
 }
 
 html::-webkit-scrollbar,
@@ -265,18 +288,27 @@ body::-webkit-scrollbar,
   color: var(--accent);
 }
 
-/* 2. Mürekkep Dolumu — spoken words are crisp, upcoming words gently dimmed */
+/* 2. Mürekkep Dolumu — spoken words are crisp, upcoming words gently dimmed via color (avoids stacking-context flicker on scroll) */
 .book-page.tracking-on.has-active[data-track-style="ink"] .w {
-  opacity: 0.44;
+  color: rgba(var(--ink-rgb), 0.44);
+}
+
+.book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w {
+  color: rgba(var(--accent-rgb), 0.44);
 }
 
 .book-page.tracking-on.tracking-smooth[data-track-style="ink"] .w {
-  transition: opacity 0.28s ease;
+  transition: color 0.22s ease;
 }
 
 .book-page.tracking-on.has-active[data-track-style="ink"] .w.spoken,
 .book-page.tracking-on.has-active[data-track-style="ink"] .w.active {
-  opacity: 1;
+  color: var(--ink);
+}
+
+.book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w.spoken,
+.book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w.active {
+  color: var(--accent);
 }
 
 /* 3. Kağıt Gölgesi — ultra-subtle warm tint behind active word, zero layout shift */
@@ -416,11 +448,10 @@ body::-webkit-scrollbar,
   right: 0;
   bottom: 0;
   z-index: 40;
-  background: var(--surface-glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: var(--bg);
   border-top: 1px solid var(--border);
   padding-bottom: env(safe-area-inset-bottom);
+  transition: background-color 0.2s ease;
 }
 
 .dock-inner {
