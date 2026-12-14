@@ -397,11 +397,12 @@
   }
 
   function setPlayUI(mode) {
-    // mode: 'playing' | 'paused' | 'loading'
-    els.playBtn.dataset.mode = mode;
+    // Only toggle cleanly between 'playing' and 'paused' (no jarring spinner flash)
+    const visualMode = mode === 'paused' ? 'paused' : 'playing';
+    els.playBtn.dataset.mode = visualMode;
     els.playBtn.setAttribute(
       'aria-label',
-      mode === 'playing' ? 'Duraklat' : mode === 'loading' ? 'Yükleniyor' : 'Oynat'
+      visualMode === 'playing' ? 'Duraklat' : 'Oynat'
     );
   }
 
@@ -504,6 +505,24 @@
     const savedPos = fromStart ? 0 : (state.positions[ep.id] || 0);
     const startAt = savedPos > 3 && savedPos < dur - 5 ? savedPos : 0;
 
+    // Immediately position the saved word & dot at the top of the screen on load
+    if (startAt > 0) {
+      const savedIdx = findWordAt(startAt);
+      if (savedIdx >= 0) {
+        setActive(savedIdx, false, false);
+        scrollWordToTop(wordEls[savedIdx], false);
+        updateDotPosition(startAt, true);
+        if (document.fonts && document.fonts.ready) {
+          document.fonts.ready.then(() => {
+            if (token === loadToken && !userSeekedCurrentEp && els.audio.paused && wordEls[savedIdx]) {
+              scrollWordToTop(wordEls[savedIdx], false);
+              updateDotPosition(startAt, true);
+            }
+          });
+        }
+      }
+    }
+
     // Fetch MP3 bytes in the background so any seek/word-click uses exact MP3 frame slicing (0.026s precision)
     prefetchMp3ForExactSeek(audioUrl, token, startAt);
 
@@ -533,7 +552,11 @@
           } else if (!userSeekedCurrentEp && sliceBaseTime === 0 && startAt > 0) {
             els.audio.currentTime = startAt;
             const idx = findWordAt(startAt);
-            if (idx >= 0) setActive(idx, true, true);
+            if (idx >= 0) {
+              setActive(idx, false, false);
+              scrollWordToTop(wordEls[idx], false);
+              updateDotPosition(startAt, true);
+            }
           }
           els.audioStatus.textContent = '';
           if (autoplay || pendingAutoplay) {
@@ -652,6 +675,14 @@
     return ans;
   }
 
+  function scrollWordToTop(el, smooth = true) {
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const targetY = Math.max(0, window.scrollY + rect.top - 16);
+    programmaticScrollUntil = performance.now() + (smooth ? 600 : 120);
+    window.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
+  }
+
   // Page-turn auto-scroll:
   // Track calmly across the visible screen; once the active word reaches past the bottom
   // of the visible reading area, smoothly scroll so that the continuing line is at the very top.
@@ -669,9 +700,7 @@
     const outOfView = forceTop && (rect.top < topSafe || rect.bottom > bottomSafe);
 
     if (passedBottom || outOfView) {
-      const targetY = Math.max(0, window.scrollY + rect.top - topSafe);
-      programmaticScrollUntil = performance.now() + 600;
-      window.scrollTo({ top: targetY, behavior: 'smooth' });
+      scrollWordToTop(el, true);
     }
   }
 
@@ -723,16 +752,6 @@
     const startX = isRtl ? curr.right : curr.left;
     const endX = isRtl ? curr.left : curr.right;
 
-    if (instant || !state.dotSmooth || els.audio.paused) {
-      const snapX = els.audio.paused ? startX : curr.x;
-      dotCurX = snapX;
-      dotCurY = curr.y;
-      dotLineGlide = null;
-      dotLastFrameTs = now;
-      placeDot(snapX, curr.y, 1);
-      return;
-    }
-
     // Compute steady, constant-velocity target across the current word and the space into the next word
     const targetT = t + state.syncOffset;
     const wStart = w ? w.start : targetT;
@@ -760,6 +779,17 @@
       }
     } else {
       tx = endX;
+    }
+
+    // When snapping or non-smooth mode: keep the EXACT sub-word position (tx), never jumping back to word start on pause
+    if (instant || !state.dotSmooth || els.audio.paused) {
+      const snapX = state.dotSmooth ? tx : curr.x;
+      dotCurX = snapX;
+      dotCurY = ty;
+      dotLineGlide = null;
+      dotLastFrameTs = now;
+      placeDot(snapX, ty, 1);
+      return;
     }
 
     if (dotCurX === null || dotCurY === null) {
@@ -974,8 +1004,7 @@
 
   // Audio events
   els.audio.addEventListener('waiting', () => {
-    setPlayUI('loading');
-    els.audioStatus.textContent = 'Tamponlanıyor…';
+    // Keep play button calm without flashing spinner or status text
   });
   els.audio.addEventListener('play', () => {
     setPlayUI('playing');
@@ -984,6 +1013,7 @@
     setPlayUI('playing');
     els.audioStatus.textContent = '';
     els.audio.playbackRate = state.speed;
+    dotLastFrameTs = performance.now();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
   });
