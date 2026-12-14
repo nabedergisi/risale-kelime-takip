@@ -2,10 +2,10 @@
   {
     "id": "ikm-p01",
     "title": "Gayet Mühim Bir Sual",
-    "word_count": 1517,
-    "mean_conf": 0.941,
+    "word_count": 1532,
+    "mean_conf": 0.936,
     "median_conf": 0.99,
-    "low_conf_count": 15,
+    "low_conf_count": 27,
     "status": "ok"
   },
   {
