@@ -14,7 +14,7 @@
     topbarChapter: document.getElementById('topbarChapter'),
     topbarTitleBtn: document.getElementById('topbarTitleBtn'),
     bookPage: document.getElementById('bookPage'),
-    wordDot: document.getElementById('wordDot'),
+    lineBar: document.getElementById('lineBar'),
     chapterBody: document.getElementById('chapterBody'),
     chapterFooterNav: document.getElementById('chapterFooterNav'),
     footerPrevBtn: document.getElementById('footerPrevBtn'),
@@ -75,6 +75,7 @@
     speed: 1.0,
     dotEnabled: true,
     dotSmooth: true,
+    trackStyle: 'color', // 'color' | 'ink' | 'shade' | 'bar'
     dotSize: 0.35,
     dotOffset: 2,
     dotOpacity: 0.45,
@@ -94,6 +95,8 @@
   let words = [];
   let wordEls = [];
   let activeIdx = -1;
+  let lastSpokenIdx = -1;
+  let lastBarTop = -1;
   let rafId = null;
   let isSeeking = false;
   let programmaticScrollUntil = 0;
@@ -301,6 +304,7 @@
     if (els.bookPage) {
       els.bookPage.classList.toggle('tracking-on', Boolean(state.dotEnabled));
       els.bookPage.classList.toggle('tracking-smooth', Boolean(state.dotSmooth));
+      els.bookPage.setAttribute('data-track-style', state.trackStyle || 'color');
     }
 
     els.fontSizeRange.value = String(state.fontSize);
@@ -336,6 +340,11 @@
     document.querySelectorAll('[data-speed]').forEach((btn) => {
       btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.speed));
     });
+    document.querySelectorAll('[data-track-style]').forEach((btn) => {
+      btn.classList.toggle('active', btn.dataset.trackStyle === (state.trackStyle || 'color'));
+    });
+
+    updateLineBar(true);
   }
 
   // Drawer helpers
@@ -591,6 +600,8 @@
 
   function renderWords() {
     wordEls = new Array(words.length);
+    lastSpokenIdx = -1;
+    lastBarTop = -1;
     const paraMap = new Map();
     words.forEach((w, idx) => {
       if (!paraMap.has(w.p)) paraMap.set(w.p, []);
@@ -711,11 +722,67 @@
   }
 
   function hideDot() {
-    // Active word underline is rendered directly on .w.active via CSS
+    lastSpokenIdx = -1;
+    lastBarTop = -1;
+    if (els.bookPage) els.bookPage.classList.remove('has-active');
+    if (els.lineBar) els.lineBar.classList.remove('visible');
   }
 
-  function updateDotPosition() {
-    // Active word underline is rendered directly on .w.active via CSS
+  function syncSpokenWords(idx) {
+    if (els.bookPage) els.bookPage.classList.toggle('has-active', idx >= 0);
+    if (idx < 0) {
+      for (let k = 0; k <= lastSpokenIdx; k++) {
+        if (wordEls[k]) wordEls[k].classList.remove('spoken');
+      }
+      lastSpokenIdx = -1;
+      return;
+    }
+    if (idx > lastSpokenIdx) {
+      for (let k = Math.max(0, lastSpokenIdx + 1); k <= idx; k++) {
+        if (wordEls[k]) wordEls[k].classList.add('spoken');
+      }
+    } else if (idx < lastSpokenIdx) {
+      for (let k = idx + 1; k <= lastSpokenIdx; k++) {
+        if (wordEls[k]) wordEls[k].classList.remove('spoken');
+      }
+    }
+    lastSpokenIdx = idx;
+  }
+
+  function updateLineBar(instant = false) {
+    if (!els.lineBar || !els.bookPage) return;
+    if (!state.dotEnabled || state.trackStyle !== 'bar' || activeIdx < 0 || !wordEls[activeIdx]) {
+      els.lineBar.classList.remove('visible');
+      return;
+    }
+    const el = wordEls[activeIdx];
+    const pageRect = els.bookPage.getBoundingClientRect();
+    const rects = el.getClientRects();
+    const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
+    const barTop = rect.top - pageRect.top + 3;
+    const barHeight = Math.max(14, rect.height - 6);
+    if (!instant && Math.abs(barTop - lastBarTop) < 6) {
+      els.lineBar.classList.add('visible');
+      return;
+    }
+    lastBarTop = barTop;
+    if (instant) {
+      els.lineBar.style.transition = 'none';
+      els.lineBar.style.height = `${barHeight.toFixed(1)}px`;
+      els.lineBar.style.transform = `translate3d(0, ${barTop.toFixed(1)}px, 0)`;
+      els.lineBar.classList.add('visible');
+      // Force reflow so subsequent line changes animate smoothly
+      void els.lineBar.offsetHeight;
+      els.lineBar.style.transition = '';
+    } else {
+      els.lineBar.style.height = `${barHeight.toFixed(1)}px`;
+      els.lineBar.style.transform = `translate3d(0, ${barTop.toFixed(1)}px, 0)`;
+      els.lineBar.classList.add('visible');
+    }
+  }
+
+  function updateDotPosition(t, instant = false) {
+    if (instant) updateLineBar(true);
   }
 
   function setActive(idx, allowScroll = true, forceTop = false) {
@@ -725,6 +792,7 @@
       wordEls[activeIdx].classList.remove('active');
     }
     activeIdx = idx;
+    syncSpokenWords(activeIdx);
     if (activeIdx >= 0 && wordEls[activeIdx]) {
       const el = wordEls[activeIdx];
       el.classList.add('active');
@@ -735,9 +803,7 @@
           scrollToWordIfNeeded(el, forceTop);
         }
       }
-      if (forceTop || !state.dotSmooth || els.audio.paused) {
-        updateDotPosition(getPlaybackTime(), true);
-      }
+      updateLineBar(forceTop || !state.dotSmooth);
     } else {
       hideDot();
     }
@@ -1065,8 +1131,16 @@
     });
   });
 
+  document.querySelectorAll('[data-track-style]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.trackStyle = btn.dataset.trackStyle;
+      applyAppearance();
+      saveState();
+    });
+  });
+
   window.addEventListener('resize', () => {
-    updateDotPosition(getPlaybackTime(), true);
+    updateLineBar(true);
   }, { passive: true });
 
   // Keyboard shortcuts (desktop)
