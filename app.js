@@ -60,6 +60,8 @@
     dotOffsetVal: document.getElementById('dotOffsetVal'),
     dotOpacityRange: document.getElementById('dotOpacityRange'),
     dotOpacityVal: document.getElementById('dotOpacityVal'),
+    syncOffsetRange: document.getElementById('syncOffsetRange'),
+    syncOffsetVal: document.getElementById('syncOffsetVal'),
   };
 
   // Persistent state
@@ -67,7 +69,8 @@
     theme: 'sepia',
     fontSize: 20,
     lineHeight: 1.9,
-    syncOffset: 0.18,
+    syncOffset: 0.0,
+    syncV2: true,
     justify: false,
     speed: 1.0,
     dotEnabled: true,
@@ -96,18 +99,28 @@
   let lastUiTs = 0;
   let lastActiveTop = -1;
   let loadToken = 0;
+  let dotCurX = null;
+  let dotCurY = null;
+  let dotLastFrameTs = 0;
+  let dotLineGlide = null;
 
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return { ...defaultState };
       const parsed = JSON.parse(raw);
-      return {
+      const merged = {
         ...defaultState,
         ...parsed,
         positions: parsed.positions || {},
         completed: parsed.completed || {},
       };
+      // Migrate old +0.18s default lead to 0.00s so dot does not run ahead of speech
+      if (!parsed.syncV2) {
+        merged.syncOffset = 0.0;
+        merged.syncV2 = true;
+      }
+      return merged;
     } catch {
       return { ...defaultState };
     }
@@ -163,6 +176,10 @@
     els.dotOffsetVal.textContent = `${state.dotOffset} px`;
     els.dotOpacityRange.value = String(state.dotOpacity);
     els.dotOpacityVal.textContent = `%${Math.round(state.dotOpacity * 100)}`;
+    if (els.syncOffsetRange && els.syncOffsetVal) {
+      els.syncOffsetRange.value = String(state.syncOffset);
+      els.syncOffsetVal.textContent = `${state.syncOffset > 0 ? '+' : ''}${state.syncOffset.toFixed(2)} sn`;
+    }
 
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.themePick === state.theme);
@@ -497,6 +514,9 @@
   }
 
   function hideDot() {
+    dotCurX = null;
+    dotCurY = null;
+    dotLineGlide = null;
     if (!els.wordDot) return;
     els.wordDot.classList.remove('visible');
   }
@@ -507,8 +527,13 @@
     const pageRect = els.bookPage.getBoundingClientRect();
     const rects = el.getClientRects();
     const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
+    const left = rect.left - pageRect.left;
+    const width = rect.width;
     return {
-      x: rect.left - pageRect.left + rect.width / 2,
+      left,
+      right: left + width,
+      width,
+      x: left + width / 2,
       y: rect.bottom - pageRect.top + state.dotOffset,
       lineY: rect.bottom - pageRect.top,
     };
@@ -521,7 +546,7 @@
     els.wordDot.classList.add('visible');
   }
 
-  function updateDotPosition(t, instant = false) {
+  function updateDotPosition(t, instant = false, now = performance.now()) {
     if (!state.dotEnabled || activeIdx < 0 || !wordEls[activeIdx]) {
       hideDot();
       return;
@@ -530,35 +555,64 @@
     if (!curr) return;
 
     if (instant || !state.dotSmooth || els.audio.paused) {
+      dotCurX = curr.x;
+      dotCurY = curr.y;
+      dotLineGlide = null;
+      dotLastFrameTs = now;
       placeDot(curr.x, curr.y);
       return;
     }
 
+    // Target strictly inside the currently spoken word (never jumping ahead to the next word)
     const w = words[activeIdx];
-    const nextW = words[activeIdx + 1];
-    if (w && nextW) {
-      const next = getWordAnchor(activeIdx + 1);
-      if (next && Math.abs(next.lineY - curr.lineY) < 12) {
-        const targetT = t + state.syncOffset;
-        const gap = Math.max(0.06, nextW.start - w.start);
-        let p = 0;
-        if (gap <= 1.2) {
-          p = Math.min(1, Math.max(0, (targetT - w.start) / gap));
-        } else {
-          // During a long pause, linger calmly under the current word, then glide smoothly into the next
-          const glideWindow = 0.35;
-          p = Math.min(1, Math.max(0, (targetT - (nextW.start - glideWindow)) / glideWindow));
-        }
-        // Smoothstep easing for natural, fluid word-to-word glide
-        const ease = p * p * (3 - 2 * p);
-        const x = curr.x + (next.x - curr.x) * ease;
-        const y = curr.y + (next.y - curr.y) * ease;
-        placeDot(x, y);
-        return;
-      }
+    const targetT = t + state.syncOffset;
+    const wDur = w ? Math.max(0.08, (w.end || w.start + 0.25) - w.start) : 0.25;
+    const wp = w ? Math.min(1, Math.max(0, (targetT - w.start) / wDur)) : 0.5;
+    const wpEase = wp * wp * (3 - 2 * wp);
+    const isRtl = w && ARABIC_RE.test(w.text);
+    const frac = isRtl ? (0.82 - 0.64 * wpEase) : (0.18 + 0.64 * wpEase);
+    const tx = curr.left + curr.width * frac;
+    const ty = curr.y;
+
+    if (dotCurX === null || dotCurY === null) {
+      dotCurX = tx;
+      dotCurY = ty;
+      dotLastFrameTs = now;
+      placeDot(tx, ty);
+      return;
     }
 
-    placeDot(curr.x, curr.y);
+    // Detect line break -> trigger smooth duration-scaled glide to the start of the new line
+    const lineDelta = Math.abs(ty - dotCurY);
+    if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
+      const wrapDurMs = Math.min(340, Math.max(180, 260 / Math.max(0.5, state.speed)));
+      dotLineGlide = {
+        fromX: dotCurX,
+        fromY: dotCurY,
+        startTs: now,
+        durMs: wrapDurMs,
+        targetLineY: ty,
+      };
+    }
+
+    if (dotLineGlide) {
+      const u = Math.min(1, (now - dotLineGlide.startTs) / dotLineGlide.durMs);
+      const ease = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
+      dotCurX = dotLineGlide.fromX + (tx - dotLineGlide.fromX) * ease;
+      dotCurY = dotLineGlide.fromY + (ty - dotLineGlide.fromY) * ease;
+      if (u >= 1) {
+        dotLineGlide = null;
+      }
+    } else {
+      const dt = Math.min(0.05, Math.max(0.004, (now - dotLastFrameTs) / 1000));
+      const tau = Math.min(0.09, Math.max(0.04, (wDur * 0.24) / Math.max(0.5, state.speed)));
+      const alpha = 1 - Math.exp(-dt / tau);
+      dotCurX += (tx - dotCurX) * alpha;
+      dotCurY += (ty - dotCurY) * alpha;
+    }
+
+    dotLastFrameTs = now;
+    placeDot(dotCurX, dotCurY);
   }
 
   function setActive(idx, allowScroll = true, forceTop = false) {
@@ -590,7 +644,7 @@
     const t = els.audio.currentTime;
     const idx = findWordAt(t);
     if (idx >= 0) setActive(idx, true, false);
-    updateDotPosition(t, false);
+    updateDotPosition(t, false, now);
 
     if (now - lastUiTs >= 250) {
       lastUiTs = now;
@@ -779,6 +833,19 @@
     applyAppearance();
     saveState();
   });
+
+  if (els.syncOffsetRange) {
+    els.syncOffsetRange.addEventListener('input', () => {
+      state.syncOffset = Number(els.syncOffsetRange.value);
+      applyAppearance();
+      saveState();
+      const idx = findWordAt(els.audio.currentTime || 0);
+      if (idx >= 0) {
+        setActive(idx, false, true);
+        updateDotPosition(els.audio.currentTime || 0, true);
+      }
+    });
+  }
 
   document.querySelectorAll('[data-dot-color]').forEach((btn) => {
     btn.addEventListener('click', () => {
