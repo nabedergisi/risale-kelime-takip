@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
     private WebView webView;
     private boolean hasPageError = false;
     private boolean isForeground = false;
-    private volatile boolean isSettingsOpen = false;
+    private volatile boolean isDrawerOpen = false;
     private long lastRemoteToggleMs = 0L;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
@@ -156,23 +156,20 @@ public class MainActivity extends Activity {
                 + "  audio.addEventListener('pause', function(){ window.NurBridge.setKeepScreenOn(false); });"
                 + "  audio.addEventListener('ended', function(){ window.NurBridge.setKeepScreenOn(false); });"
                 + "}"
-                + "function syncSettingsOpen(){"
+                + "function syncDrawerOpen(){"
                 + "  var d = document.getElementById('tocDrawer');"
-                + "  var s = document.getElementById('settingsPanel');"
-                + "  var open = !!(d && d.classList.contains('open') && s && !s.hidden);"
-                + "  if(window.NurBridge && window.NurBridge.setSettingsOpen){ window.NurBridge.setSettingsOpen(open); }"
+                + "  var open = !!(d && d.classList.contains('open'));"
+                + "  if(window.NurBridge && window.NurBridge.setDrawerOpen){ window.NurBridge.setDrawerOpen(open); }"
                 + "}"
-                + "syncSettingsOpen();"
+                + "syncDrawerOpen();"
                 + "var drawer = document.getElementById('tocDrawer');"
-                + "var settingsPanel = document.getElementById('settingsPanel');"
-                + "if(drawer){ new MutationObserver(syncSettingsOpen).observe(drawer, {attributes:true, attributeFilter:['class']}); }"
-                + "if(settingsPanel){ new MutationObserver(syncSettingsOpen).observe(settingsPanel, {attributes:true, attributeFilter:['hidden']}); }"
+                + "if(drawer){ new MutationObserver(syncDrawerOpen).observe(drawer, {attributes:true, attributeFilter:['class']}); }"
                 + "})();";
         view.evaluateJavascript(js, null);
     }
 
     private void showOfflinePage(WebView view) {
-        isSettingsOpen = false;
+        isDrawerOpen = false;
         String html = "<!DOCTYPE html><html lang='tr'><head><meta charset='UTF-8'/>"
                 + "<meta name='viewport' content='width=device-width,initial-scale=1.0'/>"
                 + "<style>"
@@ -270,7 +267,7 @@ public class MainActivity extends Activity {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
-        if (isForeground && !isSettingsOpen && webView != null && !hasPageError && event != null) {
+        if (isForeground && !isDrawerOpen && webView != null && !hasPageError && event != null) {
             int keyCode = event.getKeyCode();
             if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
                 if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
@@ -341,15 +338,15 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void setSettingsOpen(final boolean open) {
-            isSettingsOpen = open;
+        public void setDrawerOpen(final boolean open) {
+            isDrawerOpen = open;
         }
 
         @JavascriptInterface
         public void retryLoad() {
             runOnUiThread(() -> {
                 hasPageError = false;
-                isSettingsOpen = false;
+                isDrawerOpen = false;
                 webView.loadUrl(APP_URL);
             });
         }
