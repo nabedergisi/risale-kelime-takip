@@ -762,32 +762,33 @@
     const next = nextW ? getWordAnchor(activeIdx + 1) : null;
     const gap = nextW ? nextW.start - wEnd : Infinity;
     const nextIsNewLine = !!(next && Math.abs(next.lineY - curr.lineY) >= 12);
-    const canPreWrap =
-      nextIsNewLine &&
-      gap <= 0.65 &&
-      !instant &&
-      state.dotSmooth &&
-      !els.audio.paused;
+    const nextIsRtl = nextW ? ARABIC_RE.test(nextW.text) : false;
+    const nextStartX = next ? (nextIsRtl ? next.right : next.left) : endX;
 
-    // When wrapping to a new line, finish the line's last word slightly earlier
-    // so the dot gets a calm head start to return straight left and then drop down.
+    const wrapEligible = nextIsNewLine && !instant && state.dotSmooth && !els.audio.paused;
+    const dxToNext = wrapEligible ? Math.abs(nextStartX - endX) : 0;
+    const desiredWrapSec = 0.30 + Math.min(0.12, dxToNext * 0.00022);
+    const desiredWrapAudio = desiredWrapSec * Math.max(0.5, state.speed);
+
+    // Finish the line's last word slightly early so the dot arrives right at the START of the next line's first word
     const wordDur = wEnd - wStart;
-    const earlyLead = canPreWrap ? Math.min(0.22, wordDur * 0.28) : 0;
+    const neededLead = wrapEligible ? Math.max(0, desiredWrapAudio - Math.max(0, gap)) : 0;
+    const earlyLead = Math.min(neededLead, wordDur * 0.45, 0.35);
     const sweepEnd = Math.max(wStart + 0.06, wEnd - earlyLead);
+
+    const timeUntilNext = nextW ? nextW.start - targetT : Infinity;
+    const inPreWrap = wrapEligible && targetT > sweepEnd && timeUntilNext <= desiredWrapAudio + 0.04;
 
     if (targetT <= sweepEnd) {
       // Steady linear sweep from word start -> word end (eliminates stop-and-go speed changes)
       const wp = Math.min(1, Math.max(0, (targetT - wStart) / (sweepEnd - wStart)));
       tx = startX + (endX - startX) * wp;
-    } else if (canPreWrap) {
-      // Head-start transition to the start of the next line's first word
-      const nextIsRtl = ARABIC_RE.test(nextW.text);
-      tx = nextIsRtl ? next.right : next.left;
+    } else if (inPreWrap) {
+      // Head-start transition directly to the exact START of the next line's first word
+      tx = nextStartX;
       ty = next.y;
     } else if (next && !nextIsNewLine && gap > 0 && gap <= 0.65) {
       // Same line & follows soon: glide steadily across the space to next word's start
-      const nextIsRtl = ARABIC_RE.test(nextW.text);
-      const nextStartX = nextIsRtl ? next.right : next.left;
       const gp = Math.min(1, Math.max(0, (targetT - wEnd) / gap));
       tx = endX + (nextStartX - endX) * gp;
     } else {
@@ -813,12 +814,15 @@
       return;
     }
 
-    // Detect line wrap -> calm two-stage glide: straight horizontally to start side, then smoothly down onto new line
+    // Detect line wrap -> calm two-stage glide: straight horizontally to start side, then smoothly down onto word start
     const lineDelta = Math.abs(ty - dotCurY);
     if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
       const dx = Math.abs(tx - dotCurX);
-      const baseMs = 320 + Math.min(160, dx * 0.3);
-      const wrapDurMs = Math.min(580, Math.max(260, baseMs / Math.pow(Math.max(0.5, state.speed), 0.7)));
+      const fallbackMs = (300 + Math.min(120, dx * 0.22)) / Math.pow(Math.max(0.5, state.speed), 0.7);
+      const remainingMs = inPreWrap
+        ? (Math.max(0, nextW.start - targetT) / Math.max(0.5, state.speed)) * 1000
+        : fallbackMs;
+      const wrapDurMs = Math.min(460, Math.max(210, remainingMs));
       dotLineGlide = {
         fromX: dotCurX,
         fromY: dotCurY,
@@ -830,13 +834,15 @@
 
     if (dotLineGlide) {
       const u = Math.min(1, (now - dotLineGlide.startTs) / dotLineGlide.durMs);
+      // Aim at the exact start edge of the word on the new line (never mid-word)
+      const landX = inPreWrap ? nextStartX : startX;
       // 1) Move straight horizontally back to the start side (u: 0 -> 0.72)
       // 2) Gently round the corner and drop down onto the start of the new line (u: 0.62 -> 1.0)
       const ux = Math.min(1, u / 0.72);
       const uy = Math.max(0, Math.min(1, (u - 0.62) / 0.38));
       const easeX = ux < 0.5 ? 4 * ux * ux * ux : 1 - Math.pow(-2 * ux + 2, 3) / 2;
       const easeY = uy < 0.5 ? 4 * uy * uy * uy : 1 - Math.pow(-2 * uy + 2, 3) / 2;
-      dotCurX = dotLineGlide.fromX + (tx - dotLineGlide.fromX) * easeX;
+      dotCurX = dotLineGlide.fromX + (landX - dotLineGlide.fromX) * easeX;
       dotCurY = dotLineGlide.fromY + (ty - dotLineGlide.fromY) * easeY;
       if (u >= 1) {
         dotLineGlide = null;
