@@ -291,11 +291,11 @@ body::-webkit-scrollbar,
 
 /* 2. Mürekkep Dolumu — spoken words are crisp, upcoming words gently dimmed via color (avoids stacking-context flicker on scroll) */
 .book-page.tracking-on.has-active[data-track-style="ink"] .w {
-  color: rgba(var(--ink-rgb), 0.58);
+  color: rgba(var(--ink-rgb), 0.90);
 }
 
 .book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w {
-  color: rgba(var(--accent-rgb), 0.58);
+  color: rgba(var(--accent-rgb), 0.90);
 }
 
 .book-page.tracking-on.tracking-smooth[data-track-style="ink"] .w {
