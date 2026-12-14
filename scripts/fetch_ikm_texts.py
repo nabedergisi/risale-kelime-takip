@@ -188,6 +188,13 @@ def main():
 
         slugs = EPISODE_SLUGS[idx]
         all_blocks = []
+        if idx == 1:
+            all_blocks.extend([
+                "Risale\u2011i Nur Külliyatından",
+                "İman ve Küfür Muvazeneleri",
+                "Hidayet ve Dalâlet Mukayeseleri",
+                "Müellifi: Bediüzzaman Said Nursî",
+            ])
         for s in slugs:
             all_blocks.extend(txt for _, txt in get_blocks(s))
 
