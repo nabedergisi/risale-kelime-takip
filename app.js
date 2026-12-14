@@ -767,14 +767,27 @@
     const nextStartX = next ? (nextIsRtl ? next.right : next.left) : endX;
 
     const wrapEligible = nextIsNewLine && !instant && state.dotSmooth && !els.audio.paused;
-    const dxToNext = wrapEligible ? Math.abs(nextStartX - endX) : 0;
-    const desiredWrapSec = 0.32 + Math.min(0.14, dxToNext * 0.00024);
+    let totalWrapDist = 0;
+    let shellLeftOff = 0;
+    let shellRightOff = 0;
+    if (wrapEligible || (dotCurY !== null && Math.abs(ty - dotCurY) > 12)) {
+      const pageRect = els.bookPage.getBoundingClientRect();
+      const shellRect = els.readerShell ? els.readerShell.getBoundingClientRect() : pageRect;
+      shellLeftOff = shellRect.left - pageRect.left - state.dotSize - 3;
+      shellRightOff = shellRect.right - pageRect.left + state.dotSize + 3;
+      if (wrapEligible) {
+        const exitX = isRtl ? shellLeftOff : shellRightOff;
+        const enterX = nextIsRtl ? shellRightOff : shellLeftOff;
+        totalWrapDist = Math.abs(exitX - endX) + Math.abs(nextStartX - enterX);
+      }
+    }
+    const desiredWrapSec = Math.min(0.38, 0.18 + totalWrapDist * 0.00055);
     const desiredWrapAudio = desiredWrapSec * Math.max(0.5, state.speed);
 
     // Finish the line's last word slightly early so the dot arrives right at the START of the next line's first word
     const wordDur = wEnd - wStart;
     const neededLead = wrapEligible ? Math.max(0, desiredWrapAudio - Math.max(0, gap)) : 0;
-    const earlyLead = Math.min(neededLead, wordDur * 0.45, 0.36);
+    const earlyLead = Math.min(neededLead, wordDur * 0.42, 0.30);
     const sweepEnd = Math.max(wStart + 0.06, wEnd - earlyLead);
 
     const timeUntilNext = nextW ? nextW.start - targetT : Infinity;
@@ -815,35 +828,31 @@
       return;
     }
 
-    // Detect line wrap -> page-edge wrap glide:
-    // 1) Step down from upper line's end to just above the lower line (midY)
-    // 2) Glide straight out past the page edge at midY and clip out of view
-    // 3) Off-screen, snap instantly to the lower line height (ty)
-    // 4) Re-enter smoothly from the page edge right onto the start of the lower line's first word
+    // Detect line wrap -> continuous wrap-around across page edges:
+    // 1) Continue straight out the right page edge (left edge for RTL) and clip out of view
+    // 2) Off-screen, instantly switch to the opposite page edge at the lower line's height (ty)
+    // 3) Emerge smoothly from the left page edge (right edge for RTL) onto the exact start of the lower line's first word
     const lineDelta = Math.abs(ty - dotCurY);
     if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
-      const dx = Math.abs(tx - dotCurX);
-      const fallbackMs = (340 + Math.min(140, dx * 0.24)) / Math.pow(Math.max(0.5, state.speed), 0.7);
+      const targetIsRtl = inPreWrap ? nextIsRtl : isRtl;
+      const exitIsRtl = inPreWrap ? isRtl : targetIsRtl;
+      const exitEdgeX = exitIsRtl ? shellLeftOff : shellRightOff;
+      const enterEdgeX = targetIsRtl ? shellRightOff : shellLeftOff;
+      const landStartX = inPreWrap ? nextStartX : startX;
+      const dOut = Math.abs(exitEdgeX - dotCurX);
+      const dIn = Math.abs(landStartX - enterEdgeX);
+      const exitFrac = Math.min(0.75, Math.max(0.25, dOut / Math.max(1, dOut + dIn)));
+      const fallbackMs = Math.min(380, 180 + (dOut + dIn) * 0.55) / Math.pow(Math.max(0.5, state.speed), 0.7);
       const remainingMs = inPreWrap
         ? (Math.max(0, nextW.start - targetT) / Math.max(0.5, state.speed)) * 1000
         : fallbackMs;
-      const wrapDurMs = Math.min(500, Math.max(240, remainingMs));
-      const targetTop = inPreWrap && next ? next.top : curr.top;
-      const midY =
-        ty > dotCurY
-          ? Math.max(dotCurY + 6, Math.min(ty - 6, targetTop - 2))
-          : dotCurY + (ty - dotCurY) * 0.5;
-      const pageRect = els.bookPage.getBoundingClientRect();
-      const shellRect = els.readerShell ? els.readerShell.getBoundingClientRect() : pageRect;
-      const goesLeft = tx <= dotCurX;
-      const offEdgeX = goesLeft
-        ? shellRect.left - pageRect.left - state.dotSize - 3
-        : shellRect.right - pageRect.left + state.dotSize + 3;
+      const wrapDurMs = Math.min(420, Math.max(160, remainingMs));
       dotLineGlide = {
         fromX: dotCurX,
         fromY: dotCurY,
-        midY,
-        offEdgeX,
+        exitEdgeX,
+        enterEdgeX,
+        exitFrac,
         startTs: now,
         durMs: wrapDurMs,
         targetLineY: ty,
@@ -852,25 +861,19 @@
 
     if (dotLineGlide) {
       const u = Math.min(1, (now - dotLineGlide.startTs) / dotLineGlide.durMs);
-      const smooth = (v) => (v < 0.5 ? 4 * v * v * v : 1 - Math.pow(-2 * v + 2, 3) / 2);
       // Aim at the exact start edge of the word on the new line (never mid-word)
       const landX = inPreWrap ? nextStartX : startX;
-      const exitEnd = 0.78;
+      const split = dotLineGlide.exitFrac;
 
-      if (u < exitEnd) {
-        // Phase 1 & 2: step down to midY, then glide straight out past the page edge
-        const uDown = Math.min(1, u / 0.16);
-        const uOut = Math.max(0, Math.min(1, (u - 0.10) / (exitEnd - 0.10)));
-        const easeDown = smooth(uDown);
-        // Smooth departure, steady momentum as it exits the page edge
-        const easeOut = 1 - Math.cos(uOut * Math.PI * 0.5);
-        dotCurX = dotLineGlide.fromX + (dotLineGlide.offEdgeX - dotLineGlide.fromX) * easeOut;
-        dotCurY = dotLineGlide.fromY + (dotLineGlide.midY - dotLineGlide.fromY) * easeDown;
+      if (u < split) {
+        // Phase 1: continue straight out past the right edge (left for RTL) at steady reading speed
+        const uOut = u / split;
+        dotCurX = dotLineGlide.fromX + (dotLineGlide.exitEdgeX - dotLineGlide.fromX) * uOut;
+        dotCurY = dotLineGlide.fromY;
       } else {
-        // Phase 3: off-screen vertical snap to ty, then smooth re-entry from the page edge into landX
-        const uIn = Math.min(1, (u - exitEnd) / (1 - exitEnd));
-        const easeIn = Math.sin(uIn * Math.PI * 0.5);
-        dotCurX = dotLineGlide.offEdgeX + (landX - dotLineGlide.offEdgeX) * easeIn;
+        // Phase 2: emerge smoothly from the left edge (right for RTL) at ty right into landX
+        const uIn = Math.min(1, (u - split) / (1 - split));
+        dotCurX = dotLineGlide.enterEdgeX + (landX - dotLineGlide.enterEdgeX) * uIn;
         dotCurY = ty;
       }
 
