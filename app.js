@@ -3,9 +3,8 @@
 
   const BOOK_ID = 'ikm';
   const STORAGE_KEY = 'risale_takip_v1';
-  const SPEEDS = [0.75, 0.9, 1.0, 1.15, 1.25, 1.5, 1.75, 2.0];
   const ARABIC_RE = /[\u0600-\u06FF\uFB50-\uFDFF]/;
-  const THEME_COLORS = { sepia: '#F8F3E8', light: '#FCFBF9', dark: '#121417' };
+  const THEME_COLORS = { sepia: '#F7F2E7', light: '#FCFBF9', dark: '#131518' };
 
   // DOM refs
   const els = {
@@ -14,7 +13,6 @@
     topbarBook: document.getElementById('topbarBook'),
     topbarChapter: document.getElementById('topbarChapter'),
     topbarTitleBtn: document.getElementById('topbarTitleBtn'),
-    readProgressFill: document.getElementById('readProgressFill'),
     chapterEyebrow: document.getElementById('chapterEyebrow'),
     chapterTitle: document.getElementById('chapterTitle'),
     chapterMeta: document.getElementById('chapterMeta'),
@@ -24,7 +22,7 @@
     footerNextBtn: document.getElementById('footerNextBtn'),
     footerPrevName: document.getElementById('footerPrevName'),
     footerNextName: document.getElementById('footerNextName'),
-    returnActiveBtn: document.getElementById('returnActiveBtn'),
+    playerDock: document.getElementById('playerDock'),
     audio: document.getElementById('audio'),
     seekBar: document.getElementById('seekBar'),
     curTime: document.getElementById('curTime'),
@@ -36,45 +34,39 @@
     playSpinner: document.getElementById('playSpinner'),
     rewBtn: document.getElementById('rewBtn'),
     fwdBtn: document.getElementById('fwdBtn'),
-    speedBtn: document.getElementById('speedBtn'),
-    followBtn: document.getElementById('followBtn'),
     openTocBtn: document.getElementById('openTocBtn'),
     closeTocBtn: document.getElementById('closeTocBtn'),
     tocBackdrop: document.getElementById('tocBackdrop'),
     tocDrawer: document.getElementById('tocDrawer'),
     drawerBookTitle: document.getElementById('drawerBookTitle'),
+    tabTocBtn: document.getElementById('tabTocBtn'),
+    tabSettingsBtn: document.getElementById('tabSettingsBtn'),
+    tocPanel: document.getElementById('tocPanel'),
+    settingsPanel: document.getElementById('settingsPanel'),
     bookSelectWrap: document.getElementById('bookSelectWrap'),
     bookSelect: document.getElementById('bookSelect'),
     tocSubtitle: document.getElementById('tocSubtitle'),
     tocSearch: document.getElementById('tocSearch'),
     tocList: document.getElementById('tocList'),
-    openSettingsBtn: document.getElementById('openSettingsBtn'),
-    closeSettingsBtn: document.getElementById('closeSettingsBtn'),
-    settingsBackdrop: document.getElementById('settingsBackdrop'),
-    settingsSheet: document.getElementById('settingsSheet'),
     fontSizeRange: document.getElementById('fontSizeRange'),
     fontSizeVal: document.getElementById('fontSizeVal'),
     fontDecBtn: document.getElementById('fontDecBtn'),
     fontIncBtn: document.getElementById('fontIncBtn'),
     lineHeightRange: document.getElementById('lineHeightRange'),
     lineHeightVal: document.getElementById('lineHeightVal'),
-    syncOffsetRange: document.getElementById('syncOffsetRange'),
-    syncOffsetVal: document.getElementById('syncOffsetVal'),
     justifyToggle: document.getElementById('justifyToggle'),
-    autoNextToggle: document.getElementById('autoNextToggle'),
   };
 
   // Persistent state
   const defaultState = {
     theme: 'sepia',
-    fontSize: 19,
+    fontSize: 20,
     lineHeight: 1.9,
     syncOffset: 0.18,
     justify: false,
-    autoNext: true,
     speed: 1.0,
-    follow: true,
     lastEpId: null,
+    lastBookId: null,
     positions: {}, // epId -> seconds
     completed: {}, // epId -> true
   };
@@ -88,11 +80,11 @@
   let activeIdx = -1;
   let rafId = null;
   let isSeeking = false;
-  let userDetachedScroll = false;
   let programmaticScrollUntil = 0;
   let lastSaveTs = 0;
   let lastUiTs = 0;
   let lastActiveTop = -1;
+  let loadToken = 0;
 
   function loadState() {
     try {
@@ -141,34 +133,37 @@
     els.fontSizeVal.textContent = `${state.fontSize} px`;
     els.lineHeightRange.value = String(state.lineHeight);
     els.lineHeightVal.textContent = state.lineHeight.toFixed(2);
-    els.syncOffsetRange.value = String(state.syncOffset);
-    els.syncOffsetVal.textContent = `${state.syncOffset >= 0 ? '+' : ''}${state.syncOffset.toFixed(2)} sn`;
     els.justifyToggle.checked = state.justify;
-    els.autoNextToggle.checked = state.autoNext;
-    els.speedBtn.textContent = `${state.speed}x`;
     els.audio.playbackRate = state.speed;
-    els.followBtn.classList.toggle('active', state.follow);
 
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.themePick === state.theme);
     });
+    document.querySelectorAll('[data-speed]').forEach((btn) => {
+      btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.speed));
+    });
   }
 
-  // Drawer & Sheet helpers
-  function setTocOpen(open) {
+  // Drawer helpers
+  function setDrawerTab(tab) {
+    const isToc = tab === 'toc';
+    els.tabTocBtn.classList.toggle('active', isToc);
+    els.tabTocBtn.setAttribute('aria-selected', String(isToc));
+    els.tabSettingsBtn.classList.toggle('active', !isToc);
+    els.tabSettingsBtn.setAttribute('aria-selected', String(!isToc));
+    els.tocPanel.hidden = !isToc;
+    els.settingsPanel.hidden = isToc;
+  }
+
+  function setDrawerOpen(open, tab = null) {
+    if (tab) setDrawerTab(tab);
     els.tocDrawer.classList.toggle('open', open);
     els.tocDrawer.setAttribute('aria-hidden', String(!open));
     els.tocBackdrop.hidden = !open;
-    if (open) {
+    if (open && !els.tocPanel.hidden) {
       const activeItem = els.tocList.querySelector('.toc-item.active');
       if (activeItem) activeItem.scrollIntoView({ block: 'center' });
     }
-  }
-
-  function setSettingsOpen(open) {
-    els.settingsSheet.classList.toggle('open', open);
-    els.settingsSheet.setAttribute('aria-hidden', String(!open));
-    els.settingsBackdrop.hidden = !open;
   }
 
   function renderToc(filter = '') {
@@ -181,6 +176,7 @@
         return;
       }
       const btn = document.createElement('button');
+      btn.type = 'button';
       btn.className = 'toc-item' + (currentEp && currentEp.id === ep.id ? ' active' : '');
       const savedPos = state.positions[ep.id] || 0;
       const done = !!state.completed[ep.id];
@@ -199,7 +195,7 @@
         ${done ? '<span class="toc-done" title="Dinlendi">✓</span>' : ''}
       `;
       btn.addEventListener('click', () => {
-        setTocOpen(false);
+        setDrawerOpen(false);
         loadEpisode(ep.id, { autoplay: false });
       });
       els.tocList.appendChild(btn);
@@ -217,28 +213,32 @@
     els.playIconSvg.hidden = mode !== 'paused';
     els.pauseIconSvg.hidden = mode !== 'playing';
     els.playSpinner.hidden = mode !== 'loading';
+    els.playBtn.setAttribute(
+      'aria-label',
+      mode === 'playing' ? 'Duraklat' : mode === 'loading' ? 'Yükleniyor' : 'Oynat'
+    );
   }
 
   function updateMediaSession() {
     if (!('mediaSession' in navigator) || !currentEp) return;
     navigator.mediaSession.metadata = new MediaMetadata({
       title: currentEp.title,
-      artist: 'Abdullah Köseoğlu',
-      album: `${manifest.title} (${manifest.edition})`,
+      album: manifest.title,
     });
     navigator.mediaSession.setActionHandler('play', () => els.audio.play().catch(() => {}));
     navigator.mediaSession.setActionHandler('pause', () => els.audio.pause());
     navigator.mediaSession.setActionHandler('seekbackward', () => seekRelative(-10));
     navigator.mediaSession.setActionHandler('seekforward', () => seekRelative(10));
-    navigator.mediaSession.setActionHandler('previoustrack', () => stepEpisode(-1, true));
-    navigator.mediaSession.setActionHandler('nexttrack', () => stepEpisode(1, true));
+    navigator.mediaSession.setActionHandler('previoustrack', () => stepEpisode(-1, { autoplay: true, fromStart: true }));
+    navigator.mediaSession.setActionHandler('nexttrack', () => stepEpisode(1, { autoplay: true, fromStart: true }));
   }
 
-  async function loadEpisode(epId, { autoplay = false } = {}) {
+  async function loadEpisode(epId, { autoplay = false, fromStart = false } = {}) {
     const ep = manifest.episodes.find((e) => e.id === epId) || manifest.episodes[0];
     if (!ep) return;
 
-    els.audio.pause();
+    const token = ++loadToken;
+
     if (rafId) cancelAnimationFrame(rafId);
 
     currentEp = ep;
@@ -251,13 +251,13 @@
 
     els.topbarChapter.textContent = `${ep.index}. ${ep.title}`;
     els.chapterTitle.textContent = ep.title;
-    els.chapterMeta.textContent = `${fmtTime(ep.duration_sec)} · ${ep.word_count.toLocaleString('tr-TR')} kelime · Ses: ${manifest.speaker}`;
+    els.chapterMeta.textContent = `${fmtTime(ep.duration_sec)} · ${ep.word_count.toLocaleString('tr-TR')} kelime`;
     els.audioStatus.textContent = 'Yükleniyor…';
     els.chapterFooterNav.hidden = true;
-    els.returnActiveBtn.hidden = true;
-    els.readProgressFill.style.width = '0%';
-    userDetachedScroll = false;
     activeIdx = -1;
+    lastActiveTop = -1;
+    words = [];
+    wordEls = [];
 
     els.chapterBody.innerHTML = `
       <div class="loading-skeleton">
@@ -272,11 +272,30 @@
     renderToc(els.tocSearch.value);
     window.scrollTo({ top: 0, behavior: 'instant' });
 
+    // Start next chapter audio immediately during autoplay to preserve mobile playback session
+    let startedEarly = false;
+    if (autoplay && ep.audio_url) {
+      startedEarly = true;
+      els.audio.src = ep.audio_url;
+      els.audio.playbackRate = state.speed;
+      els.audio.currentTime = 0;
+      setPlayUI('loading');
+      els.audio.play().catch(() => {
+        setPlayUI('paused');
+      });
+    } else {
+      els.audio.pause();
+      setPlayUI('paused');
+    }
+
     try {
       const res = await fetch(`./${ep.aligned_path}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      currentData = await res.json();
+      const data = await res.json();
+      if (token !== loadToken) return;
+      currentData = data;
     } catch (err) {
+      if (token !== loadToken) return;
       els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Bölüm yüklenemedi (${escapeHtml(err.message)}). İnternet bağlantınızı kontrol edip tekrar deneyin.</p>`;
       els.audioStatus.textContent = 'Hata';
       return;
@@ -286,45 +305,54 @@
     renderWords();
     updateFooterNav();
 
-    // Load audio
-    els.audio.src = currentData.audio_url || ep.audio_url;
-    els.audio.playbackRate = state.speed;
+    const audioUrl = currentData.audio_url || ep.audio_url;
     const dur = currentData.duration || ep.duration_sec;
     els.seekBar.max = String(dur);
     els.durTime.textContent = fmtTime(dur);
 
-    const savedPos = state.positions[ep.id] || 0;
+    const savedPos = fromStart ? 0 : (state.positions[ep.id] || 0);
     const startAt = savedPos > 3 && savedPos < dur - 5 ? savedPos : 0;
-    els.seekBar.value = String(startAt);
-    els.curTime.textContent = fmtTime(startAt);
 
-    els.audio.addEventListener(
-      'loadedmetadata',
-      () => {
-        if (isFinite(els.audio.duration)) {
-          els.seekBar.max = String(els.audio.duration);
-          els.durTime.textContent = fmtTime(els.audio.duration);
-        }
-        if (startAt > 0) {
-          els.audio.currentTime = startAt;
-          const idx = findWordAt(startAt);
-          if (idx >= 0) setActive(idx, true);
-        }
-        els.audioStatus.textContent = '';
-        if (autoplay) {
-          els.audio.play().catch(() => {});
-        }
-      },
-      { once: true }
-    );
+    if (!startedEarly || (audioUrl && audioUrl !== ep.audio_url)) {
+      els.audio.src = audioUrl;
+      els.audio.playbackRate = state.speed;
+      els.seekBar.value = String(startAt);
+      els.curTime.textContent = fmtTime(startAt);
+
+      els.audio.addEventListener(
+        'loadedmetadata',
+        () => {
+          if (token !== loadToken) return;
+          if (isFinite(els.audio.duration)) {
+            els.seekBar.max = String(els.audio.duration);
+            els.durTime.textContent = fmtTime(els.audio.duration);
+          }
+          if (startAt > 0) {
+            els.audio.currentTime = startAt;
+            const idx = findWordAt(startAt);
+            if (idx >= 0) setActive(idx, true, true);
+          }
+          els.audioStatus.textContent = '';
+          if (autoplay) {
+            els.audio.play().catch(() => {});
+          }
+        },
+        { once: true }
+      );
+
+      if (autoplay) {
+        els.audio.play().catch(() => {});
+      }
+    } else {
+      // Already playing from early start; sync word immediately
+      els.seekBar.value = String(els.audio.currentTime || 0);
+      els.curTime.textContent = fmtTime(els.audio.currentTime || 0);
+      const idx = findWordAt(els.audio.currentTime || 0);
+      if (idx >= 0) setActive(idx, true, false);
+    }
 
     els.audioStatus.textContent = '';
-    setPlayUI('paused');
     updateMediaSession();
-
-    if (autoplay) {
-      els.audio.play().catch(() => {});
-    }
   }
 
   function renderWords() {
@@ -345,7 +373,6 @@
       if (joined === '﷽') {
         pEl.className = 'para-bismillah';
       } else if (pIdx === 0 && joined.toLocaleLowerCase('tr').replace(/['’`\-]/g, '').trim() === normTitle) {
-        // Keep clickable spans subtly styled if paragraph 0 repeats chapter title
         pEl.className = 'para-heading';
       } else if (pWords.length <= 6 && !/[.!?;:]$/.test(joined) && !ARABIC_RE.test(joined)) {
         pEl.className = 'para-heading';
@@ -375,10 +402,8 @@
     if (!span) return;
     const idx = Number(span.dataset.idx);
     if (!Number.isFinite(idx) || !words[idx]) return;
-    userDetachedScroll = false;
-    els.returnActiveBtn.hidden = true;
     els.audio.currentTime = words[idx].start;
-    setActive(idx, false);
+    setActive(idx, false, false);
     els.audio.play().catch(() => {});
   });
 
@@ -394,11 +419,11 @@
     els.chapterFooterNav.hidden = false;
   }
 
-  function stepEpisode(delta, autoplay = false) {
+  function stepEpisode(delta, { autoplay = false, fromStart = false } = {}) {
     if (!manifest || !currentEp) return;
     const idx = manifest.episodes.findIndex((e) => e.id === currentEp.id);
     const target = manifest.episodes[idx + delta];
-    if (target) loadEpisode(target.id, { autoplay });
+    if (target) loadEpisode(target.id, { autoplay, fromStart });
   }
 
   function findWordAt(t) {
@@ -418,20 +443,31 @@
     return ans;
   }
 
-  function scrollToWord(el, smooth = true) {
+  // Page-turn auto-scroll:
+  // Track calmly across the visible screen; once the active word reaches past the bottom
+  // of the visible reading area, smoothly scroll so that the continuing line is at the very top.
+  function scrollToWordIfNeeded(el, forceTop = false) {
     if (!el) return;
+    if (!forceTop && performance.now() < programmaticScrollUntil) return;
+
     const rect = el.getBoundingClientRect();
     const vh = window.innerHeight;
-    const topBound = 110;
-    const bottomBound = vh - 180;
-    if (rect.top < topBound || rect.bottom > bottomBound) {
-      programmaticScrollUntil = performance.now() + 650;
-      el.scrollIntoView({ behavior: smooth ? 'smooth' : 'instant', block: 'center' });
+    const dockH = els.playerDock ? els.playerDock.getBoundingClientRect().height : 96;
+    const topSafe = 16;
+    const bottomSafe = vh - dockH - 22;
+
+    const passedBottom = rect.bottom > bottomSafe;
+    const outOfView = forceTop && (rect.top < topSafe || rect.bottom > bottomSafe);
+
+    if (passedBottom || outOfView) {
+      const targetY = Math.max(0, window.scrollY + rect.top - topSafe);
+      programmaticScrollUntil = performance.now() + 600;
+      window.scrollTo({ top: targetY, behavior: 'smooth' });
     }
   }
 
-  function setActive(idx, allowScroll = true) {
-    if (idx === activeIdx) return;
+  function setActive(idx, allowScroll = true, forceTop = false) {
+    if (idx === activeIdx && !forceTop) return;
     if (activeIdx >= 0 && wordEls[activeIdx]) {
       wordEls[activeIdx].classList.remove('active');
     }
@@ -439,11 +475,11 @@
     if (activeIdx >= 0 && wordEls[activeIdx]) {
       const el = wordEls[activeIdx];
       el.classList.add('active');
-      if (allowScroll && state.follow && !userDetachedScroll) {
+      if (allowScroll) {
         const top = el.offsetTop;
-        if (top !== lastActiveTop) {
+        if (forceTop || top !== lastActiveTop) {
           lastActiveTop = top;
-          scrollToWord(el, true);
+          scrollToWordIfNeeded(el, forceTop);
         }
       }
     }
@@ -452,17 +488,14 @@
   function tick(now) {
     const t = els.audio.currentTime;
     const idx = findWordAt(t);
-    if (idx >= 0) setActive(idx, true);
+    if (idx >= 0) setActive(idx, true, false);
 
     if (now - lastUiTs >= 250) {
       lastUiTs = now;
-      const dur = els.audio.duration || (currentData && currentData.duration) || 1;
       els.curTime.textContent = fmtTime(t);
       if (!isSeeking) {
         els.seekBar.value = String(t);
       }
-      const pct = Math.min(100, Math.max(0, (t / dur) * 100));
-      els.readProgressFill.style.width = `${pct.toFixed(1)}%`;
     }
 
     if (currentEp && now - lastSaveTs > 2000) {
@@ -483,42 +516,16 @@
     els.curTime.textContent = fmtTime(target);
     els.seekBar.value = String(target);
     const idx = findWordAt(target);
-    if (idx >= 0) setActive(idx, true);
+    if (idx >= 0) setActive(idx, true, true);
   }
-
-  // Detect manual user scroll away from active word
-  window.addEventListener(
-    'scroll',
-    () => {
-      if (performance.now() < programmaticScrollUntil) return;
-      if (els.audio.paused || !state.follow || activeIdx < 0 || !wordEls[activeIdx]) return;
-      const rect = wordEls[activeIdx].getBoundingClientRect();
-      const vh = window.innerHeight;
-      const offscreen = rect.top < 60 || rect.bottom > vh - 120;
-      if (offscreen) {
-        userDetachedScroll = true;
-        els.returnActiveBtn.hidden = false;
-      } else if (userDetachedScroll) {
-        userDetachedScroll = false;
-        els.returnActiveBtn.hidden = true;
-      }
-    },
-    { passive: true }
-  );
-
-  els.returnActiveBtn.addEventListener('click', () => {
-    userDetachedScroll = false;
-    els.returnActiveBtn.hidden = true;
-    if (activeIdx >= 0 && wordEls[activeIdx]) {
-      programmaticScrollUntil = performance.now() + 700;
-      wordEls[activeIdx].scrollIntoView({ behavior: 'smooth', block: 'center' });
-    }
-  });
 
   // Audio events
   els.audio.addEventListener('waiting', () => {
     setPlayUI('loading');
     els.audioStatus.textContent = 'Tamponlanıyor…';
+  });
+  els.audio.addEventListener('play', () => {
+    setPlayUI('playing');
   });
   els.audio.addEventListener('playing', () => {
     setPlayUI('playing');
@@ -544,9 +551,8 @@
       saveState();
       renderToc(els.tocSearch.value);
     }
-    if (state.autoNext) {
-      stepEpisode(1, true);
-    }
+    // Always auto-advance to the next chapter seamlessly
+    stepEpisode(1, { autoplay: true, fromStart: true });
   });
   els.audio.addEventListener('error', () => {
     setPlayUI('paused');
@@ -555,6 +561,7 @@
 
   // Player controls
   els.playBtn.addEventListener('click', () => {
+    els.playBtn.blur();
     if (els.audio.paused) {
       setPlayUI('loading');
       els.audio.play().catch(() => {
@@ -577,47 +584,34 @@
     els.audio.currentTime = t;
     isSeeking = false;
     const idx = findWordAt(t);
-    if (idx >= 0) setActive(idx, true);
+    if (idx >= 0) setActive(idx, true, true);
   });
 
-  els.speedBtn.addEventListener('click', () => {
-    const cur = SPEEDS.indexOf(state.speed);
-    const next = SPEEDS[(cur + 1) % SPEEDS.length];
-    state.speed = next;
-    els.audio.playbackRate = next;
-    els.speedBtn.textContent = `${next}x`;
-    saveState();
-  });
-
-  els.followBtn.addEventListener('click', () => {
-    state.follow = !state.follow;
-    userDetachedScroll = false;
-    els.returnActiveBtn.hidden = true;
-    els.followBtn.classList.toggle('active', state.follow);
-    if (state.follow && activeIdx >= 0 && wordEls[activeIdx]) {
-      scrollToWord(wordEls[activeIdx], true);
-    }
-    saveState();
-  });
-
-  // Navigation & panels
-  els.openTocBtn.addEventListener('click', () => setTocOpen(true));
-  els.topbarTitleBtn.addEventListener('click', () => setTocOpen(true));
-  els.closeTocBtn.addEventListener('click', () => setTocOpen(false));
-  els.tocBackdrop.addEventListener('click', () => setTocOpen(false));
+  // Navigation & drawer panels
+  els.openTocBtn.addEventListener('click', () => setDrawerOpen(true));
+  els.topbarTitleBtn.addEventListener('click', () => setDrawerOpen(true, 'toc'));
+  els.closeTocBtn.addEventListener('click', () => setDrawerOpen(false));
+  els.tocBackdrop.addEventListener('click', () => setDrawerOpen(false));
   els.tocSearch.addEventListener('input', () => renderToc(els.tocSearch.value));
 
-  els.openSettingsBtn.addEventListener('click', () => setSettingsOpen(true));
-  els.closeSettingsBtn.addEventListener('click', () => setSettingsOpen(false));
-  els.settingsBackdrop.addEventListener('click', () => setSettingsOpen(false));
+  els.tabTocBtn.addEventListener('click', () => setDrawerTab('toc'));
+  els.tabSettingsBtn.addEventListener('click', () => setDrawerTab('settings'));
 
-  els.footerPrevBtn.addEventListener('click', () => stepEpisode(-1, false));
-  els.footerNextBtn.addEventListener('click', () => stepEpisode(1, false));
+  els.footerPrevBtn.addEventListener('click', () => stepEpisode(-1, { autoplay: false }));
+  els.footerNextBtn.addEventListener('click', () => stepEpisode(1, { autoplay: false }));
 
   // Settings listeners
   document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
     btn.addEventListener('click', () => {
       state.theme = btn.dataset.themePick;
+      applyAppearance();
+      saveState();
+    });
+  });
+
+  document.querySelectorAll('[data-speed]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      state.speed = Number(btn.dataset.speed);
       applyAppearance();
       saveState();
     });
@@ -634,7 +628,7 @@
     saveState();
   });
   els.fontIncBtn.addEventListener('click', () => {
-    state.fontSize = Math.min(28, state.fontSize + 1);
+    state.fontSize = Math.min(32, state.fontSize + 1);
     applyAppearance();
     saveState();
   });
@@ -645,22 +639,9 @@
     saveState();
   });
 
-  els.syncOffsetRange.addEventListener('input', () => {
-    state.syncOffset = Number(els.syncOffsetRange.value);
-    applyAppearance();
-    saveState();
-    const idx = findWordAt(els.audio.currentTime);
-    if (idx >= 0) setActive(idx, false);
-  });
-
   els.justifyToggle.addEventListener('change', () => {
     state.justify = els.justifyToggle.checked;
     applyAppearance();
-    saveState();
-  });
-
-  els.autoNextToggle.addEventListener('change', () => {
-    state.autoNext = els.autoNextToggle.checked;
     saveState();
   });
 
@@ -675,8 +656,7 @@
     } else if (e.code === 'ArrowRight') {
       seekRelative(10);
     } else if (e.code === 'Escape') {
-      setTocOpen(false);
-      setSettingsOpen(false);
+      setDrawerOpen(false);
     }
   });
 
@@ -705,7 +685,7 @@
 
     els.topbarBook.textContent = manifest.title;
     els.drawerBookTitle.textContent = manifest.title;
-    els.chapterEyebrow.textContent = `${manifest.title.toLocaleUpperCase('tr')} · ${manifest.edition}`;
+    els.chapterEyebrow.textContent = manifest.title;
     els.tocSubtitle.textContent = `${manifest.episode_count} Bölüm · ${fmtTime(manifest.total_duration_sec)}`;
     if (els.bookSelect) els.bookSelect.value = currentBookId;
 
