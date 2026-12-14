@@ -7,6 +7,8 @@ import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.SystemClock;
+import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -27,10 +29,13 @@ public class MainActivity extends Activity {
 
     private static final String APP_URL = "https://nabedergisi.github.io/risale-kelime-takip/";
     private static final String ALLOWED_HOST = "nabedergisi.github.io";
+    private static final long REMOTE_DEBOUNCE_MS = 250L;
 
     private FrameLayout rootLayout;
     private WebView webView;
     private boolean hasPageError = false;
+    private boolean isForeground = false;
+    private long lastRemoteToggleMs = 0L;
 
     @SuppressLint({"SetJavaScriptEnabled", "AddJavascriptInterface"})
     @Override
@@ -249,14 +254,51 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    public boolean dispatchKeyEvent(KeyEvent event) {
+        if (isForeground && webView != null && !hasPageError && event != null) {
+            int keyCode = event.getKeyCode();
+            if (keyCode == KeyEvent.KEYCODE_VOLUME_UP) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN && event.getRepeatCount() == 0) {
+                    long now = SystemClock.uptimeMillis();
+                    if (now - lastRemoteToggleMs >= REMOTE_DEBOUNCE_MS) {
+                        lastRemoteToggleMs = now;
+                        togglePlayback();
+                    }
+                }
+                return true;
+            }
+            // Some Bluetooth selfie remotes send a trailing ENTER/CAMERA right after VOLUME_UP
+            if ((keyCode == KeyEvent.KEYCODE_ENTER || keyCode == KeyEvent.KEYCODE_CAMERA)
+                    && (SystemClock.uptimeMillis() - lastRemoteToggleMs) < REMOTE_DEBOUNCE_MS) {
+                return true;
+            }
+        }
+        return super.dispatchKeyEvent(event);
+    }
+
+    private void togglePlayback() {
+        if (webView == null) return;
+        webView.evaluateJavascript(
+                "(function(){var b=document.getElementById('playBtn');if(b)b.click();})();",
+                null
+        );
+    }
+
+    @Override
     protected void onResume() {
         super.onResume();
+        isForeground = true;
         if (webView != null) {
             webView.onResume();
         }
     }
 
-    // Intentionally do NOT call webView.onPause() so RNK audio continues smoothly when screen locks.
+    @Override
+    protected void onPause() {
+        isForeground = false;
+        // Intentionally do NOT call webView.onPause() so RNK audio continues smoothly when screen locks.
+        super.onPause();
+    }
 
     @Override
     protected void onDestroy() {
