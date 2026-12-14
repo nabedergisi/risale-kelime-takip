@@ -9,6 +9,7 @@
   // DOM refs
   const els = {
     html: document.documentElement,
+    appScroll: document.getElementById('appScroll'),
     metaTheme: document.getElementById('metaThemeColor'),
     topbarBook: document.getElementById('topbarBook'),
     topbarChapter: document.getElementById('topbarChapter'),
@@ -491,7 +492,7 @@
     `;
 
     renderToc(els.tocSearch.value);
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    (els.appScroll || window).scrollTo({ top: 0, behavior: 'instant' });
 
     // Start next chapter audio immediately during autoplay to preserve mobile playback session
     let startedEarly = false;
@@ -696,10 +697,17 @@
 
   function scrollWordToTop(el, smooth = true) {
     if (!el) return;
+    const scroller = els.appScroll;
     const rect = el.getBoundingClientRect();
-    const targetY = Math.max(0, window.scrollY + rect.top - 16);
     programmaticScrollUntil = performance.now() + (smooth ? 600 : 120);
-    window.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
+    if (scroller) {
+      const scrollerRect = scroller.getBoundingClientRect();
+      const targetY = Math.max(0, scroller.scrollTop + (rect.top - scrollerRect.top) - 16);
+      scroller.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
+    } else {
+      const targetY = Math.max(0, window.scrollY + rect.top - 16);
+      window.scrollTo({ top: targetY, behavior: smooth ? 'smooth' : 'instant' });
+    }
   }
 
   // Page-turn auto-scroll:
