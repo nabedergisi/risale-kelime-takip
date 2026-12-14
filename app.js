@@ -150,6 +150,149 @@
   let scrollSettleTimer = null;
   let effectiveBottomSafe = null;
 
+  // Offline/instant-start SWR Cache API + next-chapter preloader + cached word line tops
+  const DATA_CACHE_NAME = 'nur-data-v1';
+  const DATA_CACHE_MAX_ENTRIES = 80;
+  const SUPPORTS_CACHE_API = typeof window !== 'undefined' && 'caches' in window;
+  let preloadedNext = null;
+  let preloadInFlightEpId = null;
+  let wordTops = null;
+
+  function invalidateWordTops() {
+    wordTops = null;
+  }
+
+  function getWordTop(idx) {
+    if (idx < 0 || idx >= wordEls.length || !wordEls[idx]) return -1;
+    if (!wordTops || wordTops.length !== wordEls.length) {
+      const tops = new Int32Array(wordEls.length);
+      for (let i = 0; i < wordEls.length; i++) {
+        tops[i] = wordEls[i] ? wordEls[i].offsetTop : -1;
+      }
+      wordTops = tops;
+    }
+    return wordTops[idx];
+  }
+
+  async function trimDataCache(cache) {
+    try {
+      const keys = await cache.keys();
+      if (keys.length > DATA_CACHE_MAX_ENTRIES) {
+        const excess = keys.length - DATA_CACHE_MAX_ENTRIES;
+        for (let i = 0; i < excess; i++) {
+          await cache.delete(keys[i]);
+        }
+      }
+    } catch {
+      // Non-fatal
+    }
+  }
+
+  // Stale-While-Revalidate JSON fetch: returns cached copy in ~0ms (also works offline)
+  // and silently refreshes the cache in the background for subsequent opens.
+  async function fetchJsonSwr(cleanUrl) {
+    if (SUPPORTS_CACHE_API) {
+      try {
+        const cache = await caches.open(DATA_CACHE_NAME);
+        const cached = await cache.match(cleanUrl);
+        if (cached) {
+          const data = await cached.json();
+          // Silent background revalidation
+          fetch(cleanUrl, { cache: 'no-cache' })
+            .then((res) => {
+              if (res && res.ok) {
+                cache.put(cleanUrl, res.clone()).then(() => trimDataCache(cache)).catch(() => {});
+              }
+            })
+            .catch(() => {});
+          return data;
+        }
+        const res = await fetch(cleanUrl, { cache: 'no-cache' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        cache.put(cleanUrl, res.clone()).then(() => trimDataCache(cache)).catch(() => {});
+        return await res.json();
+      } catch (err) {
+        // If Cache API fails (e.g. private mode quota), fall through to direct fetch
+        if (err && /^HTTP \d+/.test(err.message)) throw err;
+      }
+    }
+    const res = await fetch(cleanUrl, { cache: 'no-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  }
+
+  async function fetchStandaloneRangeChunk(url, seek, idxA, idxB) {
+    const startByte = seek.offsets[idxA];
+    const endByte = (idxB < seek.offsets.length ? seek.offsets[idxB] : seek.end) - 1;
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), MSE_FETCH_TIMEOUT_MS);
+    try {
+      const res = await fetch(url, {
+        headers: { Range: `bytes=${startByte}-${endByte}` },
+        signal: ctrl.signal,
+      });
+      if (!res.ok && res.status !== 206) throw new Error(`HTTP ${res.status}`);
+      let buf = await res.arrayBuffer();
+      if (res.status === 200 && buf.byteLength > endByte + 1) {
+        buf = buf.slice(startByte, endByte + 1);
+      }
+      return buf;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  function maybePreloadNextEpisode(currentTime) {
+    if (!manifest || !currentEp || !currentData) return;
+    const dur = getTotalDuration();
+    if (!(dur > 25 && dur - currentTime <= 20)) return;
+    const idx = manifest.episodes.findIndex((e) => e.id === currentEp.id);
+    const nextEp = idx >= 0 ? manifest.episodes[idx + 1] : null;
+    if (!nextEp) return;
+    if (preloadInFlightEpId === nextEp.id) return;
+    if (preloadedNext && preloadedNext.epId === nextEp.id) return;
+
+    preloadInFlightEpId = nextEp.id;
+    const targetBookId = currentBookId;
+
+    (async () => {
+      try {
+        const nextData = await fetchJsonSwr(`./${nextEp.aligned_path}`);
+        if (targetBookId !== currentBookId) return;
+        const entry = {
+          epId: nextEp.id,
+          data: nextData,
+          firstChunkKey: null,
+          firstChunkBuf: null,
+        };
+        preloadedNext = entry;
+
+        const nextAudioUrl = nextData.audio_url || nextEp.audio_url;
+        const nextSeek = nextData.mp3_seek;
+        if (
+          SUPPORTS_MSE_MP3 &&
+          nextAudioUrl &&
+          nextSeek &&
+          Array.isArray(nextSeek.offsets) &&
+          nextSeek.offsets.length > 0
+        ) {
+          const idxB = Math.min(nextSeek.offsets.length, MSE_INITIAL_STEPS);
+          const buf = await fetchStandaloneRangeChunk(nextAudioUrl, nextSeek, 0, idxB);
+          if (preloadedNext === entry && targetBookId === currentBookId) {
+            entry.firstChunkKey = `0-${idxB}`;
+            entry.firstChunkBuf = buf;
+          }
+        }
+      } catch {
+        // Silent background preload; never interrupt current playback
+      } finally {
+        if (preloadInFlightEpId === nextEp.id) {
+          preloadInFlightEpId = null;
+        }
+      }
+    })();
+  }
+
   function getPlaybackTime() {
     if (!streamStarted && stagedStartAt > 0) {
       return stagedStartAt;
@@ -750,6 +893,7 @@
       btn.classList.toggle('active', btn.dataset.trackStyle === (state.trackStyle || 'ink'));
     });
 
+    invalidateWordTops();
     updateLineBar(true);
     updateEdgeCurtains();
   }
@@ -877,24 +1021,32 @@
     lastActiveTop = -1;
     words = [];
     wordEls = [];
+    invalidateWordTops();
     sentenceStarts = [];
     pendingSeekTime = null;
     pendingAutoplay = false;
     userSeekedCurrentEp = false;
     cancelScrollAnim();
     clearEdgeCurtains();
+
+    const pre = preloadedNext && preloadedNext.epId === ep.id ? preloadedNext : null;
+    preloadedNext = null;
+    preloadInFlightEpId = null;
+
     cleanupMp3State();
     hideDot();
 
-    els.chapterBody.innerHTML = `
-      <div class="loading-skeleton">
-        <div class="skel-line w-full"></div>
-        <div class="skel-line w-11/12"></div>
-        <div class="skel-line w-10/12"></div>
-        <div class="skel-line w-full"></div>
-        <div class="skel-line w-9/12"></div>
-      </div>
-    `;
+    if (!pre) {
+      els.chapterBody.innerHTML = `
+        <div class="loading-skeleton">
+          <div class="skel-line w-full"></div>
+          <div class="skel-line w-11/12"></div>
+          <div class="skel-line w-10/12"></div>
+          <div class="skel-line w-full"></div>
+          <div class="skel-line w-9/12"></div>
+        </div>
+      `;
+    }
 
     renderToc(els.tocSearch.value);
     (els.appScroll || window).scrollTo({ top: 0, behavior: 'instant' });
@@ -904,22 +1056,28 @@
     els.audio.load();
     setPlayUI(autoplay ? 'loading' : 'paused');
 
-    try {
-      const res = await fetch(`./${ep.aligned_path}?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data = await res.json();
-      if (token !== loadToken) return;
-      currentData = data;
-    } catch (err) {
-      if (token !== loadToken) return;
-      setPlayUI('paused');
-      els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Bölüm yüklenemedi (${escapeHtml(err.message)}). İnternet bağlantınızı kontrol edip tekrar deneyin.</p>`;
-      return;
+    if (pre) {
+      currentData = pre.data;
+      if (pre.firstChunkKey && pre.firstChunkBuf) {
+        cachePutChunk(pre.firstChunkKey, pre.firstChunkBuf);
+      }
+    } else {
+      try {
+        const data = await fetchJsonSwr(`./${ep.aligned_path}`);
+        if (token !== loadToken) return;
+        currentData = data;
+      } catch (err) {
+        if (token !== loadToken) return;
+        setPlayUI('paused');
+        els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Bölüm yüklenemedi (${escapeHtml(err.message)}). İnternet bağlantınızı kontrol edip tekrar deneyin.</p>`;
+        return;
+      }
     }
 
     words = currentData.words || [];
     buildSentenceStarts();
     renderWords();
+    invalidateWordTops();
     updateFooterNav();
 
     const audioUrl = currentData.audio_url || ep.audio_url;
@@ -942,9 +1100,12 @@
         updateDotPosition(startAt, true);
         if (document.fonts && document.fonts.ready) {
           document.fonts.ready.then(() => {
-            if (token === loadToken && !userSeekedCurrentEp && els.audio.paused && wordEls[savedIdx]) {
-              scrollWordToTop(wordEls[savedIdx], false);
-              updateDotPosition(startAt, true);
+            if (token === loadToken) {
+              invalidateWordTops();
+              if (!userSeekedCurrentEp && els.audio.paused && wordEls[savedIdx]) {
+                scrollWordToTop(wordEls[savedIdx], false);
+                updateDotPosition(startAt, true);
+              }
             }
           });
         }
@@ -953,7 +1114,10 @@
       updateEdgeCurtains();
       if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(() => {
-          if (token === loadToken) updateEdgeCurtains();
+          if (token === loadToken) {
+            invalidateWordTops();
+            updateEdgeCurtains();
+          }
         });
       }
     }
@@ -1420,6 +1584,7 @@
   function setActive(idx, allowScroll = true, forceTop = false) {
     const changed = idx !== activeIdx;
     if (!changed && !forceTop) return;
+    const nextTop = allowScroll && idx >= 0 && wordEls[idx] ? getWordTop(idx) : -1;
     if (activeIdx >= 0 && wordEls[activeIdx]) {
       wordEls[activeIdx].classList.remove('active');
     }
@@ -1429,9 +1594,8 @@
       const el = wordEls[activeIdx];
       el.classList.add('active');
       if (allowScroll) {
-        const top = el.offsetTop;
-        if (forceTop || top !== lastActiveTop) {
-          lastActiveTop = top;
+        if (forceTop || nextTop !== lastActiveTop) {
+          lastActiveTop = nextTop;
           scrollToWordIfNeeded(el, forceTop);
         }
       }
@@ -1458,6 +1622,7 @@
       lastSaveTs = now;
       state.positions[currentEp.id] = Math.floor(t);
       saveState();
+      maybePreloadNextEpisode(t);
     }
 
     if (!els.audio.paused) {
@@ -1587,11 +1752,12 @@
     }
   });
   els.audio.addEventListener('timeupdate', () => {
-    // Ensures read-ahead chunking keeps running even when screen is locked (rAF throttled)
+    // Ensures read-ahead chunking & next-chapter preloading keep running when screen is locked (rAF throttled)
     if (!els.audio.paused) {
       lastAudioAdvanceTime = els.audio.currentTime || 0;
       lastAudioAdvanceTs = performance.now();
       maybeBufferAhead();
+      maybePreloadNextEpisode(getPlaybackTime());
     }
   });
   els.audio.addEventListener('play', () => {
@@ -1814,6 +1980,7 @@
   });
 
   window.addEventListener('resize', () => {
+    invalidateWordTops();
     updateLineBar(true);
     updateEdgeCurtains();
   }, { passive: true });
@@ -1853,15 +2020,16 @@
   let currentBookId = BOOK_ID;
 
   async function loadBook(bookId, preferredEpId = null) {
+    preloadedNext = null;
+    preloadInFlightEpId = null;
+
     const entry =
       (catalog && catalog.books && catalog.books.find((b) => b.id === bookId)) ||
       (catalog && catalog.books && catalog.books[0]);
     const manifestPath = entry ? `./${entry.manifest_path}` : `./books/${bookId}/manifest.json`;
 
     try {
-      const res = await fetch(`${manifestPath}?t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      manifest = await res.json();
+      manifest = await fetchJsonSwr(manifestPath);
     } catch (err) {
       els.topbarChapter.textContent = 'Kitap yüklenemedi';
       els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Manifest okunamadı: ${escapeHtml(err.message)}</p>`;
@@ -1897,19 +2065,16 @@
   async function init() {
     applyAppearance();
     try {
-      const res = await fetch(`./books/index.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (res.ok) {
-        catalog = await res.json();
-        if (catalog.books && catalog.books.length > 1 && els.bookSelect && els.bookSelectWrap) {
-          els.bookSelect.innerHTML = '';
-          catalog.books.forEach((b) => {
-            const opt = document.createElement('option');
-            opt.value = b.id;
-            opt.textContent = `${b.title} (${b.episode_count} bölüm)`;
-            els.bookSelect.appendChild(opt);
-          });
-          els.bookSelectWrap.hidden = false;
-        }
+      catalog = await fetchJsonSwr('./books/index.json');
+      if (catalog && catalog.books && catalog.books.length > 1 && els.bookSelect && els.bookSelectWrap) {
+        els.bookSelect.innerHTML = '';
+        catalog.books.forEach((b) => {
+          const opt = document.createElement('option');
+          opt.value = b.id;
+          opt.textContent = `${b.title} (${b.episode_count} bölüm)`;
+          els.bookSelect.appendChild(opt);
+        });
+        els.bookSelectWrap.hidden = false;
       }
     } catch {
       // Fallback to single book

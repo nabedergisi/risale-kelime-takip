@@ -256,6 +256,7 @@ body::-webkit-scrollbar,
 
 .chapter-body p {
   margin: 0 0 1.05em;
+  contain: layout style;
 }
 
 .chapter-body p.para-heading {
