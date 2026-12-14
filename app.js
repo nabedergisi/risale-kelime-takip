@@ -72,13 +72,14 @@
     speed: 1.0,
     dotEnabled: true,
     dotSmooth: true,
-    trackStyle: 'color', // 'color' | 'ink' | 'shade' | 'bar'
+    trackStyle: 'ink', // 'color' | 'ink' | 'shade' | 'bar'
     dotSize: 0.35,
     dotOffset: 2,
     dotOpacity: 0.45,
     dotColor: 'accent',
     lineStyleV1: true,
     boldStyleV1: true,
+    inkDefaultV1: true,
     lastEpId: null,
     lastBookId: null,
     positions: {}, // epId -> seconds
@@ -244,7 +245,14 @@
 
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw && window.NurBridge && typeof window.NurBridge.loadState === 'function') {
+        const nativeRaw = window.NurBridge.loadState();
+        if (nativeRaw) {
+          raw = nativeRaw;
+          try { localStorage.setItem(STORAGE_KEY, raw); } catch {}
+        }
+      }
       if (!raw) return { ...defaultState };
       const parsed = JSON.parse(raw);
       const merged = {
@@ -263,6 +271,15 @@
         merged.dotSize = 0.35;
         merged.boldStyleV1 = true;
       }
+      // Migrate default tracking style to ink fill (Mürekkep dolumu)
+      if (!parsed.inkDefaultV1) {
+        merged.trackStyle = 'ink';
+        merged.inkDefaultV1 = true;
+      }
+      // Ensure existing localStorage state is backed up to native Android SharedPreferences
+      if (window.NurBridge && typeof window.NurBridge.saveState === 'function') {
+        try { window.NurBridge.saveState(JSON.stringify(merged)); } catch {}
+      }
       return merged;
     } catch {
       return { ...defaultState };
@@ -271,7 +288,11 @@
 
   function saveState() {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      const raw = JSON.stringify(state);
+      localStorage.setItem(STORAGE_KEY, raw);
+      if (window.NurBridge && typeof window.NurBridge.saveState === 'function') {
+        window.NurBridge.saveState(raw);
+      }
     } catch {
       // Ignore quota errors
     }
@@ -299,7 +320,7 @@
     if (els.bookPage) {
       els.bookPage.classList.toggle('tracking-on', Boolean(state.dotEnabled));
       els.bookPage.classList.toggle('tracking-smooth', Boolean(state.dotSmooth));
-      els.bookPage.setAttribute('data-track-style', state.trackStyle || 'color');
+      els.bookPage.setAttribute('data-track-style', state.trackStyle || 'ink');
     }
 
     els.fontSizeRange.value = String(state.fontSize);
@@ -336,7 +357,7 @@
       btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.speed));
     });
     document.querySelectorAll('[data-track-style]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.trackStyle === (state.trackStyle || 'color'));
+      btn.classList.toggle('active', btn.dataset.trackStyle === (state.trackStyle || 'ink'));
     });
 
     updateLineBar(true);

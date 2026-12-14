@@ -74,6 +74,8 @@ public class MainActivity extends Activity {
         ));
         webView.setBackgroundColor(Color.parseColor("#F7F2E7"));
         webView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        webView.setVerticalScrollBarEnabled(false);
+        webView.setHorizontalScrollBarEnabled(false);
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -331,6 +333,21 @@ public class MainActivity extends Activity {
                 hasPageError = false;
                 webView.loadUrl(APP_URL);
             });
+        }
+
+        @JavascriptInterface
+        public void saveState(final String json) {
+            if (json == null || json.isEmpty()) return;
+            getSharedPreferences("nur_reading_state", MODE_PRIVATE)
+                    .edit()
+                    .putString("risale_takip_v1", json)
+                    .apply();
+        }
+
+        @JavascriptInterface
+        public String loadState() {
+            return getSharedPreferences("nur_reading_state", MODE_PRIVATE)
+                    .getString("risale_takip_v1", "");
         }
     }
 }
