@@ -50,6 +50,7 @@ jobs:
         run: |
           FORCE_FLAG=""
           if [ "${{ inputs.force }}" = "true" ]; then
+            rm -f "books/${{ inputs.book || 'ikm' }}/aligned/"*.json
             FORCE_FLAG="--force"
           fi
           python3 scripts/align_book.py \
