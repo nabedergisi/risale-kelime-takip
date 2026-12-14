@@ -226,28 +226,30 @@ html, body {
   margin: 0.6em 0 1em;
 }
 
-/* Word Tracking — single floating dot that glides smoothly across words */
+/* Word Tracking — subtle, unobtrusive underline under the active word */
 .w {
+  position: relative;
   cursor: pointer;
 }
 
-.word-dot {
+.book-page.tracking-on .w::after {
+  content: '';
   position: absolute;
-  top: 0;
   left: 0;
-  width: var(--dot-size);
-  height: var(--dot-size);
-  border-radius: 50%;
+  right: 0;
+  bottom: calc(-1 * var(--dot-offset, 2px));
+  height: var(--dot-size, 1.5px);
+  border-radius: 99px;
   background: var(--dot-color);
   opacity: 0;
   pointer-events: none;
-  will-change: transform, opacity;
-  transform: translate3d(-9999px, -9999px, 0);
-  transition: opacity 0.16s ease, width 0.12s ease, height 0.12s ease, background-color 0.15s ease;
-  z-index: 2;
 }
 
-.word-dot.visible {
+.book-page.tracking-on.tracking-smooth .w::after {
+  transition: opacity 0.22s ease;
+}
+
+.book-page.tracking-on .w.active::after {
   opacity: var(--dot-opacity);
 }
 

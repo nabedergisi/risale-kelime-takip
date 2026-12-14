@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F7F2E7" id="metaThemeColor" />
   <title>Risale-i Nur — Kelime Takipli Okuyucu</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=18" />
+  <link rel="stylesheet" href="./styles.css?v=20" />
 </head>
 <body>
   <!-- Minimal Top Bar (scrolls naturally with page) -->
@@ -32,7 +32,6 @@
   <!-- Main Book Reading Surface -->
   <main class="reader-shell" id="readerShell">
     <article class="book-page" id="bookPage">
-      <span class="word-dot" id="wordDot" aria-hidden="true"></span>
       <div class="chapter-body" id="chapterBody">
         <div class="loading-skeleton">
           <div class="skel-line w-full"></div>
@@ -205,11 +204,11 @@
         </label>
       </div>
 
-      <div class="setting-section-title">Takip Noktası</div>
+      <div class="setting-section-title">Takip Çizgisi</div>
 
       <div class="setting-group setting-toggles-plain">
         <label class="toggle-row">
-          <span>Takip noktasını göster</span>
+          <span>Kelime altı çizgisini göster</span>
           <input type="checkbox" id="dotEnabledToggle" checked />
         </label>
       </div>
@@ -217,45 +216,45 @@
       <div class="dot-sub" id="dotSettingsSub">
         <div class="setting-group setting-toggles-plain">
           <label class="toggle-row">
-            <span>Akıcı geçiş animasyonu</span>
+            <span>Yumuşak geçiş animasyonu</span>
             <input type="checkbox" id="dotSmoothToggle" checked />
           </label>
         </div>
 
         <div class="setting-group">
           <div class="setting-row-between">
-            <span class="setting-label">Nokta Boyutu</span>
-            <span class="setting-value" id="dotSizeVal">5 px</span>
+            <span class="setting-label">Çizgi Kalınlığı</span>
+            <span class="setting-value" id="dotSizeVal">1.5 px</span>
           </div>
-          <input type="range" id="dotSizeRange" min="3" max="10" step="0.5" value="5" />
+          <input type="range" id="dotSizeRange" min="1" max="4" step="0.5" value="1.5" />
         </div>
 
         <div class="setting-group">
           <div class="setting-row-between">
             <span class="setting-label">Kelimeye Uzaklık</span>
-            <span class="setting-value" id="dotOffsetVal">4 px</span>
+            <span class="setting-value" id="dotOffsetVal">2 px</span>
           </div>
-          <input type="range" id="dotOffsetRange" min="0" max="12" step="1" value="4" />
+          <input type="range" id="dotOffsetRange" min="0" max="8" step="1" value="2" />
         </div>
 
         <div class="setting-group">
           <div class="setting-row-between">
-            <span class="setting-label">Nokta Opaklığı</span>
-            <span class="setting-value" id="dotOpacityVal">%85</span>
+            <span class="setting-label">Çizgi Opaklığı</span>
+            <span class="setting-value" id="dotOpacityVal">%45</span>
           </div>
-          <input type="range" id="dotOpacityRange" min="0.30" max="1.00" step="0.05" value="0.85" />
+          <input type="range" id="dotOpacityRange" min="0.15" max="0.90" step="0.05" value="0.45" />
         </div>
 
         <div class="setting-group">
           <div class="setting-row-between">
-            <span class="setting-label">Ses–Nokta Senkronu</span>
+            <span class="setting-label">Ses–Çizgi Senkronu</span>
             <span class="setting-value" id="syncOffsetVal">0.00 sn</span>
           </div>
           <input type="range" id="syncOffsetRange" min="-0.60" max="0.60" step="0.05" value="0" />
         </div>
 
         <div class="setting-group">
-          <div class="setting-label">Nokta Rengi</div>
+          <div class="setting-label">Çizgi Rengi</div>
           <div class="dot-color-grid">
             <button type="button" class="dot-color-chip active" data-dot-color="accent" title="Tema rengi">
               <span class="dot-swatch dot-swatch-accent"></span>
@@ -281,6 +280,6 @@
   <!-- Cross-origin safe audio element (no crossorigin attribute) -->
   <audio id="audio" preload="metadata"></audio>
 
-  <script src="./app.js?v=19"></script>
+  <script src="./app.js?v=20"></script>
 </body>
 </html>

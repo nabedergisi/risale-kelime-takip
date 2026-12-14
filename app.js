@@ -75,10 +75,11 @@
     speed: 1.0,
     dotEnabled: true,
     dotSmooth: true,
-    dotSize: 5,
-    dotOffset: 4,
-    dotOpacity: 0.85,
+    dotSize: 1.5,
+    dotOffset: 2,
+    dotOpacity: 0.45,
     dotColor: 'accent',
+    lineStyleV1: true,
     lastEpId: null,
     lastBookId: null,
     positions: {}, // epId -> seconds
@@ -253,10 +254,17 @@
         positions: parsed.positions || {},
         completed: parsed.completed || {},
       };
-      // Migrate old +0.18s default lead to 0.00s so dot does not run ahead of speech
+      // Migrate old +0.18s default lead to 0.00s so tracker does not run ahead of speech
       if (!parsed.syncV2) {
         merged.syncOffset = 0.0;
         merged.syncV2 = true;
+      }
+      // Migrate old floating-dot sizing/opacity to subtle underline defaults
+      if (!parsed.lineStyleV1) {
+        merged.dotSize = 1.5;
+        merged.dotOffset = 2;
+        merged.dotOpacity = 0.45;
+        merged.lineStyleV1 = true;
       }
       return merged;
     } catch {
@@ -297,6 +305,10 @@
       '--dot-color',
       state.dotColor === 'accent' ? 'var(--accent)' : state.dotColor
     );
+    if (els.bookPage) {
+      els.bookPage.classList.toggle('tracking-on', Boolean(state.dotEnabled));
+      els.bookPage.classList.toggle('tracking-smooth', Boolean(state.dotSmooth));
+    }
 
     els.fontSizeRange.value = String(state.fontSize);
     els.fontSizeVal.textContent = `${state.fontSize} px`;
@@ -328,8 +340,6 @@
     document.querySelectorAll('[data-dot-color]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.dotColor === state.dotColor);
     });
-
-    updateDotPosition(getPlaybackTime(), true);
   }
 
   // Drawer helpers
@@ -705,192 +715,11 @@
   }
 
   function hideDot() {
-    dotCurX = null;
-    dotCurY = null;
-    dotLineGlide = null;
-    if (!els.wordDot) return;
-    els.wordDot.classList.remove('visible');
+    // Active word underline is rendered directly on .w.active via CSS
   }
 
-  function getWordAnchor(idx) {
-    const el = wordEls[idx];
-    if (!el || !els.bookPage) return null;
-    const pageRect = els.bookPage.getBoundingClientRect();
-    const rects = el.getClientRects();
-    const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
-    const left = rect.left - pageRect.left;
-    const width = rect.width;
-    return {
-      left,
-      right: left + width,
-      width,
-      x: left + width / 2,
-      top: rect.top - pageRect.top,
-      y: rect.bottom - pageRect.top + state.dotOffset,
-      lineY: rect.bottom - pageRect.top,
-    };
-  }
-
-  function placeDot(x, y) {
-    if (!els.wordDot) return;
-    const r = state.dotSize / 2;
-    els.wordDot.style.transform = `translate3d(${(x - r).toFixed(2)}px, ${(y - r).toFixed(2)}px, 0)`;
-    els.wordDot.classList.add('visible');
-  }
-
-  function updateDotPosition(t, instant = false, now = performance.now()) {
-    if (!state.dotEnabled || activeIdx < 0 || !wordEls[activeIdx]) {
-      hideDot();
-      return;
-    }
-    const curr = getWordAnchor(activeIdx);
-    if (!curr) return;
-
-    const w = words[activeIdx];
-    const isRtl = w && ARABIC_RE.test(w.text);
-    const startX = isRtl ? curr.right : curr.left;
-    const endX = isRtl ? curr.left : curr.right;
-
-    // Compute steady, constant-velocity target across the current word and the space into the next word
-    const targetT = t + state.syncOffset;
-    const wStart = w ? w.start : targetT;
-    const wEnd = w ? Math.max(wStart + 0.08, w.end || wStart + 0.25) : targetT + 0.25;
-    const nextW = words[activeIdx + 1];
-
-    let tx = startX;
-    let ty = curr.y;
-
-    const next = nextW ? getWordAnchor(activeIdx + 1) : null;
-    const gap = nextW ? nextW.start - wEnd : Infinity;
-    const nextIsNewLine = !!(next && Math.abs(next.lineY - curr.lineY) >= 12);
-    const nextIsRtl = nextW ? ARABIC_RE.test(nextW.text) : false;
-    const nextStartX = next ? (nextIsRtl ? next.right : next.left) : endX;
-
-    const wrapEligible = nextIsNewLine && !instant && state.dotSmooth && !els.audio.paused;
-    let totalWrapDist = 0;
-    let shellLeftOff = 0;
-    let shellRightOff = 0;
-    if (wrapEligible || (dotCurY !== null && Math.abs(ty - dotCurY) > 12)) {
-      const pageRect = els.bookPage.getBoundingClientRect();
-      const shellRect = els.readerShell ? els.readerShell.getBoundingClientRect() : pageRect;
-      shellLeftOff = shellRect.left - pageRect.left - state.dotSize - 3;
-      shellRightOff = shellRect.right - pageRect.left + state.dotSize + 3;
-      if (wrapEligible) {
-        const exitX = isRtl ? shellLeftOff : shellRightOff;
-        const enterX = nextIsRtl ? shellRightOff : shellLeftOff;
-        totalWrapDist = Math.abs(exitX - endX) + Math.abs(nextStartX - enterX);
-      }
-    }
-    const desiredWrapSec = Math.min(0.38, 0.18 + totalWrapDist * 0.00055);
-    const desiredWrapAudio = desiredWrapSec * Math.max(0.5, state.speed);
-
-    // Finish the line's last word slightly early so the dot arrives right at the START of the next line's first word
-    const wordDur = wEnd - wStart;
-    const neededLead = wrapEligible ? Math.max(0, desiredWrapAudio - Math.max(0, gap)) : 0;
-    const earlyLead = Math.min(neededLead, wordDur * 0.42, 0.30);
-    const sweepEnd = Math.max(wStart + 0.06, wEnd - earlyLead);
-
-    const timeUntilNext = nextW ? nextW.start - targetT : Infinity;
-    const inPreWrap = wrapEligible && targetT > sweepEnd && timeUntilNext <= desiredWrapAudio + 0.04;
-
-    if (targetT <= sweepEnd) {
-      // Steady linear sweep from word start -> word end (eliminates stop-and-go speed changes)
-      const wp = Math.min(1, Math.max(0, (targetT - wStart) / (sweepEnd - wStart)));
-      tx = startX + (endX - startX) * wp;
-    } else if (inPreWrap) {
-      // Head-start transition directly to the exact START of the next line's first word
-      tx = nextStartX;
-      ty = next.y;
-    } else if (next && !nextIsNewLine && gap > 0 && gap <= 0.65) {
-      // Same line & follows soon: glide steadily across the space to next word's start
-      const gp = Math.min(1, Math.max(0, (targetT - wEnd) / gap));
-      tx = endX + (nextStartX - endX) * gp;
-    } else {
-      tx = endX;
-    }
-
-    // When snapping or non-smooth mode: keep the EXACT sub-word position (tx), never jumping back to word start on pause
-    if (instant || !state.dotSmooth || els.audio.paused) {
-      const snapX = state.dotSmooth ? tx : curr.x;
-      dotCurX = snapX;
-      dotCurY = ty;
-      dotLineGlide = null;
-      dotLastFrameTs = now;
-      placeDot(snapX, ty);
-      return;
-    }
-
-    if (dotCurX === null || dotCurY === null) {
-      dotCurX = startX;
-      dotCurY = ty;
-      dotLastFrameTs = now;
-      placeDot(startX, ty);
-      return;
-    }
-
-    // Detect line wrap -> continuous wrap-around across page edges:
-    // 1) Continue straight out the right page edge (left edge for RTL) and clip out of view
-    // 2) Off-screen, instantly switch to the opposite page edge at the lower line's height (ty)
-    // 3) Emerge smoothly from the left page edge (right edge for RTL) onto the exact start of the lower line's first word
-    const lineDelta = Math.abs(ty - dotCurY);
-    if (lineDelta > 12 && (!dotLineGlide || Math.abs(dotLineGlide.targetLineY - ty) > 12)) {
-      const targetIsRtl = inPreWrap ? nextIsRtl : isRtl;
-      const exitIsRtl = inPreWrap ? isRtl : targetIsRtl;
-      const exitEdgeX = exitIsRtl ? shellLeftOff : shellRightOff;
-      const enterEdgeX = targetIsRtl ? shellRightOff : shellLeftOff;
-      const landStartX = inPreWrap ? nextStartX : startX;
-      const dOut = Math.abs(exitEdgeX - dotCurX);
-      const dIn = Math.abs(landStartX - enterEdgeX);
-      const exitFrac = Math.min(0.75, Math.max(0.25, dOut / Math.max(1, dOut + dIn)));
-      const fallbackMs = Math.min(380, 180 + (dOut + dIn) * 0.55) / Math.pow(Math.max(0.5, state.speed), 0.7);
-      const remainingMs = inPreWrap
-        ? (Math.max(0, nextW.start - targetT) / Math.max(0.5, state.speed)) * 1000
-        : fallbackMs;
-      const wrapDurMs = Math.min(420, Math.max(160, remainingMs));
-      dotLineGlide = {
-        fromX: dotCurX,
-        fromY: dotCurY,
-        exitEdgeX,
-        enterEdgeX,
-        exitFrac,
-        startTs: now,
-        durMs: wrapDurMs,
-        targetLineY: ty,
-      };
-    }
-
-    if (dotLineGlide) {
-      const u = Math.min(1, (now - dotLineGlide.startTs) / dotLineGlide.durMs);
-      // Aim at the exact start edge of the word on the new line (never mid-word)
-      const landX = inPreWrap ? nextStartX : startX;
-      const split = dotLineGlide.exitFrac;
-
-      if (u < split) {
-        // Phase 1: continue straight out past the right edge (left for RTL) at steady reading speed
-        const uOut = u / split;
-        dotCurX = dotLineGlide.fromX + (dotLineGlide.exitEdgeX - dotLineGlide.fromX) * uOut;
-        dotCurY = dotLineGlide.fromY;
-      } else {
-        // Phase 2: emerge smoothly from the left edge (right for RTL) at ty right into landX
-        const uIn = Math.min(1, (u - split) / (1 - split));
-        dotCurX = dotLineGlide.enterEdgeX + (landX - dotLineGlide.enterEdgeX) * uIn;
-        dotCurY = ty;
-      }
-
-      if (u >= 1) {
-        dotLineGlide = null;
-      }
-    } else {
-      // Consistent, gentle smoothing for fluid, even reading velocity
-      const dt = Math.min(0.05, Math.max(0.004, (now - dotLastFrameTs) / 1000));
-      const tau = 0.052;
-      const alpha = 1 - Math.exp(-dt / tau);
-      dotCurX += (tx - dotCurX) * alpha;
-      dotCurY += (ty - dotCurY) * alpha;
-    }
-
-    dotLastFrameTs = now;
-    placeDot(dotCurX, dotCurY);
+  function updateDotPosition() {
+    // Active word underline is rendered directly on .w.active via CSS
   }
 
   function setActive(idx, allowScroll = true, forceTop = false) {
