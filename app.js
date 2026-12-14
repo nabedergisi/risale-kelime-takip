@@ -189,19 +189,26 @@
   }
 
   // Stale-While-Revalidate JSON fetch: returns cached copy in ~0ms (also works offline)
-  // and silently refreshes the cache in the background for subsequent opens.
-  async function fetchJsonSwr(cleanUrl) {
+  // and silently refreshes the cache in the background; calls onRevalidate(freshData) if content changed.
+  async function fetchJsonSwr(cleanUrl, { onRevalidate = null } = {}) {
     if (SUPPORTS_CACHE_API) {
       try {
         const cache = await caches.open(DATA_CACHE_NAME);
         const cached = await cache.match(cleanUrl);
         if (cached) {
-          const data = await cached.json();
+          const cachedText = await cached.text();
+          const data = JSON.parse(cachedText);
           // Silent background revalidation
           fetch(cleanUrl, { cache: 'no-cache' })
-            .then((res) => {
-              if (res && res.ok) {
-                cache.put(cleanUrl, res.clone()).then(() => trimDataCache(cache)).catch(() => {});
+            .then(async (res) => {
+              if (!res || !res.ok) return;
+              const freshText = await res.clone().text();
+              await cache.put(cleanUrl, res);
+              trimDataCache(cache);
+              if (onRevalidate && freshText !== cachedText) {
+                try {
+                  onRevalidate(JSON.parse(freshText));
+                } catch {}
               }
             })
             .catch(() => {});
@@ -2019,6 +2026,21 @@
   let catalog = null;
   let currentBookId = BOOK_ID;
 
+  function renderBookSelect(cat) {
+    if (!cat || !cat.books || !els.bookSelect || !els.bookSelectWrap) return;
+    if (cat.books.length > 1) {
+      els.bookSelect.innerHTML = '';
+      cat.books.forEach((b) => {
+        const opt = document.createElement('option');
+        opt.value = b.id;
+        opt.textContent = `${b.title} (${b.episode_count} bölüm)`;
+        els.bookSelect.appendChild(opt);
+      });
+      els.bookSelect.value = currentBookId;
+      els.bookSelectWrap.hidden = false;
+    }
+  }
+
   async function loadBook(bookId, preferredEpId = null) {
     preloadedNext = null;
     preloadInFlightEpId = null;
@@ -2029,7 +2051,18 @@
     const manifestPath = entry ? `./${entry.manifest_path}` : `./books/${bookId}/manifest.json`;
 
     try {
-      manifest = await fetchJsonSwr(manifestPath);
+      manifest = await fetchJsonSwr(manifestPath, {
+        onRevalidate: (freshManifest) => {
+          const freshBookId = freshManifest.book_id || bookId;
+          if (freshBookId !== currentBookId) return;
+          manifest = freshManifest;
+          els.topbarBook.textContent = manifest.title;
+          els.drawerBookTitle.textContent = manifest.title;
+          els.tocSubtitle.textContent = `${manifest.episode_count} Bölüm · ${fmtTime(manifest.total_duration_sec)}`;
+          renderToc(els.tocSearch.value);
+          if (currentEp) updateFooterNav();
+        },
+      });
     } catch (err) {
       els.topbarChapter.textContent = 'Kitap yüklenemedi';
       els.chapterBody.innerHTML = `<p style="color:var(--ink-muted)">Manifest okunamadı: ${escapeHtml(err.message)}</p>`;
@@ -2065,17 +2098,13 @@
   async function init() {
     applyAppearance();
     try {
-      catalog = await fetchJsonSwr('./books/index.json');
-      if (catalog && catalog.books && catalog.books.length > 1 && els.bookSelect && els.bookSelectWrap) {
-        els.bookSelect.innerHTML = '';
-        catalog.books.forEach((b) => {
-          const opt = document.createElement('option');
-          opt.value = b.id;
-          opt.textContent = `${b.title} (${b.episode_count} bölüm)`;
-          els.bookSelect.appendChild(opt);
-        });
-        els.bookSelectWrap.hidden = false;
-      }
+      catalog = await fetchJsonSwr('./books/index.json', {
+        onRevalidate: (freshCatalog) => {
+          catalog = freshCatalog;
+          renderBookSelect(catalog);
+        },
+      });
+      renderBookSelect(catalog);
     } catch {
       // Fallback to single book
     }
