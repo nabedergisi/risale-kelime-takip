@@ -254,6 +254,15 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
     mp3_path.unlink(missing_ok=True)
     wav_path.unlink(missing_ok=True)
 
+    bold_set = set(ep.get("bold_idx") or [])
+    italic_set = set(ep.get("italic_idx") or [])
+    if bold_set or italic_set:
+        for w_i, w_obj in enumerate(result_words):
+            if w_i in bold_set:
+                w_obj["b"] = 1
+            if w_i in italic_set:
+                w_obj["i"] = 1
+
     out = {
         "id": ep["id"],
         "index": ep["index"],

@@ -123,10 +123,63 @@ def fix_inline_tag_gluing(text: str, raw_refs: list[str]) -> str:
     return text
 
 
-def cues_to_paragraphs(cues: list[dict]) -> tuple[list[str], dict[str, str]]:
-    """Reconstruct natural paragraphs and RNK outer_tag styles from official alignment cues."""
+def _norm_tok(s: str) -> str:
+    return re.sub(r"[^\w]", "", s.lower())
+
+
+def parse_raw_styled_tokens(raw_lines: list[str]) -> list[tuple[str, bool, bool]]:
+    """Parse RNK raw_reference lines into (token, is_bold, is_italic) tuples."""
+    raw = " ".join(raw_lines)
+    tokens: list[tuple[str, bool, bool]] = []
+    cur: list[str] = []
+    in_bold = False
+    in_italic = False
+    stack: list[str] = []
+    for ch in raw:
+        if ch in ("\\", "∫"):
+            if cur:
+                tok = "".join(cur).strip()
+                if tok:
+                    tokens.append((tok, in_bold, in_italic))
+                cur = []
+            if ch == "\\":
+                in_bold = True
+                stack.append("b")
+            else:
+                in_italic = True
+                stack.append("i")
+        elif ch == ">":
+            if cur:
+                tok = "".join(cur).strip()
+                if tok:
+                    tokens.append((tok, in_bold, in_italic))
+                cur = []
+            if stack:
+                popped = stack.pop()
+                if popped == "b":
+                    in_bold = "b" in stack
+                elif popped == "i":
+                    in_italic = "i" in stack
+        elif ch in ("{", "}", "|", "~", "@", "&", "§", "÷", "€", "∑", "<") or ch.isspace():
+            if cur:
+                tok = "".join(cur).strip()
+                if tok:
+                    tokens.append((tok, in_bold, in_italic))
+                cur = []
+        else:
+            cur.append(ch)
+    if cur:
+        tok = "".join(cur).strip()
+        if tok:
+            tokens.append((tok, in_bold, in_italic))
+    return tokens
+
+
+def cues_to_paragraphs(cues: list[dict]) -> tuple[list[str], dict[str, str], list[int], list[int]]:
+    """Reconstruct natural paragraphs, RNK outer_tag styles, and bold/italic word indices."""
     paragraphs: list[str] = []
     para_styles: dict[str, str] = {}
+    para_raw_refs: list[list[str]] = []
     prev_was_special = True
     # Track active raw_reference for multi-cue paragraphs
     active_raw_refs: list[str] = []
@@ -163,14 +216,45 @@ def cues_to_paragraphs(cues: list[dict]) -> tuple[list[str], dict[str, str]]:
         if starts_new_para:
             p_idx = len(paragraphs)
             paragraphs.append(text)
+            para_raw_refs.append(list(raw_refs))
             if outer_tags:
                 para_styles[str(p_idx)] = outer_tags[0]
         else:
             paragraphs[-1] = paragraphs[-1] + " " + text
+            for r in raw_refs:
+                if r not in para_raw_refs[-1]:
+                    para_raw_refs[-1].append(r)
 
         prev_was_special = is_special
 
-    return paragraphs, para_styles
+    bold_idx: list[int] = []
+    italic_idx: list[int] = []
+    word_cursor = 0
+    for p_idx, para in enumerate(paragraphs):
+        p_words = para.split()
+        refs = para_raw_refs[p_idx] if p_idx < len(para_raw_refs) else []
+        if refs and any(ch in " ".join(refs) for ch in ("\\", "∫")):
+            styled_toks = parse_raw_styled_tokens(refs)
+            si = 0
+            for offset, w_text in enumerate(p_words):
+                wn = _norm_tok(w_text)
+                if not wn:
+                    continue
+                matched = None
+                for look in range(si, min(len(styled_toks), si + 8)):
+                    sn = _norm_tok(styled_toks[look][0])
+                    if sn == wn or (len(wn) >= 3 and sn.startswith(wn)) or (len(sn) >= 3 and wn.startswith(sn)):
+                        matched = styled_toks[look]
+                        si = look + 1
+                        break
+                if matched:
+                    if matched[1]:
+                        bold_idx.append(word_cursor + offset)
+                    if matched[2]:
+                        italic_idx.append(word_cursor + offset)
+        word_cursor += len(p_words)
+
+    return paragraphs, para_styles, bold_idx, italic_idx
 
 
 def fmt_duration(sec: int) -> str:
@@ -240,7 +324,7 @@ def process_book(book_id: str, repo_root: Path) -> None:
         else:
             audio_url = f"https://rnknesriyat.com/res/audio/files/{rnk_uid}/{fname}"
 
-        paragraphs, para_styles = cues_to_paragraphs(cue_data.get("cues") or [])
+        paragraphs, para_styles, bold_idx, italic_idx = cues_to_paragraphs(cue_data.get("cues") or [])
         text_content = "\n\n".join(paragraphs) + "\n"
         text_rel = f"books/{book_id}/texts/{ep_id}.txt"
         (repo_root / text_rel).write_text(text_content, encoding="utf-8")
@@ -276,6 +360,10 @@ def process_book(book_id: str, repo_root: Path) -> None:
         }
         if para_styles:
             ep_meta["para_styles"] = para_styles
+        if bold_idx:
+            ep_meta["bold_idx"] = bold_idx
+        if italic_idx:
+            ep_meta["italic_idx"] = italic_idx
         episodes_meta.append(ep_meta)
 
     manifest = {

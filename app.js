@@ -72,15 +72,9 @@
 
   const AMBIENT_AUDIO_SRC = './audio/tren-yagmur.mp3';
 
-  const FONT_FAMILIES = {
-    souvenir: '"Souvenir Demi", serif',
-    normal: 'Georgia, "Times New Roman", serif',
-  };
-
   // Persistent state
   const defaultState = {
     theme: 'sepia',
-    fontFamily: 'souvenir',
     fontSize: 20,
     lineHeight: 1.9,
     syncOffset: 0.0,
@@ -902,8 +896,6 @@
   function applyAppearance() {
     els.html.setAttribute('data-theme', state.theme);
     els.metaTheme.setAttribute('content', THEME_COLORS[state.theme] || THEME_COLORS.sepia);
-    const fontKey = FONT_FAMILIES[state.fontFamily] ? state.fontFamily : 'souvenir';
-    document.documentElement.style.setProperty('--reader-font', FONT_FAMILIES[fontKey]);
     document.documentElement.style.setProperty('--reader-font-size', `${state.fontSize}px`);
     document.documentElement.style.setProperty('--reader-line-height', String(state.lineHeight));
     document.documentElement.style.setProperty('--reader-align', state.justify ? 'justify' : 'left');
@@ -956,9 +948,6 @@
 
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.themePick === state.theme);
-    });
-    document.querySelectorAll('[data-font-pick]').forEach((btn) => {
-      btn.classList.toggle('active', btn.dataset.fontPick === fontKey);
     });
     document.querySelectorAll('[data-track-style]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.trackStyle === (state.trackStyle || 'ink'));
@@ -1513,7 +1502,11 @@
       pWords.forEach((w, i) => {
         const span = document.createElement('span');
         span.textContent = w.text;
-        span.className = 'w' + (ARABIC_RE.test(w.text) ? ' ar' : '');
+        let cls = 'w';
+        if (ARABIC_RE.test(w.text)) cls += ' ar';
+        if (w.b) cls += ' w-bold';
+        if (w.i) cls += ' w-italic';
+        span.className = cls;
         span.dataset.idx = String(w.idx);
         pEl.appendChild(span);
         if (i < pWords.length - 1) {
@@ -2341,22 +2334,6 @@
       state.theme = btn.dataset.themePick;
       applyAppearance();
       saveState();
-    });
-  });
-
-  document.querySelectorAll('[data-font-pick]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const picked = btn.dataset.fontPick;
-      if (!FONT_FAMILIES[picked]) return;
-      state.fontFamily = picked;
-      applyAppearance();
-      saveState();
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(() => {
-          invalidateWordTops();
-          updateLineBar(true);
-        });
-      }
     });
   });
 
