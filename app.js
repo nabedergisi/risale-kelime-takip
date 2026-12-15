@@ -26,7 +26,8 @@
     footerNextName: document.getElementById('footerNextName'),
     playerDock: document.getElementById('playerDock'),
     audio: document.getElementById('audio'),
-    ambientAudio: document.getElementById('ambientAudio'),
+    ambientAudioA: document.getElementById('ambientAudioA'),
+    ambientAudioB: document.getElementById('ambientAudioB'),
     playBtn: document.getElementById('playBtn'),
     rewBtn: document.getElementById('rewBtn'),
     fwdBtn: document.getElementById('fwdBtn'),
@@ -957,73 +958,239 @@
     updateEdgeCurtains();
   }
 
-  // Ambient background sound (Tren & Yağmur) synced with narration
-  let ambientFadeTimer = null;
+  // Dual-deck A/B gapless ambient engine (Tren & Yağmur) with equal-power crossfade
+  const AMBIENT_CROSSFADE_LEAD_SEC = 4.5;
+  const AMBIENT_CROSSFADE_MS = 3500;
+  const ambientDecks = [els.ambientAudioA, els.ambientAudioB].filter(Boolean);
+  let ambientActiveIdx = 0;
+  let ambientDeckGains = [1, 0];
+  let ambientMasterGain = 0;
   let ambientLoaded = false;
+  let ambientStandbyUnlocked = false;
+  let ambientPlaying = false;
+  let ambientCrossfading = false;
+  let ambientCrossfadeTimer = null;
+  let ambientFadeTimer = null;
 
-  function fadeAmbientTo(targetVol, durationMs, onDone) {
-    const amb = els.ambientAudio;
-    if (!amb) return;
+  function getAmbientTargetVol() {
+    return Math.min(1, Math.max(0.05, Number(state.ambientVolume) || 0.35));
+  }
+
+  function applyAmbientVolumes() {
+    const targetVol = getAmbientTargetVol();
+    for (let i = 0; i < ambientDecks.length; i++) {
+      const deck = ambientDecks[i];
+      if (!deck) continue;
+      deck.volume = Math.min(1, Math.max(0, ambientDeckGains[i] * ambientMasterGain * targetVol));
+    }
+  }
+
+  function ensureAmbientLoaded() {
+    if (ambientLoaded || ambientDecks.length < 2) return;
+    for (const deck of ambientDecks) {
+      deck.src = AMBIENT_AUDIO_SRC;
+      deck.preload = 'auto';
+    }
+    ambientLoaded = true;
+  }
+
+  function unlockAmbientStandby() {
+    if (ambientStandbyUnlocked || ambientDecks.length < 2) return;
+    const standby = ambientDecks[1 - ambientActiveIdx];
+    if (!standby || !standby.paused) return;
+    ambientStandbyUnlocked = true;
+    standby.muted = true;
+    standby.volume = 0;
+    const p = standby.play();
+    if (p && typeof p.then === 'function') {
+      p.then(() => {
+        if (!ambientCrossfading) {
+          standby.pause();
+          standby.currentTime = 0;
+        }
+        standby.muted = false;
+        applyAmbientVolumes();
+      }).catch(() => {
+        standby.muted = false;
+        ambientStandbyUnlocked = false;
+      });
+    } else {
+      if (!ambientCrossfading) {
+        standby.pause();
+        standby.currentTime = 0;
+      }
+      standby.muted = false;
+    }
+  }
+
+  function cancelAmbientCrossfade() {
+    if (ambientCrossfadeTimer) {
+      clearInterval(ambientCrossfadeTimer);
+      ambientCrossfadeTimer = null;
+    }
+    ambientCrossfading = false;
+  }
+
+  function startAmbientCrossfade() {
+    if (ambientCrossfading || !ambientPlaying || ambientDecks.length < 2) return;
+    const fromIdx = ambientActiveIdx;
+    const toIdx = 1 - fromIdx;
+    const fromDeck = ambientDecks[fromIdx];
+    const toDeck = ambientDecks[toIdx];
+    ambientCrossfading = true;
+    ambientDeckGains[fromIdx] = 1;
+    ambientDeckGains[toIdx] = 0;
+    toDeck.muted = false;
+    try {
+      toDeck.currentTime = 0;
+    } catch (_) {}
+    applyAmbientVolumes();
+
+    const p = toDeck.play();
+    if (p && typeof p.catch === 'function') {
+      p.catch(() => {
+        ambientCrossfading = false;
+      });
+    }
+
+    const startTs = performance.now();
+    ambientCrossfadeTimer = setInterval(() => {
+      if (!ambientPlaying) {
+        cancelAmbientCrossfade();
+        return;
+      }
+      const prog = Math.min(1, (performance.now() - startTs) / AMBIENT_CROSSFADE_MS);
+      const angle = prog * Math.PI * 0.5;
+      ambientDeckGains[fromIdx] = Math.cos(angle);
+      ambientDeckGains[toIdx] = Math.sin(angle);
+      applyAmbientVolumes();
+
+      if (prog >= 1) {
+        clearInterval(ambientCrossfadeTimer);
+        ambientCrossfadeTimer = null;
+        ambientCrossfading = false;
+        ambientDeckGains[fromIdx] = 0;
+        ambientDeckGains[toIdx] = 1;
+        ambientActiveIdx = toIdx;
+        applyAmbientVolumes();
+        fromDeck.pause();
+        try {
+          fromDeck.currentTime = 0;
+        } catch (_) {}
+      }
+    }, 40);
+  }
+
+  function checkAmbientCrossfade() {
+    if (!ambientPlaying || ambientCrossfading || ambientDecks.length < 2) return;
+    const active = ambientDecks[ambientActiveIdx];
+    if (!active || active.paused) return;
+    const dur = active.duration;
+    if (isFinite(dur) && dur > 15 && dur - active.currentTime <= AMBIENT_CROSSFADE_LEAD_SEC) {
+      startAmbientCrossfade();
+    }
+  }
+
+  ambientDecks.forEach((deck, idx) => {
+    deck.addEventListener('timeupdate', () => {
+      if (idx === ambientActiveIdx) checkAmbientCrossfade();
+    });
+    // Safety fallback if a deck ever reaches ended (e.g. heavy background throttling)
+    deck.addEventListener('ended', () => {
+      if (ambientPlaying && idx === ambientActiveIdx && !ambientCrossfading) {
+        const nextIdx = 1 - idx;
+        ambientActiveIdx = nextIdx;
+        ambientDeckGains[idx] = 0;
+        ambientDeckGains[nextIdx] = 1;
+        const nextDeck = ambientDecks[nextIdx];
+        if (nextDeck) {
+          try {
+            nextDeck.currentTime = 0;
+          } catch (_) {}
+          applyAmbientVolumes();
+          nextDeck.play().catch(() => {});
+        }
+      }
+    });
+  });
+
+  function fadeAmbientMaster(targetGain, durationMs, onDone) {
     if (ambientFadeTimer) {
       clearInterval(ambientFadeTimer);
       ambientFadeTimer = null;
     }
-    const startVol = amb.volume;
-    const clampedTarget = Math.min(1, Math.max(0, targetVol));
-    if (durationMs <= 0 || Math.abs(clampedTarget - startVol) < 0.005) {
-      amb.volume = clampedTarget;
+    const startGain = ambientMasterGain;
+    const clampedTarget = Math.min(1, Math.max(0, targetGain));
+    if (durationMs <= 0 || Math.abs(clampedTarget - startGain) < 0.005) {
+      ambientMasterGain = clampedTarget;
+      applyAmbientVolumes();
       if (onDone) onDone();
       return;
     }
-    const stepMs = 25;
-    const steps = Math.max(1, Math.round(durationMs / stepMs));
-    let curStep = 0;
+    const startTs = performance.now();
     ambientFadeTimer = setInterval(() => {
-      curStep += 1;
-      const t = Math.min(1, curStep / steps);
-      amb.volume = startVol + (clampedTarget - startVol) * t;
-      if (curStep >= steps) {
+      const t = Math.min(1, (performance.now() - startTs) / durationMs);
+      ambientMasterGain = startGain + (clampedTarget - startGain) * t;
+      applyAmbientVolumes();
+      if (t >= 1) {
         clearInterval(ambientFadeTimer);
         ambientFadeTimer = null;
-        amb.volume = clampedTarget;
+        ambientMasterGain = clampedTarget;
+        applyAmbientVolumes();
         if (onDone) onDone();
       }
-    }, stepMs);
+    }, 25);
   }
 
-  function syncAmbientAudio({ immediate = false } = {}) {
-    const amb = els.ambientAudio;
-    if (!amb) return;
-    const targetVol = Math.min(1, Math.max(0.05, Number(state.ambientVolume) || 0.35));
+  function syncAmbientAudio({ immediate = false, fromGesture = false } = {}) {
+    if (ambientDecks.length < 2) return;
     const shouldPlay = Boolean(state.ambientEnabled) && (wantPlaying || !els.audio.paused);
 
     if (shouldPlay) {
-      if (!ambientLoaded) {
-        amb.src = AMBIENT_AUDIO_SRC;
-        amb.loop = true;
-        ambientLoaded = true;
+      ensureAmbientLoaded();
+      ambientPlaying = true;
+      const active = ambientDecks[ambientActiveIdx];
+      const standby = ambientDecks[1 - ambientActiveIdx];
+      if (!ambientCrossfading) {
+        ambientDeckGains[ambientActiveIdx] = 1;
+        ambientDeckGains[1 - ambientActiveIdx] = 0;
       }
-      if (amb.paused) {
-        amb.volume = immediate ? targetVol : 0;
-        const p = amb.play();
+      if (fromGesture) unlockAmbientStandby();
+
+      if (active.paused) {
+        if (immediate) ambientMasterGain = 1;
+        applyAmbientVolumes();
+        const p = active.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            if (Boolean(state.ambientEnabled) && (wantPlaying || !els.audio.paused)) {
-              fadeAmbientTo(targetVol, immediate ? 0 : 350);
+            if (ambientPlaying) {
+              fadeAmbientMaster(1, immediate ? 0 : 350);
             }
           }).catch(() => {});
         } else {
-          fadeAmbientTo(targetVol, immediate ? 0 : 350);
+          fadeAmbientMaster(1, immediate ? 0 : 350);
         }
       } else {
-        fadeAmbientTo(targetVol, immediate ? 0 : 120);
+        fadeAmbientMaster(1, immediate ? 0 : 120);
       }
-    } else if (!amb.paused) {
-      fadeAmbientTo(0, immediate ? 0 : 250, () => {
-        if (!Boolean(state.ambientEnabled) || (!wantPlaying && els.audio.paused)) {
-          amb.pause();
-        }
-      });
+      if (standby && !ambientCrossfading && !standby.paused && ambientStandbyUnlocked) {
+        standby.pause();
+      }
+    } else {
+      ambientPlaying = false;
+      const anyPlaying = ambientDecks.some((d) => !d.paused);
+      if (anyPlaying) {
+        fadeAmbientMaster(0, immediate ? 0 : 250, () => {
+          if (!ambientPlaying) {
+            cancelAmbientCrossfade();
+            ambientDecks.forEach((d) => d.pause());
+          }
+        });
+      } else {
+        cancelAmbientCrossfade();
+        ambientMasterGain = 0;
+        applyAmbientVolumes();
+      }
     }
   }
 
@@ -1376,10 +1543,14 @@
   }
 
   function stepEpisode(delta, { autoplay = false, fromStart = false } = {}) {
-    if (!manifest || !currentEp) return;
+    if (!manifest || !currentEp) return false;
     const idx = manifest.episodes.findIndex((e) => e.id === currentEp.id);
     const target = manifest.episodes[idx + delta];
-    if (target) loadEpisode(target.id, { autoplay, fromStart });
+    if (target) {
+      loadEpisode(target.id, { autoplay, fromStart });
+      return true;
+    }
+    return false;
   }
 
   function findWordAt(t) {
@@ -2049,9 +2220,7 @@
       recoverPlayback();
       return;
     }
-    wantPlaying = false;
     stopStallWatchdog();
-    setPlayUI('paused');
     if (rafId) cancelAnimationFrame(rafId);
     if (currentEp) {
       state.completed[currentEp.id] = true;
@@ -2059,8 +2228,14 @@
       saveState();
       renderToc(els.tocSearch.value);
     }
-    // Always auto-advance to the next chapter seamlessly
-    stepEpisode(1, { autoplay: true, fromStart: true });
+    // Always auto-advance to the next chapter seamlessly without dipping ambient audio
+    const advanced = stepEpisode(1, { autoplay: true, fromStart: true });
+    if (advanced) {
+      wantPlaying = true;
+    } else {
+      wantPlaying = false;
+      setPlayUI('paused');
+    }
     syncAmbientAudio();
   });
   els.audio.addEventListener('error', () => {
@@ -2078,7 +2253,7 @@
     els.playBtn.blur();
     if (els.audio.paused) {
       wantPlaying = true;
-      syncAmbientAudio();
+      syncAmbientAudio({ fromGesture: true });
       const streamBroken =
         !!els.audio.error ||
         (mseState && mseState.mediaSource && mseState.mediaSource.readyState === 'closed');
@@ -2139,7 +2314,7 @@
       state.ambientEnabled = els.ambientEnabledToggle.checked;
       applyAppearance();
       saveState();
-      syncAmbientAudio();
+      syncAmbientAudio({ fromGesture: true });
     });
   }
 
