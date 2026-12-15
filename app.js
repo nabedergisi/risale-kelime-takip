@@ -1633,7 +1633,7 @@
     }
     const lineX = lineLeft - pageRect.left;
     const lineW = Math.max(0, lineRight - lineLeft);
-    const lineY = lineBottom - pageRect.top + 3;
+    const lineY = lineBottom - pageRect.top - 1;
     if (!instant && Math.abs(lineY - lastBarTop) < 6) {
       els.lineBar.classList.add('visible');
       return;
