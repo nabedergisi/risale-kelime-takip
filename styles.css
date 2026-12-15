@@ -26,6 +26,7 @@
   --font-body: "Souvenir Demi", serif;
   --font-display: "Liva Nur", "Souvenir Demi", serif;
   --font-script: "Aria Script", "Souvenir Demi", serif;
+  --reader-font: var(--font-body);
   --reader-font-size: 20px;
   --reader-line-height: 1.9;
   --reader-align: left;
@@ -250,7 +251,7 @@ body::-webkit-scrollbar,
 
 /* Book Body Typography */
 .chapter-body {
-  font-family: var(--font-body);
+  font-family: var(--reader-font);
   font-size: var(--reader-font-size);
   line-height: var(--reader-line-height);
   text-align: var(--reader-align);
@@ -263,7 +264,7 @@ body::-webkit-scrollbar,
 }
 
 .chapter-body p.para-heading {
-  font-family: var(--font-body);
+  font-family: var(--reader-font);
   font-weight: 400;
   text-align: center;
   font-size: 1.06em;
@@ -805,6 +806,62 @@ body::-webkit-scrollbar,
   flex: 1;
   width: 100%;
   accent-color: var(--accent);
+}
+
+.font-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.font-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px 8px;
+  border-radius: 10px;
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, color 0.15s ease;
+}
+
+.font-chip.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.font-sample {
+  font-size: 20px;
+  line-height: 1.2;
+}
+
+.font-sample-souvenir {
+  font-family: var(--font-body);
+}
+
+.font-sample-liva {
+  font-family: var(--font-display);
+}
+
+.font-sample-aria {
+  font-family: var(--font-script);
+}
+
+.font-name {
+  font-family: var(--font-body);
+  font-size: 11px;
+  line-height: 1.2;
+  text-align: center;
+  color: var(--ink-muted);
+}
+
+.font-chip.active .font-name {
+  color: var(--accent);
 }
 
 .theme-grid {
