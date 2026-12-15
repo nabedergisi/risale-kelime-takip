@@ -1575,25 +1575,41 @@
     const rects = el.getClientRects();
     const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
     let lineBottom = rect.bottom;
+    let lineLeft = rect.left;
+    let lineRight = rect.right;
     const sameLineTol = Math.max(10, rect.height * 0.55);
     for (let i = idx - 1; i >= Math.max(0, idx - 24); i--) {
       const w = wordEls[i];
       if (!w) continue;
-      const r = w.getBoundingClientRect();
-      if (Math.abs(r.top - rect.top) <= sameLineTol) {
-        if (r.bottom > lineBottom) lineBottom = r.bottom;
-      } else {
-        break;
+      const wRects = w.getClientRects();
+      let matched = false;
+      for (let j = 0; j < wRects.length; j++) {
+        const r = wRects[j];
+        if (Math.abs(r.top - rect.top) <= sameLineTol) {
+          matched = true;
+          if (r.bottom > lineBottom) lineBottom = r.bottom;
+          if (r.left < lineLeft) lineLeft = r.left;
+          if (r.right > lineRight) lineRight = r.right;
+        }
       }
+      if (!matched) break;
     }
     let nextIsNewLine = false;
     for (let i = idx + 1; i < Math.min(wordEls.length, idx + 24); i++) {
       const w = wordEls[i];
       if (!w) continue;
-      const r = w.getBoundingClientRect();
-      if (Math.abs(r.top - rect.top) <= sameLineTol) {
-        if (r.bottom > lineBottom) lineBottom = r.bottom;
-      } else {
+      const wRects = w.getClientRects();
+      let matched = false;
+      for (let j = 0; j < wRects.length; j++) {
+        const r = wRects[j];
+        if (Math.abs(r.top - rect.top) <= sameLineTol) {
+          matched = true;
+          if (r.bottom > lineBottom) lineBottom = r.bottom;
+          if (r.left < lineLeft) lineLeft = r.left;
+          if (r.right > lineRight) lineRight = r.right;
+        }
+      }
+      if (!matched) {
         if (i === idx + 1) nextIsNewLine = true;
         break;
       }
@@ -1610,13 +1626,16 @@
         lineEndTriggerTime = Infinity;
       }
     }
+    const lineX = lineLeft - pageRect.left;
+    const lineW = Math.max(0, lineRight - lineLeft);
     const lineY = lineBottom - pageRect.top + 3;
     if (!instant && Math.abs(lineY - lastBarTop) < 6) {
       els.lineBar.classList.add('visible');
       return;
     }
     lastBarTop = lineY;
-    els.lineBar.style.transform = `translate3d(0, ${lineY.toFixed(1)}px, 0)`;
+    els.lineBar.style.width = `${lineW.toFixed(1)}px`;
+    els.lineBar.style.transform = `translate3d(${lineX.toFixed(1)}px, ${lineY.toFixed(1)}px, 0)`;
     els.lineBar.classList.add('visible');
   }
 
