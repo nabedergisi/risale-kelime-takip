@@ -594,16 +594,10 @@ body::-webkit-scrollbar,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.dock-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  transition: transform 0.1s ease;
 }
 
 .dock-btn:active {
-  background: var(--accent-soft);
   transform: scale(0.94);
 }
 
@@ -618,12 +612,7 @@ body::-webkit-scrollbar,
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
-}
-
-.play-btn:hover {
-  background: var(--accent-soft);
-  border-color: var(--accent);
+  transition: transform 0.1s ease;
 }
 
 .play-btn:focus,
@@ -633,7 +622,6 @@ body::-webkit-scrollbar,
 }
 
 .play-btn:active {
-  background: var(--accent-soft);
   transform: scale(0.95);
 }
 
