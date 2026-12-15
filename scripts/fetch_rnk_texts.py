@@ -123,9 +123,10 @@ def fix_inline_tag_gluing(text: str, raw_refs: list[str]) -> str:
     return text
 
 
-def cues_to_paragraphs(cues: list[dict]) -> list[str]:
-    """Reconstruct natural paragraphs from RNK official alignment cues."""
+def cues_to_paragraphs(cues: list[dict]) -> tuple[list[str], dict[str, str]]:
+    """Reconstruct natural paragraphs and RNK outer_tag styles from official alignment cues."""
     paragraphs: list[str] = []
+    para_styles: dict[str, str] = {}
     prev_was_special = True
     # Track active raw_reference for multi-cue paragraphs
     active_raw_refs: list[str] = []
@@ -160,13 +161,16 @@ def cues_to_paragraphs(cues: list[dict]) -> list[str]:
         )
 
         if starts_new_para:
+            p_idx = len(paragraphs)
             paragraphs.append(text)
+            if outer_tags:
+                para_styles[str(p_idx)] = outer_tags[0]
         else:
             paragraphs[-1] = paragraphs[-1] + " " + text
 
         prev_was_special = is_special
 
-    return paragraphs
+    return paragraphs, para_styles
 
 
 def fmt_duration(sec: int) -> str:
@@ -236,7 +240,7 @@ def process_book(book_id: str, repo_root: Path) -> None:
         else:
             audio_url = f"https://rnknesriyat.com/res/audio/files/{rnk_uid}/{fname}"
 
-        paragraphs = cues_to_paragraphs(cue_data.get("cues") or [])
+        paragraphs, para_styles = cues_to_paragraphs(cue_data.get("cues") or [])
         text_content = "\n\n".join(paragraphs) + "\n"
         text_rel = f"books/{book_id}/texts/{ep_id}.txt"
         (repo_root / text_rel).write_text(text_content, encoding="utf-8")
@@ -256,22 +260,23 @@ def process_book(book_id: str, repo_root: Path) -> None:
             f"{fmt_duration(dur_sec)} | {word_count:5d} words | {wpm:5.1f} WPM | {title}{flag}"
         )
 
-        episodes_meta.append(
-            {
-                "id": ep_id,
-                "index": idx,
-                "title": title,
-                "audio_url": audio_url,
-                "duration_sec": dur_sec,
-                "duration_str": fmt_duration(dur_sec),
-                "text_path": text_rel,
-                "aligned_path": f"books/{book_id}/aligned/{ep_id}.json",
-                "word_count": word_count,
-                "rnk_file_name": fname,
-                "p_first": ep.get("p_first"),
-                "p_last": ep.get("p_last"),
-            }
-        )
+        ep_meta = {
+            "id": ep_id,
+            "index": idx,
+            "title": title,
+            "audio_url": audio_url,
+            "duration_sec": dur_sec,
+            "duration_str": fmt_duration(dur_sec),
+            "text_path": text_rel,
+            "aligned_path": f"books/{book_id}/aligned/{ep_id}.json",
+            "word_count": word_count,
+            "rnk_file_name": fname,
+            "p_first": ep.get("p_first"),
+            "p_last": ep.get("p_last"),
+        }
+        if para_styles:
+            ep_meta["para_styles"] = para_styles
+        episodes_meta.append(ep_meta)
 
     manifest = {
         "book_id": book_id,

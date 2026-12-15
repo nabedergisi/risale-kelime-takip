@@ -268,6 +268,8 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
         "paragraphs": len(paragraphs),
         "words": result_words,
     }
+    if ep.get("para_styles"):
+        out["para_styles"] = ep["para_styles"]
     if mp3_seek and mp3_seek.get("offsets"):
         out["mp3_seek"] = mp3_seek
     return out

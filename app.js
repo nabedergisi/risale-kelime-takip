@@ -74,8 +74,7 @@
 
   const FONT_FAMILIES = {
     souvenir: '"Souvenir Demi", serif',
-    liva: '"Liva Nur", "Souvenir Demi", serif',
-    aria: '"Aria Script", "Souvenir Demi", serif',
+    normal: 'Georgia, "Times New Roman", serif',
   };
 
   // Persistent state
@@ -1474,17 +1473,41 @@
 
     const frag = document.createDocumentFragment();
     const normTitle = currentEp.title.toLocaleLowerCase('tr').replace(/['’`\-]/g, '').trim();
+    const paraStyles = (currentData && currentData.para_styles) || null;
 
     paraMap.forEach((pWords, pIdx) => {
       const joined = pWords.map((w) => w.text).join(' ').trim();
       const pEl = document.createElement('p');
+      const rnkTag = paraStyles ? paraStyles[String(pIdx)] : '';
 
       if (joined === '﷽') {
         pEl.className = 'para-bismillah';
-      } else if (pIdx === 0 && joined.toLocaleLowerCase('tr').replace(/['’`\-]/g, '').trim() === normTitle) {
-        pEl.className = 'para-heading';
-      } else if (pWords.length <= 6 && !/[.!?;:]$/.test(joined) && !ARABIC_RE.test(joined)) {
-        pEl.className = 'para-heading';
+      } else if (rnkTag) {
+        if (rnkTag === 'buyuk_baslik') {
+          pEl.className = 'para-heading para-heading-lg';
+        } else if (rnkTag === 'h1_baslik') {
+          pEl.className = 'para-heading para-heading-h1';
+        } else if (rnkTag === 'h2_baslik') {
+          pEl.className = 'para-heading para-heading-h2';
+        } else if (rnkTag === 'h3_baslik') {
+          pEl.className = 'para-heading para-heading-h3';
+        } else if (rnkTag === 'sag_hiza_kalin') {
+          pEl.className = 'para-signature';
+        } else if (rnkTag === 'sag_hiza_normal') {
+          pEl.className = 'para-right';
+        } else if (rnkTag === 'orta_hiza_normal') {
+          pEl.className = 'para-center';
+        } else if (rnkTag === 'hasiye_mucerred') {
+          pEl.className = 'para-hasiye';
+        } else if (rnkTag === 'arabi_mucerred') {
+          pEl.className = 'para-arabic';
+        }
+      } else if (!paraStyles) {
+        if (pIdx === 0 && joined.toLocaleLowerCase('tr').replace(/['’`\-]/g, '').trim() === normTitle) {
+          pEl.className = 'para-heading para-heading-lg';
+        } else if (pWords.length <= 6 && !/[.!?;:]$/.test(joined) && !ARABIC_RE.test(joined)) {
+          pEl.className = 'para-heading';
+        }
       }
 
       pWords.forEach((w, i) => {
