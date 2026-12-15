@@ -346,7 +346,7 @@ body::-webkit-scrollbar,
 }
 
 .book-page.tracking-on[data-track-style="bar"] .line-bar.visible {
-  opacity: 1;
+  opacity: 0.38;
 }
 
 .w.ar {

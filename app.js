@@ -1618,10 +1618,15 @@
       if (nextIsNewLine && words[idx]) {
         const w = words[idx];
         const nextW = words[idx + 1];
-        const wEnd = Number.isFinite(w.end) ? w.end : nextW ? nextW.start : Infinity;
-        const dur = Number.isFinite(wEnd) ? Math.max(0.05, wEnd - w.start) : 0;
-        const lead = Math.min(0.18 * (state.speed || 1), dur * 0.35);
-        lineEndTriggerTime = Number.isFinite(wEnd) ? wEnd - lead : Infinity;
+        const nextStart =
+          nextW && Number.isFinite(nextW.start)
+            ? nextW.start
+            : Number.isFinite(w.end)
+              ? w.end
+              : Infinity;
+        const span = Number.isFinite(nextStart) ? Math.max(0.05, nextStart - w.start) : 0;
+        const lead = Math.min(0.18 * (state.speed || 1), span * 0.35);
+        lineEndTriggerTime = Number.isFinite(nextStart) ? nextStart - lead : Infinity;
       } else {
         lineEndTriggerTime = Infinity;
       }
