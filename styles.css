@@ -290,7 +290,7 @@ body::-webkit-scrollbar,
   font-family: var(--font-body);
   font-weight: 700;
   text-align: center;
-  font-size: 1.08em;
+  font-size: 1.12em;
   line-height: 1.4;
   margin: 1.35em 0 0.75em;
   color: var(--accent);
@@ -305,29 +305,29 @@ body::-webkit-scrollbar,
 }
 
 .chapter-body p.para-heading-h1 {
-  font-size: 1.18em;
-  line-height: 1.38;
+  font-size: 1.30em;
+  line-height: 1.35;
   margin: 1.4em 0 0.75em;
 }
 
 .chapter-body p.para-heading-h2 {
-  font-size: 1.08em;
+  font-size: 1.14em;
   line-height: 1.4;
   margin: 1.25em 0 0.7em;
 }
 
 .chapter-body p.para-heading-h3 {
-  font-size: 1.04em;
+  font-size: 1.08em;
   line-height: 1.42;
   margin: 0.55em 0 0.55em;
 }
 
 .chapter-body p.para-signature {
-  font-family: var(--font-script);
-  font-weight: 400;
+  font-family: var(--font-body);
+  font-weight: 700;
   text-align: right;
-  font-size: 1.38em;
-  line-height: 1.4;
+  font-size: 1.02em;
+  line-height: 1.5;
   margin: 0.9em 0 1.2em;
   color: var(--ink);
 }
