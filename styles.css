@@ -49,6 +49,7 @@ html[data-theme="sepia"] {
   --accent-rgb: 139, 69, 19;
   --accent-soft: rgba(139, 69, 19, 0.10);
   --shade-bg: rgba(139, 69, 19, 0.10);
+  --line-guide: #000000;
   --shadow: 0 8px 28px rgba(42, 34, 24, 0.08);
 }
 
@@ -65,6 +66,7 @@ html[data-theme="light"] {
   --accent-rgb: 154, 52, 18;
   --accent-soft: rgba(154, 52, 18, 0.09);
   --shade-bg: rgba(154, 52, 18, 0.08);
+  --line-guide: #000000;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
 }
 
@@ -81,6 +83,7 @@ html[data-theme="dark"] {
   --accent-rgb: 223, 170, 93;
   --accent-soft: rgba(223, 170, 93, 0.13);
   --shade-bg: rgba(223, 170, 93, 0.13);
+  --line-guide: #E6E0D5;
   --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
 }
 
@@ -328,21 +331,14 @@ body::-webkit-scrollbar,
   background-color: var(--shade-bg);
 }
 
-/* 4. Satır Çizgisi — subtle horizontal guide line underneath the active reading line */
+/* 4. Satır Çizgisi — crisp horizontal guide line underneath the active reading line */
 .line-bar {
   position: absolute;
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  border-radius: 99px;
-  background: linear-gradient(
-    90deg,
-    rgba(var(--accent-rgb), 0.06) 0%,
-    rgba(var(--accent-rgb), 0.28) 10%,
-    rgba(var(--accent-rgb), 0.28) 90%,
-    rgba(var(--accent-rgb), 0.06) 100%
-  );
+  height: 1px;
+  background: var(--line-guide);
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, -9999px, 0);
@@ -351,10 +347,6 @@ body::-webkit-scrollbar,
 
 .book-page.tracking-on[data-track-style="bar"] .line-bar.visible {
   opacity: 1;
-}
-
-.book-page.tracking-on.tracking-smooth[data-track-style="bar"] .line-bar {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
 .w.ar {

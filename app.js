@@ -98,6 +98,8 @@
   let activeIdx = -1;
   let lastSpokenIdx = -1;
   let lastBarTop = -1;
+  let lineEndTriggerTime = Infinity;
+  let lineEndAdvanced = false;
   let rafId = null;
   let programmaticScrollUntil = 0;
   let lastSaveTs = 0;
@@ -1163,6 +1165,8 @@
     wordEls = new Array(words.length);
     lastSpokenIdx = -1;
     lastBarTop = -1;
+    lineEndTriggerTime = Infinity;
+    lineEndAdvanced = false;
     const paraMap = new Map();
     words.forEach((w, idx) => {
       if (!paraMap.has(w.p)) paraMap.set(w.p, []);
@@ -1527,6 +1531,8 @@
   function hideDot() {
     lastSpokenIdx = -1;
     lastBarTop = -1;
+    lineEndTriggerTime = Infinity;
+    lineEndAdvanced = false;
     if (els.bookPage) els.bookPage.classList.remove('has-active');
     if (els.lineBar) els.lineBar.classList.remove('visible');
   }
@@ -1552,19 +1558,25 @@
     lastSpokenIdx = idx;
   }
 
-  function updateLineBar(instant = false) {
+  function updateLineBar(instant = false, targetIdx = null) {
     if (!els.lineBar || !els.bookPage) return;
-    if (!state.dotEnabled || state.trackStyle !== 'bar' || activeIdx < 0 || !wordEls[activeIdx]) {
+    const idx =
+      targetIdx !== null
+        ? targetIdx
+        : lineEndAdvanced && wordEls[activeIdx + 1]
+          ? activeIdx + 1
+          : activeIdx;
+    if (!state.dotEnabled || state.trackStyle !== 'bar' || idx < 0 || !wordEls[idx]) {
       els.lineBar.classList.remove('visible');
       return;
     }
-    const el = wordEls[activeIdx];
+    const el = wordEls[idx];
     const pageRect = els.bookPage.getBoundingClientRect();
     const rects = el.getClientRects();
     const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
     let lineBottom = rect.bottom;
     const sameLineTol = Math.max(10, rect.height * 0.55);
-    for (let i = activeIdx - 1; i >= Math.max(0, activeIdx - 24); i--) {
+    for (let i = idx - 1; i >= Math.max(0, idx - 24); i--) {
       const w = wordEls[i];
       if (!w) continue;
       const r = w.getBoundingClientRect();
@@ -1574,14 +1586,28 @@
         break;
       }
     }
-    for (let i = activeIdx + 1; i < Math.min(wordEls.length, activeIdx + 24); i++) {
+    let nextIsNewLine = false;
+    for (let i = idx + 1; i < Math.min(wordEls.length, idx + 24); i++) {
       const w = wordEls[i];
       if (!w) continue;
       const r = w.getBoundingClientRect();
       if (Math.abs(r.top - rect.top) <= sameLineTol) {
         if (r.bottom > lineBottom) lineBottom = r.bottom;
       } else {
+        if (i === idx + 1) nextIsNewLine = true;
         break;
+      }
+    }
+    if (targetIdx === null && !lineEndAdvanced && idx === activeIdx) {
+      if (nextIsNewLine && words[idx]) {
+        const w = words[idx];
+        const nextW = words[idx + 1];
+        const wEnd = Number.isFinite(w.end) ? w.end : nextW ? nextW.start : Infinity;
+        const dur = Number.isFinite(wEnd) ? Math.max(0.05, wEnd - w.start) : 0;
+        const lead = Math.min(0.18 * (state.speed || 1), dur * 0.35);
+        lineEndTriggerTime = Number.isFinite(wEnd) ? wEnd - lead : Infinity;
+      } else {
+        lineEndTriggerTime = Infinity;
       }
     }
     const lineY = lineBottom - pageRect.top + 3;
@@ -1590,21 +1616,26 @@
       return;
     }
     lastBarTop = lineY;
-    if (instant) {
-      els.lineBar.style.transition = 'none';
-      els.lineBar.style.transform = `translate3d(0, ${lineY.toFixed(1)}px, 0)`;
-      els.lineBar.classList.add('visible');
-      // Force reflow so subsequent line changes animate smoothly
-      void els.lineBar.offsetHeight;
-      els.lineBar.style.transition = '';
-    } else {
-      els.lineBar.style.transform = `translate3d(0, ${lineY.toFixed(1)}px, 0)`;
-      els.lineBar.classList.add('visible');
-    }
+    els.lineBar.style.transform = `translate3d(0, ${lineY.toFixed(1)}px, 0)`;
+    els.lineBar.classList.add('visible');
   }
 
   function updateDotPosition(t, instant = false) {
-    if (instant) updateLineBar(true);
+    if (instant) {
+      updateLineBar(true);
+      return;
+    }
+    if (
+      state.dotEnabled &&
+      state.trackStyle === 'bar' &&
+      !lineEndAdvanced &&
+      activeIdx >= 0 &&
+      wordEls[activeIdx + 1] &&
+      t + state.syncOffset >= lineEndTriggerTime
+    ) {
+      lineEndAdvanced = true;
+      updateLineBar(true, activeIdx + 1);
+    }
   }
 
   function setActive(idx, allowScroll = true, forceTop = false) {
@@ -1615,6 +1646,8 @@
       wordEls[activeIdx].classList.remove('active');
     }
     activeIdx = idx;
+    lineEndAdvanced = false;
+    lineEndTriggerTime = Infinity;
     syncSpokenWords(activeIdx);
     if (activeIdx >= 0 && wordEls[activeIdx]) {
       const el = wordEls[activeIdx];
@@ -1625,7 +1658,7 @@
           scrollToWordIfNeeded(el, forceTop);
         }
       }
-      updateLineBar(forceTop || !state.dotSmooth);
+      updateLineBar(true);
     } else {
       hideDot();
     }
