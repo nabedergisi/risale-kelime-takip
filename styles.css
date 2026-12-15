@@ -328,33 +328,33 @@ body::-webkit-scrollbar,
   background-color: var(--shade-bg);
 }
 
-/* 5. Satır Çubuğu — thin vertical bookmark indicator in left margin */
+/* 4. Satır Çizgisi — subtle horizontal guide line underneath the active reading line */
 .line-bar {
   position: absolute;
   top: 0;
-  left: -12px;
-  width: 3px;
-  height: 22px;
+  left: 0;
+  right: 0;
+  height: 2px;
   border-radius: 99px;
-  background: var(--accent);
+  background: linear-gradient(
+    90deg,
+    rgba(var(--accent-rgb), 0.06) 0%,
+    rgba(var(--accent-rgb), 0.28) 10%,
+    rgba(var(--accent-rgb), 0.28) 90%,
+    rgba(var(--accent-rgb), 0.06) 100%
+  );
   opacity: 0;
   pointer-events: none;
   transform: translate3d(0, -9999px, 0);
   z-index: 2;
 }
 
-@media (min-width: 640px) {
-  .line-bar {
-    left: -16px;
-  }
-}
-
 .book-page.tracking-on[data-track-style="bar"] .line-bar.visible {
-  opacity: 0.65;
+  opacity: 1;
 }
 
 .book-page.tracking-on.tracking-smooth[data-track-style="bar"] .line-bar {
-  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), height 0.2s ease, opacity 0.2s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
 }
 
 .w.ar {

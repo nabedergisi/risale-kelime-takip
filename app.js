@@ -1562,24 +1562,43 @@
     const pageRect = els.bookPage.getBoundingClientRect();
     const rects = el.getClientRects();
     const rect = rects.length > 0 ? rects[0] : el.getBoundingClientRect();
-    const barTop = rect.top - pageRect.top + 3;
-    const barHeight = Math.max(14, rect.height - 6);
-    if (!instant && Math.abs(barTop - lastBarTop) < 6) {
+    let lineBottom = rect.bottom;
+    const sameLineTol = Math.max(10, rect.height * 0.55);
+    for (let i = activeIdx - 1; i >= Math.max(0, activeIdx - 24); i--) {
+      const w = wordEls[i];
+      if (!w) continue;
+      const r = w.getBoundingClientRect();
+      if (Math.abs(r.top - rect.top) <= sameLineTol) {
+        if (r.bottom > lineBottom) lineBottom = r.bottom;
+      } else {
+        break;
+      }
+    }
+    for (let i = activeIdx + 1; i < Math.min(wordEls.length, activeIdx + 24); i++) {
+      const w = wordEls[i];
+      if (!w) continue;
+      const r = w.getBoundingClientRect();
+      if (Math.abs(r.top - rect.top) <= sameLineTol) {
+        if (r.bottom > lineBottom) lineBottom = r.bottom;
+      } else {
+        break;
+      }
+    }
+    const lineY = lineBottom - pageRect.top + 3;
+    if (!instant && Math.abs(lineY - lastBarTop) < 6) {
       els.lineBar.classList.add('visible');
       return;
     }
-    lastBarTop = barTop;
+    lastBarTop = lineY;
     if (instant) {
       els.lineBar.style.transition = 'none';
-      els.lineBar.style.height = `${barHeight.toFixed(1)}px`;
-      els.lineBar.style.transform = `translate3d(0, ${barTop.toFixed(1)}px, 0)`;
+      els.lineBar.style.transform = `translate3d(0, ${lineY.toFixed(1)}px, 0)`;
       els.lineBar.classList.add('visible');
       // Force reflow so subsequent line changes animate smoothly
       void els.lineBar.offsetHeight;
       els.lineBar.style.transition = '';
     } else {
-      els.lineBar.style.height = `${barHeight.toFixed(1)}px`;
-      els.lineBar.style.transform = `translate3d(0, ${barTop.toFixed(1)}px, 0)`;
+      els.lineBar.style.transform = `translate3d(0, ${lineY.toFixed(1)}px, 0)`;
       els.lineBar.classList.add('visible');
     }
   }
