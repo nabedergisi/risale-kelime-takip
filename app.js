@@ -96,6 +96,7 @@
   let words = [];
   let wordEls = [];
   let activeIdx = -1;
+  let tapSnapGuard = null;
   let lastSpokenIdx = -1;
   let lastBarTop = -1;
   let lineEndTriggerTime = Infinity;
@@ -319,6 +320,9 @@
 
   function teardownMseStream() {
     mseStreamSeq++;
+    if (els.audio.muted) {
+      els.audio.muted = false;
+    }
     if (mseState) {
       if (mseState.ctrl) {
         try { mseState.ctrl.abort(); } catch {}
@@ -336,6 +340,7 @@
 
   function cleanupMp3State() {
     wantPlaying = false;
+    tapSnapGuard = null;
     stopStallWatchdog();
     teardownMseStream();
     currentAudioUrl = null;
@@ -623,6 +628,23 @@
             els.audio.currentTime = st.intraOffset;
           } catch {}
         }
+        if (st.mutedForSeek) {
+          st.mutedForSeek = false;
+          let unmuted = false;
+          const finishUnmute = () => {
+            if (unmuted) return;
+            unmuted = true;
+            if (st.id === mseStreamSeq) {
+              els.audio.muted = false;
+            }
+          };
+          if (els.audio.seeking) {
+            els.audio.addEventListener('seeked', finishUnmute, { once: true });
+            setTimeout(finishUnmute, 180);
+          } else {
+            finishUnmute();
+          }
+        }
         if (st.wantAutoplay && els.audio.paused) {
           els.audio.play().catch(() => {
             wantPlaying = false;
@@ -710,12 +732,17 @@
     const stepDur = seek.step * seek.frame_dur;
     const dur = getTotalDuration();
     const clamped = Math.max(0, dur > 0 ? Math.min(dur - 0.1, targetTime) : targetTime);
-    const startIdx = Math.max(0, Math.min(seek.offsets.length - 1, Math.floor(clamped / stepDur)));
+    let startIdx = Math.max(0, Math.min(seek.offsets.length - 1, Math.floor(clamped / stepDur)));
+    // Keep >= 0.25s (~10 MP3 frames) before intraOffset so MP3 bit reservoir & decoder are primed
+    if (startIdx > 0 && clamped - startIdx * stepDur < 0.25) {
+      startIdx -= 1;
+    }
 
     teardownMseStream();
     const id = mseStreamSeq;
     sliceBaseTime = startIdx * stepDur;
     const intraOffset = Math.max(0, clamped - sliceBaseTime);
+    const muteForSeek = autoplay && intraOffset > 0.01;
     streamStarted = true;
     wantPlaying = autoplay;
     pendingSeekTime = null;
@@ -732,6 +759,7 @@
       sb: null,
       nextIdx: startIdx,
       intraOffset,
+      mutedForSeek: muteForSeek,
       wantAutoplay: autoplay,
       chunksAppended: 0,
       fetching: false,
@@ -762,6 +790,9 @@
     if (autoplay) {
       setPlayUI('loading');
       startStallWatchdog();
+      if (muteForSeek) {
+        els.audio.muted = true;
+      }
       // Call play() synchronously inside user gesture so mobile autoplay policy stays unlocked
       els.audio.play().catch(() => {
         // Will retry right after first chunk appends if play() rejected before data arrived
@@ -1206,13 +1237,35 @@
     els.chapterBody.appendChild(frag);
   }
 
+  function getWordSeekTime(idx, { cold = false } = {}) {
+    const w = words[idx];
+    if (!w) return 0;
+    const speed = state.speed || 1;
+    // CTC forced-alignment timestamps sit slightly after acoustic onset (~50-70ms),
+    // and audio seek / playback startup adds pipeline ramp-in latency.
+    const leadIn = 0.07 + (cold ? 0.09 : 0.05) * speed;
+    let t = w.start - leadIn;
+    // Never step back into the first half of the previous word (avoids replaying short preceding words)
+    if (idx > 0 && words[idx - 1]) {
+      const prev = words[idx - 1];
+      const prevMid = prev.start + Math.max(0, prev.end - prev.start) * 0.5;
+      const minSafe = Math.max(prevMid, prev.end - 0.08);
+      if (minSafe < w.start) {
+        t = Math.max(t, minSafe);
+      }
+    }
+    return Math.max(0, t - state.syncOffset);
+  }
+
   // Event delegation for tapping any word
   els.chapterBody.addEventListener('click', (e) => {
     const span = e.target.closest('.w');
     if (!span) return;
     const idx = Number(span.dataset.idx);
     if (!Number.isFinite(idx) || !words[idx]) return;
-    const targetTime = Math.max(0, words[idx].start - state.syncOffset);
+    const rawTime = Math.max(0, words[idx].start - state.syncOffset);
+    const cold = els.audio.paused || !streamStarted || !isTimeBufferedInMse(rawTime);
+    const targetTime = getWordSeekTime(idx, { cold });
     seekToExactTime(targetTime, {
       autoplay: true,
       snapIdx: idx,
@@ -1689,14 +1742,26 @@
   }
 
   function tick(now) {
-    if (pendingSeekTime !== null) {
+    if (pendingSeekTime !== null || (mseState && mseState.mutedForSeek)) {
       if (!els.audio.paused) {
         rafId = requestAnimationFrame(tick);
       }
       return;
     }
     const t = getPlaybackTime();
-    const idx = findWordAt(t);
+    let idx = findWordAt(t);
+    if (tapSnapGuard) {
+      const wordT = t + state.syncOffset;
+      if (
+        wordT >= tapSnapGuard.untilWordTime ||
+        t < tapSnapGuard.minTime ||
+        now > tapSnapGuard.expiresAt
+      ) {
+        tapSnapGuard = null;
+      } else if (idx < tapSnapGuard.idx) {
+        idx = tapSnapGuard.idx;
+      }
+    }
     if (idx >= 0) setActive(idx, true, false);
     updateDotPosition(t, false, now);
     maybeBufferAhead();
@@ -1723,6 +1788,16 @@
     stagedStartAt = clamped;
 
     const idx = snapIdx >= 0 ? snapIdx : findWordAt(clamped);
+    if (snapIdx >= 0 && words[snapIdx] && clamped < words[snapIdx].start - state.syncOffset) {
+      tapSnapGuard = {
+        idx: snapIdx,
+        untilWordTime: words[snapIdx].start,
+        minTime: clamped - 0.25,
+        expiresAt: performance.now() + 3000,
+      };
+    } else {
+      tapSnapGuard = null;
+    }
     if (idx >= 0) {
       setActive(idx, allowScroll, forceTop);
       updateDotPosition(clamped, true);
@@ -1814,8 +1889,10 @@
     }
 
     const targetWordIdx = sentenceStarts[targetSIdx];
-    const targetTime = Math.max(0, words[targetWordIdx].start - state.syncOffset);
     const shouldPlay = !els.audio.paused;
+    const rawTime = Math.max(0, words[targetWordIdx].start - state.syncOffset);
+    const cold = !shouldPlay || !streamStarted || !isTimeBufferedInMse(rawTime);
+    const targetTime = getWordSeekTime(targetWordIdx, { cold });
     seekToExactTime(targetTime, {
       autoplay: shouldPlay,
       snapIdx: targetWordIdx,
