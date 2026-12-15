@@ -611,24 +611,29 @@ body::-webkit-scrollbar,
   width: 48px;
   height: 48px;
   border-radius: 50%;
-  border: none;
-  background: var(--accent);
-  color: #FFFBF4;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  box-shadow: 0 3px 12px rgba(139, 69, 19, 0.22);
-  transition: transform 0.1s ease, opacity 0.15s ease;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
+}
+
+.play-btn:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
 }
 
 .play-btn:focus,
 .play-btn:focus-visible {
   outline: none;
-  box-shadow: 0 3px 12px rgba(139, 69, 19, 0.22);
+  box-shadow: none;
 }
 
 .play-btn:active {
+  background: var(--accent-soft);
   transform: scale(0.95);
 }
 
@@ -653,8 +658,8 @@ body::-webkit-scrollbar,
 .play-spinner {
   width: 20px;
   height: 20px;
-  border: 2.5px solid rgba(255, 255, 255, 0.35);
-  border-top-color: #fff;
+  border: 2.5px solid rgba(var(--ink-rgb), 0.22);
+  border-top-color: var(--ink);
   border-radius: 50%;
   animation: spin 0.75s linear infinite;
 }

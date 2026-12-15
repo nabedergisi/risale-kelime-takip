@@ -157,6 +157,8 @@
   let lastAudioAdvanceTs = 0;
   let lastRecoveryTs = 0;
   let stallWatchdogTimer = null;
+  let consecutiveMseRecoveries = 0;
+  let ignorePauseUntil = 0;
 
   // Smooth scroll & edge-curtain state
   let scrollAnimId = null;
@@ -350,6 +352,8 @@
 
   function cleanupMp3State() {
     wantPlaying = false;
+    consecutiveMseRecoveries = 0;
+    ignorePauseUntil = 0;
     tapSnapGuard = null;
     stopStallWatchdog();
     teardownMseStream();
@@ -520,8 +524,14 @@
     const resumeAt = getPlaybackTime();
     lastAudioAdvanceTime = -1;
     lastAudioAdvanceTs = now;
-    teardownMseStream();
-    startDirectStreamAt(resumeAt, { autoplay: true });
+    ignorePauseUntil = now + 600;
+    if (canUseMseRange() && consecutiveMseRecoveries < 2) {
+      consecutiveMseRecoveries++;
+      startMseStreamAt(resumeAt, { autoplay: true });
+    } else {
+      teardownMseStream();
+      startDirectStreamAt(resumeAt, { autoplay: true });
+    }
   }
 
   function startStallWatchdog() {
@@ -542,19 +552,24 @@
       if (Math.abs(cur - lastAudioAdvanceTime) > 0.05) {
         lastAudioAdvanceTime = cur;
         lastAudioAdvanceTs = now;
+        consecutiveMseRecoveries = 0;
         return;
       }
       // Audio time has not moved while playback is desired
-      if (now - lastAudioAdvanceTs > 6500) {
+      const stalledMs = now - lastAudioAdvanceTs;
+      if (stalledMs > 6500) {
         if (mseState && !mseState.eof) {
           if (mseState.mediaSource.readyState !== 'open') {
             recoverPlayback();
-          } else if (!mseState.fetching) {
+          } else if (!mseState.fetching && stalledMs <= 14000) {
             maybeBufferAhead(true);
-          } else if (now - lastAudioAdvanceTs > 16000) {
+            if (els.audio.paused) {
+              els.audio.play().catch(() => {});
+            }
+          } else if (stalledMs > 14000) {
             recoverPlayback();
           }
-        } else if (!els.audio.paused && els.audio.readyState < 3) {
+        } else if (stalledMs > 10000) {
           recoverPlayback();
         }
       }
@@ -614,12 +629,25 @@
       await waitSourceBufferIdle(st.sb);
       if (st.id !== mseStreamSeq || st.mediaSource.readyState !== 'open') return;
 
-      // Append to SourceBuffer (evict old played audio if QuotaExceededError)
+      // Proactively evict played audio >30s behind playhead so Chromium's ~12MB (~8-10 min)
+      // audio SourceBuffer quota is never exceeded during long listening sessions
+      const playhead = els.audio.currentTime || 0;
+      if (playhead > 45 && st.sb.buffered && st.sb.buffered.length > 0) {
+        const removeEnd = playhead - 30;
+        if (st.sb.buffered.start(0) < removeEnd - 10) {
+          await removeFromSourceBuffer(st.sb, 0, removeEnd);
+          await waitSourceBufferIdle(st.sb);
+          if (st.id !== mseStreamSeq || st.mediaSource.readyState !== 'open') return;
+        }
+      }
+
+      // Append to SourceBuffer (evict more aggressively if QuotaExceededError still occurs)
       try {
         await appendToSourceBuffer(st.sb, buf);
       } catch (err) {
-        if (err && err.name === 'QuotaExceededError' && els.audio.currentTime > 20) {
-          await removeFromSourceBuffer(st.sb, 0, els.audio.currentTime - 15);
+        if (err && err.name === 'QuotaExceededError' && els.audio.currentTime > 12) {
+          await removeFromSourceBuffer(st.sb, 0, Math.max(0, els.audio.currentTime - 10));
+          await waitSourceBufferIdle(st.sb);
           if (st.id !== mseStreamSeq || st.mediaSource.readyState !== 'open') return;
           await appendToSourceBuffer(st.sb, buf);
         } else {
@@ -709,6 +737,9 @@
 
   function startDirectStreamAt(targetTime, { autoplay = false } = {}) {
     if (!currentAudioUrl) return;
+    if (autoplay) {
+      ignorePauseUntil = performance.now() + 600;
+    }
     teardownMseStream();
     sliceBaseTime = 0;
     streamStarted = true;
@@ -720,7 +751,9 @@
     if (autoplay) {
       setPlayUI('loading');
       startStallWatchdog();
-      els.audio.play().catch(() => {
+      els.audio.play().catch((err) => {
+        // Ignore AbortError or premature play() before loadedmetadata resolves
+        if ((err && err.name === 'AbortError') || pendingAutoplay) return;
         wantPlaying = false;
         stopStallWatchdog();
         setPlayUI('paused');
@@ -748,6 +781,9 @@
       startIdx -= 1;
     }
 
+    if (autoplay) {
+      ignorePauseUntil = performance.now() + 600;
+    }
     teardownMseStream();
     const id = mseStreamSeq;
     sliceBaseTime = startIdx * stepDur;
@@ -1285,6 +1321,8 @@
       }
     });
     navigator.mediaSession.setActionHandler('pause', () => {
+      ignorePauseUntil = 0;
+      pendingAutoplay = false;
       wantPlaying = false;
       stopStallWatchdog();
       els.audio.pause();
@@ -1417,29 +1455,6 @@
         });
       }
     }
-
-    // Fallback metadata handler for direct-stream mode (when MSE audio/mpeg is unavailable)
-    els.audio.addEventListener(
-      'loadedmetadata',
-      () => {
-        if (token !== loadToken || mseState) return;
-        if (pendingSeekTime !== null) {
-          const target = pendingSeekTime;
-          pendingSeekTime = null;
-          els.audio.currentTime = target;
-          const idx = findWordAt(target);
-          if (idx >= 0) {
-            setActive(idx, false, false);
-            updateDotPosition(target, true);
-          }
-        }
-        if (pendingAutoplay) {
-          pendingAutoplay = false;
-          els.audio.play().catch(() => {});
-        }
-      },
-      { once: true }
-    );
 
     if (autoplay && audioUrl) {
       startMseStreamAt(startAt, { autoplay: true });
@@ -2190,6 +2205,30 @@
   }
 
   // Audio events
+  els.audio.addEventListener('loadedmetadata', () => {
+    if (mseState) return;
+    if (pendingSeekTime !== null) {
+      const target = pendingSeekTime;
+      pendingSeekTime = null;
+      try {
+        els.audio.currentTime = target;
+      } catch {}
+      const idx = findWordAt(target);
+      if (idx >= 0) {
+        setActive(idx, false, false);
+        updateDotPosition(target, true);
+      }
+    }
+    if (pendingAutoplay) {
+      pendingAutoplay = false;
+      els.audio.play().catch((err) => {
+        if (err && err.name === 'AbortError') return;
+        wantPlaying = false;
+        stopStallWatchdog();
+        setPlayUI('paused');
+      });
+    }
+  });
   els.audio.addEventListener('waiting', () => {
     // Keep play button calm without flashing spinner or status text
     maybeBufferAhead(true);
@@ -2228,8 +2267,14 @@
     rafId = requestAnimationFrame(tick);
   });
   els.audio.addEventListener('pause', () => {
-    const isInitialLoad = pendingAutoplay || (mseState && mseState.chunksAppended === 0 && mseState.wantAutoplay);
-    if (!els.audio.error && !isInitialLoad) {
+    const isTransitioning =
+      performance.now() < ignorePauseUntil ||
+      pendingAutoplay ||
+      (mseState && mseState.chunksAppended === 0 && mseState.wantAutoplay);
+    if (isTransitioning) {
+      return;
+    }
+    if (!els.audio.error) {
       wantPlaying = false;
       stopStallWatchdog();
     }
@@ -2304,9 +2349,12 @@
       });
       maybeBufferAhead(true);
     } else {
+      ignorePauseUntil = 0;
+      pendingAutoplay = false;
       wantPlaying = false;
       stopStallWatchdog();
       els.audio.pause();
+      setPlayUI('paused');
       syncAmbientAudio();
     }
   });
