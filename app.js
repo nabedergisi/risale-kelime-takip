@@ -26,6 +26,7 @@
     footerNextName: document.getElementById('footerNextName'),
     playerDock: document.getElementById('playerDock'),
     audio: document.getElementById('audio'),
+    ambientAudio: document.getElementById('ambientAudio'),
     playBtn: document.getElementById('playBtn'),
     rewBtn: document.getElementById('rewBtn'),
     fwdBtn: document.getElementById('fwdBtn'),
@@ -51,6 +52,10 @@
     lineHeightRange: document.getElementById('lineHeightRange'),
     lineHeightVal: document.getElementById('lineHeightVal'),
     justifyToggle: document.getElementById('justifyToggle'),
+    ambientEnabledToggle: document.getElementById('ambientEnabledToggle'),
+    ambientSettingsSub: document.getElementById('ambientSettingsSub'),
+    ambientVolRange: document.getElementById('ambientVolRange'),
+    ambientVolVal: document.getElementById('ambientVolVal'),
     dotEnabledToggle: document.getElementById('dotEnabledToggle'),
     dotSettingsSub: document.getElementById('dotSettingsSub'),
     dotSmoothToggle: document.getElementById('dotSmoothToggle'),
@@ -64,6 +69,8 @@
     syncOffsetVal: document.getElementById('syncOffsetVal'),
   };
 
+  const AMBIENT_AUDIO_SRC = './audio/tren-yagmur.mp3';
+
   // Persistent state
   const defaultState = {
     theme: 'sepia',
@@ -73,6 +80,8 @@
     syncV2: true,
     justify: false,
     speed: 1.0,
+    ambientEnabled: false,
+    ambientVolume: 0.35,
     dotEnabled: true,
     dotSmooth: true,
     trackStyle: 'ink', // 'color' | 'ink' | 'shade' | 'bar'
@@ -901,7 +910,20 @@
     els.lineHeightRange.value = String(state.lineHeight);
     els.lineHeightVal.textContent = state.lineHeight.toFixed(2);
     els.justifyToggle.checked = state.justify;
-    els.audio.playbackRate = state.speed;
+    state.speed = 1.0;
+    els.audio.playbackRate = 1.0;
+
+    if (els.ambientEnabledToggle) {
+      els.ambientEnabledToggle.checked = Boolean(state.ambientEnabled);
+    }
+    if (els.ambientSettingsSub) {
+      els.ambientSettingsSub.classList.toggle('disabled', !state.ambientEnabled);
+    }
+    if (els.ambientVolRange && els.ambientVolVal) {
+      const vol = Math.min(1, Math.max(0.05, Number(state.ambientVolume) || 0.35));
+      els.ambientVolRange.value = vol.toFixed(2);
+      els.ambientVolVal.textContent = `%${Math.round(vol * 100)}`;
+    }
 
     els.dotEnabledToggle.checked = state.dotEnabled;
     els.dotSettingsSub.classList.toggle('disabled', !state.dotEnabled);
@@ -926,9 +948,6 @@
     document.querySelectorAll('[data-theme-pick]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.themePick === state.theme);
     });
-    document.querySelectorAll('[data-speed]').forEach((btn) => {
-      btn.classList.toggle('active', Number(btn.dataset.speed) === Number(state.speed));
-    });
     document.querySelectorAll('[data-track-style]').forEach((btn) => {
       btn.classList.toggle('active', btn.dataset.trackStyle === (state.trackStyle || 'ink'));
     });
@@ -936,6 +955,76 @@
     invalidateWordTops();
     updateLineBar(true);
     updateEdgeCurtains();
+  }
+
+  // Ambient background sound (Tren & Yağmur) synced with narration
+  let ambientFadeTimer = null;
+  let ambientLoaded = false;
+
+  function fadeAmbientTo(targetVol, durationMs, onDone) {
+    const amb = els.ambientAudio;
+    if (!amb) return;
+    if (ambientFadeTimer) {
+      clearInterval(ambientFadeTimer);
+      ambientFadeTimer = null;
+    }
+    const startVol = amb.volume;
+    const clampedTarget = Math.min(1, Math.max(0, targetVol));
+    if (durationMs <= 0 || Math.abs(clampedTarget - startVol) < 0.005) {
+      amb.volume = clampedTarget;
+      if (onDone) onDone();
+      return;
+    }
+    const stepMs = 25;
+    const steps = Math.max(1, Math.round(durationMs / stepMs));
+    let curStep = 0;
+    ambientFadeTimer = setInterval(() => {
+      curStep += 1;
+      const t = Math.min(1, curStep / steps);
+      amb.volume = startVol + (clampedTarget - startVol) * t;
+      if (curStep >= steps) {
+        clearInterval(ambientFadeTimer);
+        ambientFadeTimer = null;
+        amb.volume = clampedTarget;
+        if (onDone) onDone();
+      }
+    }, stepMs);
+  }
+
+  function syncAmbientAudio({ immediate = false } = {}) {
+    const amb = els.ambientAudio;
+    if (!amb) return;
+    const targetVol = Math.min(1, Math.max(0.05, Number(state.ambientVolume) || 0.35));
+    const shouldPlay = Boolean(state.ambientEnabled) && (wantPlaying || !els.audio.paused);
+
+    if (shouldPlay) {
+      if (!ambientLoaded) {
+        amb.src = AMBIENT_AUDIO_SRC;
+        amb.loop = true;
+        ambientLoaded = true;
+      }
+      if (amb.paused) {
+        amb.volume = immediate ? targetVol : 0;
+        const p = amb.play();
+        if (p && typeof p.then === 'function') {
+          p.then(() => {
+            if (Boolean(state.ambientEnabled) && (wantPlaying || !els.audio.paused)) {
+              fadeAmbientTo(targetVol, immediate ? 0 : 350);
+            }
+          }).catch(() => {});
+        } else {
+          fadeAmbientTo(targetVol, immediate ? 0 : 350);
+        }
+      } else {
+        fadeAmbientTo(targetVol, immediate ? 0 : 120);
+      }
+    } else if (!amb.paused) {
+      fadeAmbientTo(0, immediate ? 0 : 250, () => {
+        if (!Boolean(state.ambientEnabled) || (!wantPlaying && els.audio.paused)) {
+          amb.pause();
+        }
+      });
+    }
   }
 
   // Drawer helpers
@@ -1924,16 +2013,18 @@
     wantPlaying = true;
     setPlayUI('playing');
     startStallWatchdog();
+    syncAmbientAudio();
   });
   els.audio.addEventListener('playing', () => {
     wantPlaying = true;
     setPlayUI('playing');
-    els.audio.playbackRate = state.speed;
+    els.audio.playbackRate = 1.0;
     dotLastFrameTs = performance.now();
     lastAudioAdvanceTime = els.audio.currentTime || 0;
     lastAudioAdvanceTs = performance.now();
     startStallWatchdog();
     maybeBufferAhead();
+    syncAmbientAudio();
     if (rafId) cancelAnimationFrame(rafId);
     rafId = requestAnimationFrame(tick);
   });
@@ -1944,6 +2035,7 @@
       stopStallWatchdog();
     }
     setPlayUI('paused');
+    syncAmbientAudio();
     if (rafId) cancelAnimationFrame(rafId);
     if (currentEp) {
       state.positions[currentEp.id] = Math.floor(getPlaybackTime());
@@ -1969,6 +2061,7 @@
     }
     // Always auto-advance to the next chapter seamlessly
     stepEpisode(1, { autoplay: true, fromStart: true });
+    syncAmbientAudio();
   });
   els.audio.addEventListener('error', () => {
     if (wantPlaying && currentAudioUrl) {
@@ -1977,6 +2070,7 @@
     }
     stopStallWatchdog();
     setPlayUI('paused');
+    syncAmbientAudio();
   });
 
   // Player controls
@@ -1984,6 +2078,7 @@
     els.playBtn.blur();
     if (els.audio.paused) {
       wantPlaying = true;
+      syncAmbientAudio();
       const streamBroken =
         !!els.audio.error ||
         (mseState && mseState.mediaSource && mseState.mediaSource.readyState === 'closed');
@@ -2001,6 +2096,7 @@
           wantPlaying = false;
           stopStallWatchdog();
           setPlayUI('paused');
+          syncAmbientAudio();
         }
       });
       maybeBufferAhead(true);
@@ -2008,6 +2104,7 @@
       wantPlaying = false;
       stopStallWatchdog();
       els.audio.pause();
+      syncAmbientAudio();
     }
   });
 
@@ -2037,13 +2134,23 @@
     });
   });
 
-  document.querySelectorAll('[data-speed]').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      state.speed = Number(btn.dataset.speed);
+  if (els.ambientEnabledToggle) {
+    els.ambientEnabledToggle.addEventListener('change', () => {
+      state.ambientEnabled = els.ambientEnabledToggle.checked;
       applyAppearance();
       saveState();
+      syncAmbientAudio();
     });
-  });
+  }
+
+  if (els.ambientVolRange) {
+    els.ambientVolRange.addEventListener('input', () => {
+      state.ambientVolume = Number(els.ambientVolRange.value);
+      applyAppearance();
+      saveState();
+      syncAmbientAudio({ immediate: true });
+    });
+  }
 
   els.fontSizeRange.addEventListener('input', () => {
     state.fontSize = Number(els.fontSizeRange.value);
