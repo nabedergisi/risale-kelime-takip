@@ -39,6 +39,14 @@
 }
 
 @font-face {
+  font-family: "Amiri";
+  src: url("./fonts/amiri-arabic.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
   font-family: "Aria Script";
   src: url("./fonts/aria-script.ttf") format("truetype");
   font-weight: 400;
@@ -50,6 +58,7 @@
   --font-body: "Souvenir", serif;
   --font-display: "Liva Nur", "Souvenir", serif;
   --font-script: "Aria Script", "Souvenir", serif;
+  --font-arabic: "Amiri", "Traditional Arabic", serif;
   --reader-font-size: 20px;
   --reader-line-height: 1.9;
   --reader-align: left;
@@ -72,6 +81,8 @@ html[data-theme="sepia"] {
   --accent: #8B4513;
   --accent-rgb: 139, 69, 19;
   --accent-soft: rgba(139, 69, 19, 0.10);
+  --arabic-ink: #A83226;
+  --arabic-rgb: 168, 50, 38;
   --shade-bg: rgba(139, 69, 19, 0.10);
   --line-guide: #000000;
   --shadow: 0 8px 28px rgba(42, 34, 24, 0.08);
@@ -89,6 +100,8 @@ html[data-theme="light"] {
   --accent: #9A3412;
   --accent-rgb: 154, 52, 18;
   --accent-soft: rgba(154, 52, 18, 0.09);
+  --arabic-ink: #A62B20;
+  --arabic-rgb: 166, 43, 32;
   --shade-bg: rgba(154, 52, 18, 0.08);
   --line-guide: #000000;
   --shadow: 0 8px 28px rgba(0, 0, 0, 0.07);
@@ -106,6 +119,8 @@ html[data-theme="dark"] {
   --accent: #DFAA5D;
   --accent-rgb: 223, 170, 93;
   --accent-soft: rgba(223, 170, 93, 0.13);
+  --arabic-ink: #E07A68;
+  --arabic-rgb: 224, 122, 104;
   --shade-bg: rgba(223, 170, 93, 0.13);
   --line-guide: #E6E0D5;
   --shadow: 0 10px 32px rgba(0, 0, 0, 0.45);
@@ -344,6 +359,8 @@ body::-webkit-scrollbar,
 
 .chapter-body p.para-arabic {
   text-align: center;
+  direction: rtl;
+  line-height: 2.05;
 }
 
 .chapter-body p.para-hasiye {
@@ -353,9 +370,11 @@ body::-webkit-scrollbar,
 }
 
 .chapter-body p.para-bismillah {
-  font-size: 1.55em;
+  font-family: var(--font-arabic);
+  color: var(--arabic-ink);
+  font-size: 1.65em;
   text-align: center;
-  line-height: 1.7;
+  line-height: 1.75;
   margin: 0.6em 0 1em;
 }
 
@@ -373,6 +392,10 @@ body::-webkit-scrollbar,
   color: var(--accent);
 }
 
+.book-page.tracking-on[data-track-style="color"] .w.ar.active {
+  color: var(--ink);
+}
+
 /* 2. Mürekkep Dolumu — spoken words are crisp, upcoming words gently dimmed via color (avoids stacking-context flicker on scroll) */
 .book-page.tracking-on.has-active[data-track-style="ink"] .w {
   color: rgba(var(--ink-rgb), 0.60);
@@ -380,6 +403,10 @@ body::-webkit-scrollbar,
 
 .book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w {
   color: rgba(var(--accent-rgb), 0.60);
+}
+
+.book-page.tracking-on.has-active[data-track-style="ink"] .w.ar {
+  color: rgba(var(--arabic-rgb), 0.56);
 }
 
 .book-page.tracking-on.tracking-smooth[data-track-style="ink"] .w {
@@ -394,6 +421,11 @@ body::-webkit-scrollbar,
 .book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w.spoken,
 .book-page.tracking-on.has-active[data-track-style="ink"] .para-heading .w.active {
   color: var(--accent);
+}
+
+.book-page.tracking-on.has-active[data-track-style="ink"] .w.ar.spoken,
+.book-page.tracking-on.has-active[data-track-style="ink"] .w.ar.active {
+  color: var(--arabic-ink);
 }
 
 /* 3. Kağıt Gölgesi — ultra-subtle warm tint behind active word, zero layout shift */
@@ -431,8 +463,10 @@ body::-webkit-scrollbar,
 }
 
 .w.ar {
-  font-size: 1.22em;
-  line-height: 1.4;
+  font-family: var(--font-arabic);
+  color: var(--arabic-ink);
+  font-size: 1.24em;
+  line-height: 1.5;
 }
 
 .w.w-bold {
