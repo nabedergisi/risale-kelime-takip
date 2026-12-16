@@ -3,6 +3,7 @@ package com.nabedergisi.nur;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -255,6 +256,13 @@ public class MainActivity extends Activity {
                     }
                 }
         );
+    }
+
+    @Override
+    public void onConfigurationChanged(Configuration newConfig) {
+        super.onConfigurationChanged(newConfig);
+        // Intentionally keep the active WebView and audio playback alive across
+        // Bluetooth HID remote sleep/disconnect, rotation, theme, and system changes.
     }
 
     @Override
