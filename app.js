@@ -2749,7 +2749,7 @@
     const initialId =
       (preferredEpId && manifest.episodes.some((e) => e.id === preferredEpId) && preferredEpId) ||
       (state.lastEpId && manifest.episodes.some((e) => e.id === state.lastEpId) && state.lastEpId) ||
-      (currentBookId === 'ikm' ? 'ikm-p02' : manifest.episodes[0].id);
+      manifest.episodes[0].id;
 
     els.tocSearch.value = '';
     renderToc();
@@ -2783,7 +2783,7 @@
     const initialBook =
       (hashBook && validBooks.includes(hashBook) && hashBook) ||
       (state.lastBookId && validBooks.includes(state.lastBookId) && state.lastBookId) ||
-      validBooks[0];
+      (validBooks.includes(BOOK_ID) ? BOOK_ID : validBooks[0]);
 
     await loadBook(initialBook, hashId || null);
   }
