@@ -54,6 +54,7 @@
     lineHeightVal: document.getElementById('lineHeightVal'),
     justifyToggle: document.getElementById('justifyToggle'),
     ambientEnabledToggle: document.getElementById('ambientEnabledToggle'),
+    ambientCacheStatus: document.getElementById('ambientCacheStatus'),
     ambientSettingsSub: document.getElementById('ambientSettingsSub'),
     ambientVolRange: document.getElementById('ambientVolRange'),
     ambientVolVal: document.getElementById('ambientVolVal'),
@@ -71,6 +72,7 @@
   };
 
   const AMBIENT_AUDIO_SRC = './audio/tren-yagmur.mp3';
+  const AMBIENT_CACHE_NAME = 'risale-kelime-takip-media-v1';
 
   // Persistent state
   const defaultState = {
@@ -1093,11 +1095,42 @@
   let ambientDeckGains = [1, 0];
   let ambientMasterGain = 0;
   let ambientLoaded = false;
+  let ambientLoadPromise = null;
+  let ambientBlobUrl = null;
+  let ambientStatusTimer = null;
   let ambientStandbyUnlocked = false;
   let ambientPlaying = false;
   let ambientCrossfading = false;
   let ambientCrossfadeTimer = null;
   let ambientFadeTimer = null;
+
+  function setAmbientCacheStatus(mode) {
+    const el = els.ambientCacheStatus;
+    if (!el) return;
+    if (ambientStatusTimer) {
+      clearTimeout(ambientStatusTimer);
+      ambientStatusTimer = null;
+    }
+    if (mode === 'loading') {
+      el.dataset.state = 'loading';
+      el.innerHTML = '<span class="ambient-cache-spinner" aria-hidden="true"></span><span>İniyor…</span>';
+      el.hidden = false;
+    } else if (mode === 'done') {
+      el.dataset.state = 'done';
+      el.textContent = 'Bitti';
+      el.hidden = false;
+      ambientStatusTimer = setTimeout(() => {
+        el.hidden = true;
+        el.textContent = '';
+        delete el.dataset.state;
+        ambientStatusTimer = null;
+      }, 1800);
+    } else {
+      el.hidden = true;
+      el.textContent = '';
+      delete el.dataset.state;
+    }
+  }
 
   function getAmbientTargetVol() {
     return Math.min(1, Math.max(0.05, Number(state.ambientVolume) || 0.35));
@@ -1112,13 +1145,48 @@
     }
   }
 
-  function ensureAmbientLoaded() {
-    if (ambientLoaded || ambientDecks.length < 2) return;
+  function assignAmbientSrc(src) {
     for (const deck of ambientDecks) {
-      deck.src = AMBIENT_AUDIO_SRC;
+      deck.src = src;
       deck.preload = 'auto';
     }
     ambientLoaded = true;
+  }
+
+  function ensureAmbientLoaded() {
+    if (ambientLoaded || ambientDecks.length < 2) return Promise.resolve();
+    if (ambientLoadPromise) return ambientLoadPromise;
+
+    ambientLoadPromise = (async () => {
+      if (SUPPORTS_CACHE_API) {
+        try {
+          const cache = await caches.open(AMBIENT_CACHE_NAME);
+          const cached = await cache.match(AMBIENT_AUDIO_SRC);
+          if (cached) {
+            const blob = await cached.blob();
+            ambientBlobUrl = URL.createObjectURL(blob);
+            assignAmbientSrc(ambientBlobUrl);
+            return;
+          }
+          setAmbientCacheStatus('loading');
+          const res = await fetch(AMBIENT_AUDIO_SRC);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          await cache.put(AMBIENT_AUDIO_SRC, res.clone());
+          const blob = await res.blob();
+          ambientBlobUrl = URL.createObjectURL(blob);
+          assignAmbientSrc(ambientBlobUrl);
+          setAmbientCacheStatus('done');
+          return;
+        } catch {
+          setAmbientCacheStatus('idle');
+        }
+      }
+      assignAmbientSrc(AMBIENT_AUDIO_SRC);
+    })().finally(() => {
+      ambientLoadPromise = null;
+    });
+
+    return ambientLoadPromise;
   }
 
   function unlockAmbientStandby() {
@@ -1274,8 +1342,13 @@
     const shouldPlay = Boolean(state.ambientEnabled) && (wantPlaying || !els.audio.paused);
 
     if (shouldPlay) {
-      ensureAmbientLoaded();
       ambientPlaying = true;
+      if (!ambientLoaded) {
+        ensureAmbientLoaded().then(() => {
+          if (ambientPlaying) syncAmbientAudio({ immediate, fromGesture: true });
+        });
+        return;
+      }
       const active = ambientDecks[ambientActiveIdx];
       const standby = ambientDecks[1 - ambientActiveIdx];
       if (!ambientCrossfading) {
@@ -1389,10 +1462,12 @@
     // Only toggle cleanly between 'playing' and 'paused' (no jarring spinner flash)
     const visualMode = mode === 'paused' ? 'paused' : 'playing';
     els.playBtn.dataset.mode = visualMode;
+    if (els.playerDock) els.playerDock.dataset.mode = visualMode;
     els.playBtn.setAttribute(
       'aria-label',
       visualMode === 'playing' ? 'Duraklat' : 'Oynat'
     );
+    requestAnimationFrame(() => updateEdgeCurtains());
   }
 
   function updateMediaSession() {
@@ -2547,6 +2622,7 @@
       state.ambientEnabled = els.ambientEnabledToggle.checked;
       applyAppearance();
       saveState();
+      if (state.ambientEnabled) ensureAmbientLoaded();
       syncAmbientAudio({ fromGesture: true });
     });
   }
