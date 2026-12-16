@@ -1927,10 +1927,10 @@
           const isAr = w.classList.contains('ar');
           winRects.push({ r, isAr });
 
-          const topThresh = dockTop + (isAr ? 4 : -1);
-          const botThresh = dockTop - (isAr ? 6 : 5);
+          const topThresh = dockTop + (isAr ? 6 : 4);
+          const botThresh = dockTop - (isAr ? 6 : 4);
           if (r.top < topThresh && r.bottom > botThresh) {
-            const padTop = isAr ? 5 : 2;
+            const padTop = isAr ? 6 : 4;
             if (r.top - padTop < slicedTop) slicedTop = r.top - padTop;
             clippedCenterSum += (r.top + r.bottom) * 0.5;
             clippedCount++;
@@ -1947,7 +1947,7 @@
             const { r, isAr } = winRects[k];
             const center = (r.top + r.bottom) * 0.5;
             if (Math.abs(center - clippedCenter) <= sameLineTol) {
-              const padTop = isAr ? 5 : 2;
+              const padTop = isAr ? 6 : 4;
               if (r.top - padTop < slicedTop) slicedTop = r.top - padTop;
             } else if (center < clippedCenter - sameLineTol) {
               prevLineBottom = Math.max(prevLineBottom, r.bottom);

@@ -578,7 +578,6 @@ body::-webkit-scrollbar,
   max-width: 700px;
   margin: 0 auto;
   padding: 8px 14px 10px;
-  transition: padding 0.2s ease;
 }
 
 .player-dock[data-mode="playing"] .dock-inner {
@@ -610,9 +609,9 @@ body::-webkit-scrollbar,
   height: 38px;
   width: 38px;
   border-radius: 50%;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--ink);
+  border: none;
+  background: transparent;
+  color: rgba(var(--ink-rgb), 0.72);
   display: inline-flex;
   align-items: center;
   justify-content: center;
