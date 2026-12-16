@@ -1732,6 +1732,15 @@
         lo = mid + 1;
       }
     }
+    // Mixed Latin/Arabic lines have non-monotonic rect.bottom values (taller .w.ar spans).
+    // Step backward across the local line neighborhood so we never skip an earlier tall word.
+    const backLimit = Math.max(0, ans - 40);
+    for (let i = ans - 1; i >= backLimit; i--) {
+      const w = wordEls[i];
+      if (w && w.getBoundingClientRect().bottom > y) {
+        ans = i;
+      }
+    }
     return ans;
   }
 
@@ -1755,32 +1764,58 @@
     // 1) Top curtain: hide any partially sliced line peeking at the very top
     let topCurtainH = 0;
     if (scroller.scrollTop >= 56) {
-      const firstIdx = findFirstWordBottomAfter(viewTop + 0.5);
-      if (firstIdx < wordEls.length && wordEls[firstIdx]) {
-        const r0 = wordEls[firstIdx].getBoundingClientRect();
-        // Partially clipped if its top is above the viewport top edge
-        if (r0.top < viewTop + 3 && r0.bottom > viewTop + 0.5) {
-          let clippedBottom = r0.bottom;
-          let isActiveOnClippedLine = firstIdx === activeIdx;
+      const firstIdx = findFirstWordBottomAfter(viewTop - 6);
+      if (firstIdx < wordEls.length) {
+        const winEnd = Math.min(wordEls.length, firstIdx + 80);
+        let clippedBottom = -Infinity;
+        let clippedCenterSum = 0;
+        let clippedCount = 0;
+        let clippedMaxH = 0;
+        let isActiveOnClippedLine = false;
+        const winRects = [];
+
+        for (let i = firstIdx; i < winEnd; i++) {
+          const w = wordEls[i];
+          if (!w) continue;
+          const r = w.getBoundingClientRect();
+          if (r.top > viewTop + 160) break;
+          const isAr = w.classList.contains('ar');
+          winRects.push({ i, r, isAr });
+
+          const topThresh = viewTop + (isAr ? 6 : 3);
+          const botThresh = viewTop - (isAr ? 4 : -0.5);
+          if (r.top < topThresh && r.bottom > botThresh) {
+            const padBot = isAr ? 5 : 2;
+            if (r.bottom + padBot > clippedBottom) clippedBottom = r.bottom + padBot;
+            clippedCenterSum += (r.top + r.bottom) * 0.5;
+            clippedCount++;
+            if (r.height > clippedMaxH) clippedMaxH = r.height;
+            if (i === activeIdx) isActiveOnClippedLine = true;
+          }
+        }
+
+        if (clippedCount > 0) {
+          const clippedCenter = clippedCenterSum / clippedCount;
+          const sameLineTol = Math.max(12, clippedMaxH * 0.45);
           let nextLineTop = Infinity;
-          // Scan forward across this line and into the start of the next line
-          const limit = Math.min(wordEls.length, firstIdx + 32);
-          for (let i = firstIdx + 1; i < limit; i++) {
-            const w = wordEls[i];
-            if (!w) continue;
-            const r = w.getBoundingClientRect();
-            if (r.top < viewTop + 3) {
-              if (r.bottom > clippedBottom) clippedBottom = r.bottom;
+
+          for (let k = 0; k < winRects.length; k++) {
+            const { i, r, isAr } = winRects[k];
+            const center = (r.top + r.bottom) * 0.5;
+            if (Math.abs(center - clippedCenter) <= sameLineTol) {
+              const padBot = isAr ? 5 : 2;
+              if (r.bottom + padBot > clippedBottom) clippedBottom = r.bottom + padBot;
               if (i === activeIdx) isActiveOnClippedLine = true;
-            } else if (r.top >= clippedBottom - 4) {
-              nextLineTop = Math.min(nextLineTop, r.top);
-              if (r.top > clippedBottom + 12) break;
+            } else if (center > clippedCenter + sameLineTol) {
+              const padTop = isAr ? 3 : 0;
+              nextLineTop = Math.min(nextLineTop, r.top - padTop);
             }
           }
+
           if (!isActiveOnClippedLine) {
-            const desired = Math.ceil(clippedBottom - viewTop + 3);
+            const desired = Math.ceil(clippedBottom - viewTop + 2);
             const maxSafe = isFinite(nextLineTop) ? Math.max(0, Math.floor(nextLineTop - viewTop - 2)) : desired;
-            topCurtainH = Math.max(0, Math.min(desired, maxSafe, 80));
+            topCurtainH = Math.max(0, Math.min(desired, maxSafe, 120));
           }
         }
       }
@@ -1799,41 +1834,56 @@
       els.chapterFooterNav.getBoundingClientRect().top < dockTop - 4;
 
     if (!footerVisible) {
-      const idxNearBottom = findFirstWordBottomAfter(dockTop - 5);
-      if (idxNearBottom < wordEls.length && wordEls[idxNearBottom]) {
-        const rb = wordEls[idxNearBottom].getBoundingClientRect();
-        // Partially clipped if it starts above dockTop but extends past dockTop - 5
-        if (rb.top < dockTop - 1 && rb.bottom > dockTop - 5) {
-          let slicedTop = rb.top;
+      const idxNearBottom = findFirstWordBottomAfter(dockTop - 8);
+      if (idxNearBottom < wordEls.length) {
+        const winStart = Math.max(0, idxNearBottom - 50);
+        const winEnd = Math.min(wordEls.length, idxNearBottom + 50);
+        let slicedTop = Infinity;
+        let clippedCenterSum = 0;
+        let clippedCount = 0;
+        let clippedMaxH = 0;
+        const winRects = [];
+
+        for (let i = winStart; i < winEnd; i++) {
+          const w = wordEls[i];
+          if (!w) continue;
+          const r = w.getBoundingClientRect();
+          if (r.top > dockTop + 120) break;
+          const isAr = w.classList.contains('ar');
+          winRects.push({ r, isAr });
+
+          const topThresh = dockTop + (isAr ? 4 : -1);
+          const botThresh = dockTop - (isAr ? 6 : 5);
+          if (r.top < topThresh && r.bottom > botThresh) {
+            const padTop = isAr ? 5 : 2;
+            if (r.top - padTop < slicedTop) slicedTop = r.top - padTop;
+            clippedCenterSum += (r.top + r.bottom) * 0.5;
+            clippedCount++;
+            if (r.height > clippedMaxH) clippedMaxH = r.height;
+          }
+        }
+
+        if (clippedCount > 0) {
+          const clippedCenter = clippedCenterSum / clippedCount;
+          const sameLineTol = Math.max(12, clippedMaxH * 0.45);
           let prevLineBottom = -Infinity;
-          // Scan backward across the same visual line (and find the previous intact line)
-          for (let i = idxNearBottom - 1; i >= Math.max(0, idxNearBottom - 28); i--) {
-            const w = wordEls[i];
-            if (!w) continue;
-            const r = w.getBoundingClientRect();
-            if (Math.abs(r.top - rb.top) <= Math.max(10, rb.height * 0.55)) {
-              if (r.top < slicedTop) slicedTop = r.top;
-            } else if (r.bottom <= slicedTop + 4) {
+
+          for (let k = 0; k < winRects.length; k++) {
+            const { r, isAr } = winRects[k];
+            const center = (r.top + r.bottom) * 0.5;
+            if (Math.abs(center - clippedCenter) <= sameLineTol) {
+              const padTop = isAr ? 5 : 2;
+              if (r.top - padTop < slicedTop) slicedTop = r.top - padTop;
+            } else if (center < clippedCenter - sameLineTol) {
               prevLineBottom = Math.max(prevLineBottom, r.bottom);
-              if (r.bottom < slicedTop - 16) break;
             }
           }
-          // Also scan forward on the same visual line in case an Arabic word is taller
-          for (let i = idxNearBottom + 1; i < Math.min(wordEls.length, idxNearBottom + 20); i++) {
-            const w = wordEls[i];
-            if (!w) continue;
-            const r = w.getBoundingClientRect();
-            if (Math.abs(r.top - rb.top) <= Math.max(10, rb.height * 0.55)) {
-              if (r.top < slicedTop) slicedTop = r.top;
-            } else {
-              break;
-            }
-          }
-          const desired = Math.ceil(dockTop - slicedTop + 3);
+
+          const desired = Math.ceil(dockTop - slicedTop + 2);
           const maxSafe = isFinite(prevLineBottom)
             ? Math.max(0, Math.floor(dockTop - prevLineBottom - 2))
             : desired;
-          bottomCurtainH = Math.max(0, Math.min(desired, maxSafe, 84));
+          bottomCurtainH = Math.max(0, Math.min(desired, maxSafe, 120));
           if (bottomCurtainH > 0) {
             effectiveBottomSafe = dockTop - bottomCurtainH - 2;
           }
