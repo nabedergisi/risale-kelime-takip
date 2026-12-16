@@ -159,6 +159,7 @@
   let stallWatchdogTimer = null;
   let consecutiveMseRecoveries = 0;
   let ignorePauseUntil = 0;
+  let streamTransitioning = false;
 
   // Smooth scroll & edge-curtain state
   let scrollAnimId = null;
@@ -319,6 +320,12 @@
     if (!streamStarted && stagedStartAt > 0) {
       return stagedStartAt;
     }
+    if (pendingSeekTime !== null) {
+      return pendingSeekTime;
+    }
+    if (mseState && mseState.chunksAppended === 0) {
+      return sliceBaseTime + (mseState.intraOffset || 0);
+    }
     return sliceBaseTime + (els.audio.currentTime || 0);
   }
 
@@ -354,6 +361,7 @@
     wantPlaying = false;
     consecutiveMseRecoveries = 0;
     ignorePauseUntil = 0;
+    streamTransitioning = false;
     tapSnapGuard = null;
     stopStallWatchdog();
     teardownMseStream();
@@ -446,7 +454,20 @@
   function waitSourceBufferIdle(sb) {
     if (!sb || !sb.updating) return Promise.resolve();
     return new Promise((resolve) => {
-      sb.addEventListener('updateend', () => resolve(), { once: true });
+      let done = false;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        sb.removeEventListener('updateend', finish);
+        sb.removeEventListener('error', finish);
+        sb.removeEventListener('abort', finish);
+        resolve();
+      };
+      const timer = setTimeout(finish, 5000);
+      sb.addEventListener('updateend', finish);
+      sb.addEventListener('error', finish);
+      sb.addEventListener('abort', finish);
     });
   }
 
@@ -455,20 +476,24 @@
       const onEnd = () => {
         sb.removeEventListener('updateend', onEnd);
         sb.removeEventListener('error', onErr);
+        sb.removeEventListener('abort', onErr);
         resolve();
       };
       const onErr = (e) => {
         sb.removeEventListener('updateend', onEnd);
         sb.removeEventListener('error', onErr);
+        sb.removeEventListener('abort', onErr);
         reject(e);
       };
       sb.addEventListener('updateend', onEnd);
       sb.addEventListener('error', onErr);
+      sb.addEventListener('abort', onErr);
       try {
         sb.appendBuffer(buf);
       } catch (err) {
         sb.removeEventListener('updateend', onEnd);
         sb.removeEventListener('error', onErr);
+        sb.removeEventListener('abort', onErr);
         reject(err);
       }
     });
@@ -477,16 +502,24 @@
   function removeFromSourceBuffer(sb, start, end) {
     return new Promise((resolve) => {
       if (end <= start) return resolve();
+      let done = false;
       const onEnd = () => {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
         sb.removeEventListener('updateend', onEnd);
+        sb.removeEventListener('error', onEnd);
+        sb.removeEventListener('abort', onEnd);
         resolve();
       };
+      const timer = setTimeout(onEnd, 5000);
       sb.addEventListener('updateend', onEnd);
+      sb.addEventListener('error', onEnd);
+      sb.addEventListener('abort', onEnd);
       try {
         sb.remove(start, end);
       } catch {
-        sb.removeEventListener('updateend', onEnd);
-        resolve();
+        onEnd();
       }
     });
   }
@@ -516,15 +549,37 @@
     return false;
   }
 
+  function nudgePastMseGap(cur) {
+    const b = els.audio.buffered;
+    if (!b || b.length < 2) return false;
+    for (let i = 0; i < b.length; i++) {
+      const s = b.start(i);
+      if (s > cur + 0.01 && s - cur <= 1.5) {
+        try {
+          els.audio.currentTime = s + 0.02;
+          return true;
+        } catch {
+          return false;
+        }
+      }
+    }
+    return false;
+  }
+
   function recoverPlayback() {
     if (!currentAudioUrl || !wantPlaying) return;
     const now = performance.now();
     if (now - lastRecoveryTs < 4000) return;
     lastRecoveryTs = now;
     const resumeAt = getPlaybackTime();
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
     lastAudioAdvanceTime = -1;
     lastAudioAdvanceTs = now;
-    ignorePauseUntil = now + 600;
+    streamTransitioning = true;
+    ignorePauseUntil = now + 2500;
     if (canUseMseRange() && consecutiveMseRecoveries < 2) {
       consecutiveMseRecoveries++;
       startMseStreamAt(resumeAt, { autoplay: true });
@@ -557,6 +612,10 @@
       }
       // Audio time has not moved while playback is desired
       const stalledMs = now - lastAudioAdvanceTs;
+      if (stalledMs > 2500 && mseState && !els.audio.paused && nudgePastMseGap(cur)) {
+        lastAudioAdvanceTs = now;
+        return;
+      }
       if (stalledMs > 6500) {
         if (mseState && !mseState.eof) {
           if (mseState.mediaSource.readyState !== 'open') {
@@ -658,6 +717,7 @@
       if (st.id !== mseStreamSeq) return;
       st.nextIdx = idxB;
       st.chunksAppended++;
+      st.consecutiveFetchErrors = 0;
 
       // Apply exact sub-second offset right after the first chunk lands (0.000s VBR drift)
       if (st.chunksAppended === 1) {
@@ -684,9 +744,14 @@
           }
         }
         if (st.wantAutoplay && els.audio.paused) {
-          els.audio.play().catch(() => {
-            wantPlaying = false;
-            setPlayUI('paused');
+          els.audio.play().catch((err) => {
+            if (err && err.name === 'AbortError') return;
+            if (err && err.name === 'NotAllowedError') {
+              streamTransitioning = false;
+              wantPlaying = false;
+              stopStallWatchdog();
+              setPlayUI('paused');
+            }
           });
         }
       }
@@ -699,8 +764,21 @@
       }
     } catch (err) {
       if (err && err.name === 'AbortError') return;
-      // Graceful fallback to direct streaming if Range/MSE fails at startup OR mid-playback
-      if (st.id === mseStreamSeq && currentAudioUrl) {
+      // Keep MSE alive on transient network errors while buffered audio is still available
+      const isSourceBufferErr = err && (err.name === 'QuotaExceededError' || err.type === 'error');
+      const localT = els.audio.currentTime || 0;
+      const bufferedAhead = getBufferedEndAt(localT) - localT;
+      if (
+        st.id === mseStreamSeq &&
+        st.chunksAppended > 0 &&
+        st.mediaSource.readyState === 'open' &&
+        !isSourceBufferErr &&
+        bufferedAhead > 2 &&
+        (st.consecutiveFetchErrors || 0) < 2
+      ) {
+        st.consecutiveFetchErrors = (st.consecutiveFetchErrors || 0) + 1;
+      } else if (st.id === mseStreamSeq && currentAudioUrl) {
+        // Graceful fallback to direct streaming if Range/MSE fails at startup OR mid-playback
         const fallbackTarget = st.chunksAppended === 0
           ? sliceBaseTime + st.intraOffset
           : getPlaybackTime();
@@ -714,7 +792,12 @@
     }
 
     // If still below buffer-ahead threshold while playing, queue one more chunk
-    if (st.id === mseStreamSeq && !st.eof && (wantPlaying || !els.audio.paused)) {
+    if (
+      st.id === mseStreamSeq &&
+      !st.eof &&
+      !(st.consecutiveFetchErrors > 0) &&
+      (wantPlaying || !els.audio.paused)
+    ) {
       maybeBufferAhead(true);
     }
   }
@@ -737,9 +820,12 @@
 
   function startDirectStreamAt(targetTime, { autoplay = false } = {}) {
     if (!currentAudioUrl) return;
-    if (autoplay) {
-      ignorePauseUntil = performance.now() + 600;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
+    streamTransitioning = autoplay;
+    ignorePauseUntil = autoplay ? performance.now() + 2500 : 0;
     teardownMseStream();
     sliceBaseTime = 0;
     streamStarted = true;
@@ -754,6 +840,7 @@
       els.audio.play().catch((err) => {
         // Ignore AbortError or premature play() before loadedmetadata resolves
         if ((err && err.name === 'AbortError') || pendingAutoplay) return;
+        streamTransitioning = false;
         wantPlaying = false;
         stopStallWatchdog();
         setPlayUI('paused');
@@ -781,9 +868,12 @@
       startIdx -= 1;
     }
 
-    if (autoplay) {
-      ignorePauseUntil = performance.now() + 600;
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
     }
+    streamTransitioning = autoplay;
+    ignorePauseUntil = autoplay ? performance.now() + 2500 : 0;
     teardownMseStream();
     const id = mseStreamSeq;
     sliceBaseTime = startIdx * stepDur;
@@ -808,6 +898,7 @@
       mutedForSeek: muteForSeek,
       wantAutoplay: autoplay,
       chunksAppended: 0,
+      consecutiveFetchErrors: 0,
       fetching: false,
       eof: false,
       ctrl: null,
@@ -1321,6 +1412,7 @@
       }
     });
     navigator.mediaSession.setActionHandler('pause', () => {
+      streamTransitioning = false;
       ignorePauseUntil = 0;
       pendingAutoplay = false;
       wantPlaying = false;
@@ -1872,7 +1964,9 @@
 
     const topSafe = viewTop + 10;
     const bottomSafe =
-      effectiveBottomSafe !== null && effectiveBottomSafe < dockTop
+      effectiveBottomSafe !== null &&
+      effectiveBottomSafe < dockTop &&
+      dockTop - effectiveBottomSafe <= 90
         ? effectiveBottomSafe
         : dockTop - 10;
 
@@ -2045,7 +2139,11 @@
   }
 
   function tick(now) {
-    if (pendingSeekTime !== null || (mseState && mseState.mutedForSeek)) {
+    if (
+      streamTransitioning ||
+      pendingSeekTime !== null ||
+      (mseState && (mseState.chunksAppended === 0 || mseState.mutedForSeek))
+    ) {
       if (!els.audio.paused) {
         rafId = requestAnimationFrame(tick);
       }
@@ -2223,6 +2321,7 @@
       pendingAutoplay = false;
       els.audio.play().catch((err) => {
         if (err && err.name === 'AbortError') return;
+        streamTransitioning = false;
         wantPlaying = false;
         stopStallWatchdog();
         setPlayUI('paused');
@@ -2241,8 +2340,11 @@
   els.audio.addEventListener('timeupdate', () => {
     // Ensures read-ahead chunking & next-chapter preloading keep running when screen is locked (rAF throttled)
     if (!els.audio.paused) {
-      lastAudioAdvanceTime = els.audio.currentTime || 0;
-      lastAudioAdvanceTs = performance.now();
+      const cur = els.audio.currentTime || 0;
+      if (Math.abs(cur - lastAudioAdvanceTime) > 0.05) {
+        lastAudioAdvanceTime = cur;
+        lastAudioAdvanceTs = performance.now();
+      }
       maybeBufferAhead();
       maybePreloadNextEpisode(getPlaybackTime());
     }
@@ -2254,6 +2356,7 @@
     syncAmbientAudio();
   });
   els.audio.addEventListener('playing', () => {
+    streamTransitioning = false;
     wantPlaying = true;
     setPlayUI('playing');
     els.audio.playbackRate = 1.0;
@@ -2268,6 +2371,7 @@
   });
   els.audio.addEventListener('pause', () => {
     const isTransitioning =
+      streamTransitioning ||
       performance.now() < ignorePauseUntil ||
       pendingAutoplay ||
       (mseState && mseState.chunksAppended === 0 && mseState.wantAutoplay);
@@ -2316,6 +2420,7 @@
       recoverPlayback();
       return;
     }
+    streamTransitioning = false;
     stopStallWatchdog();
     setPlayUI('paused');
     syncAmbientAudio();
@@ -2324,7 +2429,7 @@
   // Player controls
   els.playBtn.addEventListener('click', () => {
     els.playBtn.blur();
-    if (els.audio.paused) {
+    if (els.audio.paused && !streamTransitioning) {
       wantPlaying = true;
       syncAmbientAudio({ fromGesture: true });
       const streamBroken =
@@ -2341,6 +2446,7 @@
         if (currentAudioUrl) {
           recoverPlayback();
         } else {
+          streamTransitioning = false;
           wantPlaying = false;
           stopStallWatchdog();
           setPlayUI('paused');
@@ -2349,6 +2455,7 @@
       });
       maybeBufferAhead(true);
     } else {
+      streamTransitioning = false;
       ignorePauseUntil = 0;
       pendingAutoplay = false;
       wantPlaying = false;
