@@ -1512,7 +1512,7 @@
       history.replaceState(null, '', `#${ep.id}`);
     }
 
-    els.topbarChapter.textContent = `${ep.index}. ${ep.title}`;
+    els.topbarChapter.textContent = ep.title;
     els.chapterFooterNav.hidden = true;
     activeIdx = -1;
     lastActiveTop = -1;
