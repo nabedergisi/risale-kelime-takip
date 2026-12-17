@@ -1429,12 +1429,9 @@
       btn.type = 'button';
       btn.className = 'toc-item' + (currentEp && currentEp.id === ep.id ? ' active' : '');
       const savedPos = state.positions[ep.id] || 0;
-      const done = !!state.completed[ep.id];
-      const progressNote = done
-        ? 'Tamamlandı'
-        : savedPos > 5
-          ? `Kaldığın yer: ${fmtTime(savedPos)}`
-          : `${ep.word_count.toLocaleString('tr-TR')} kelime`;
+      const progressNote = savedPos > 5
+        ? `Kaldığın yer: ${fmtTime(savedPos)}`
+        : `${ep.word_count.toLocaleString('tr-TR')} kelime`;
 
       btn.innerHTML = `
         <span class="toc-num">${ep.index}</span>
@@ -1442,7 +1439,6 @@
           <div class="toc-name">${escapeHtml(ep.title)}</div>
           <div class="toc-meta">${fmtTime(ep.duration_sec)} · ${progressNote}</div>
         </span>
-        ${done ? '<span class="toc-done" title="Dinlendi">✓</span>' : ''}
       `;
       btn.addEventListener('click', () => {
         setDrawerOpen(false);
