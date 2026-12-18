@@ -1,0 +1,425 @@
+[
+  {
+    "id": "asamusa-p01",
+    "title": "Meyve Risalesi — Mukaddime, 1.Mesele",
+    "word_count": 917,
+    "mean_conf": 0.909,
+    "median_conf": 0.983,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p02",
+    "title": "Meyve Risalesi — 2.Mesele",
+    "word_count": 969,
+    "mean_conf": 0.941,
+    "median_conf": 0.992,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p03",
+    "title": "Meyve Risalesi — 3.Mesele",
+    "word_count": 1064,
+    "mean_conf": 0.953,
+    "median_conf": 0.994,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p04",
+    "title": "Meyve Risalesi — 4.Mesele",
+    "word_count": 625,
+    "mean_conf": 0.954,
+    "median_conf": 0.993,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p05",
+    "title": "Meyve Risalesi — 5.Mesele",
+    "word_count": 282,
+    "mean_conf": 0.95,
+    "median_conf": 0.992,
+    "low_conf_count": 2,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p06",
+    "title": "Meyve Risalesi — 6.Mesele",
+    "word_count": 1204,
+    "mean_conf": 0.943,
+    "median_conf": 0.992,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p07",
+    "title": "Meyve Risalesi — 7.Mesele - 01",
+    "word_count": 1934,
+    "mean_conf": 0.937,
+    "median_conf": 0.99,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p08",
+    "title": "Meyve Risalesi — 7.Mesele - 02",
+    "word_count": 1917,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p09",
+    "title": "Meyve Risalesi — 8.Mesele - 01",
+    "word_count": 1802,
+    "mean_conf": 0.954,
+    "median_conf": 0.992,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p10",
+    "title": "Meyve Risalesi — 8.Mesele - 02",
+    "word_count": 1645,
+    "mean_conf": 0.933,
+    "median_conf": 0.99,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p11",
+    "title": "Meyve Risalesi — 8.Mesele - 03",
+    "word_count": 851,
+    "mean_conf": 0.92,
+    "median_conf": 0.988,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p12",
+    "title": "Meyve Risalesi — 9.Mesele",
+    "word_count": 1835,
+    "mean_conf": 0.934,
+    "median_conf": 0.991,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p13",
+    "title": "Meyve Risalesi — 10.Mesele - 01",
+    "word_count": 1292,
+    "mean_conf": 0.943,
+    "median_conf": 0.991,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p14",
+    "title": "Meyve Risalesi — 10.Mesele - 02",
+    "word_count": 1672,
+    "mean_conf": 0.929,
+    "median_conf": 0.989,
+    "low_conf_count": 46,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p15",
+    "title": "Meyve Risalesi — 10.Mesele - 03",
+    "word_count": 1136,
+    "mean_conf": 0.949,
+    "median_conf": 0.991,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p16",
+    "title": "Meyve Risalesi — 11.Mesele - 01",
+    "word_count": 2529,
+    "mean_conf": 0.947,
+    "median_conf": 0.992,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p17",
+    "title": "Meyve Risalesi — 11.Mesele - 02",
+    "word_count": 1519,
+    "mean_conf": 0.898,
+    "median_conf": 0.987,
+    "low_conf_count": 83,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p18",
+    "title": "Meyve Risalesi — 11.Mesele - 03",
+    "word_count": 1371,
+    "mean_conf": 0.938,
+    "median_conf": 0.987,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p19",
+    "title": "1.Hüccet-i İmaniye",
+    "word_count": 1906,
+    "mean_conf": 0.911,
+    "median_conf": 0.987,
+    "low_conf_count": 90,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p20",
+    "title": "1.Hüccet-i İmaniye — 2",
+    "word_count": 1551,
+    "mean_conf": 0.87,
+    "median_conf": 0.982,
+    "low_conf_count": 152,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p21",
+    "title": "1.Hüccet-i İmaniye — 3",
+    "word_count": 2648,
+    "mean_conf": 0.916,
+    "median_conf": 0.988,
+    "low_conf_count": 119,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p22",
+    "title": "1.Hüccet-i İmaniye — 4",
+    "word_count": 1941,
+    "mean_conf": 0.945,
+    "median_conf": 0.992,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p23",
+    "title": "1.Hüccet-i İmaniye — 5",
+    "word_count": 1985,
+    "mean_conf": 0.927,
+    "median_conf": 0.99,
+    "low_conf_count": 73,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p24",
+    "title": "1.Hüccet-i İmaniye — 6",
+    "word_count": 1343,
+    "mean_conf": 0.901,
+    "median_conf": 0.989,
+    "low_conf_count": 79,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p25",
+    "title": "1.Hüccet-i İmaniye — 7",
+    "word_count": 1221,
+    "mean_conf": 0.878,
+    "median_conf": 0.981,
+    "low_conf_count": 108,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p26",
+    "title": "2.Hüccet-i İmaniye — 1",
+    "word_count": 1270,
+    "mean_conf": 0.931,
+    "median_conf": 0.99,
+    "low_conf_count": 34,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p27",
+    "title": "2.Hüccet-i İmaniye",
+    "word_count": 1832,
+    "mean_conf": 0.932,
+    "median_conf": 0.99,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p28",
+    "title": "2.Hüccet-i İmaniye — 3",
+    "word_count": 805,
+    "mean_conf": 0.907,
+    "median_conf": 0.987,
+    "low_conf_count": 46,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p29",
+    "title": "3.Hüccet-i İmaniye — 1",
+    "word_count": 1932,
+    "mean_conf": 0.944,
+    "median_conf": 0.994,
+    "low_conf_count": 41,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p30",
+    "title": "3.Hüccet-i İmaniye — 2",
+    "word_count": 2881,
+    "mean_conf": 0.953,
+    "median_conf": 0.993,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p31",
+    "title": "3.Hüccet-i İmaniye",
+    "word_count": 1777,
+    "mean_conf": 0.944,
+    "median_conf": 0.992,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p32",
+    "title": "4.Hüccet-i İmaniye",
+    "word_count": 1008,
+    "mean_conf": 0.941,
+    "median_conf": 0.992,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p33",
+    "title": "5.Hüccet-i İmaniye",
+    "word_count": 2529,
+    "mean_conf": 0.936,
+    "median_conf": 0.992,
+    "low_conf_count": 54,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p34",
+    "title": "6.Hüccet-i İmaniye",
+    "word_count": 1110,
+    "mean_conf": 0.94,
+    "median_conf": 0.991,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p35",
+    "title": "7.Hüccet-i İmaniye",
+    "word_count": 508,
+    "mean_conf": 0.942,
+    "median_conf": 0.988,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p36",
+    "title": "8.Hüccet-i İmaniye — 1",
+    "word_count": 991,
+    "mean_conf": 0.919,
+    "median_conf": 0.988,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p37",
+    "title": "8.Hüccet-i İmaniye — 2",
+    "word_count": 1091,
+    "mean_conf": 0.949,
+    "median_conf": 0.992,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p38",
+    "title": "8.Hüccet-i İmaniye — 3",
+    "word_count": 1091,
+    "mean_conf": 0.96,
+    "median_conf": 0.992,
+    "low_conf_count": 2,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p39",
+    "title": "8.Hüccet-i İmaniye — 4",
+    "word_count": 863,
+    "mean_conf": 0.948,
+    "median_conf": 0.992,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p40",
+    "title": "8.Hüccet-i İmaniye — 5",
+    "word_count": 1123,
+    "mean_conf": 0.929,
+    "median_conf": 0.986,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p41",
+    "title": "9.Hüccet-i İmaniye — 1",
+    "word_count": 1048,
+    "mean_conf": 0.865,
+    "median_conf": 0.984,
+    "low_conf_count": 121,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p42",
+    "title": "9.Hüccet-i İmaniye — 2",
+    "word_count": 2500,
+    "mean_conf": 0.936,
+    "median_conf": 0.988,
+    "low_conf_count": 57,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p43",
+    "title": "10.Hüccet-i İmaniye",
+    "word_count": 1257,
+    "mean_conf": 0.933,
+    "median_conf": 0.991,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p44",
+    "title": "10.Hüccet-i İmaniye — 2",
+    "word_count": 888,
+    "mean_conf": 0.942,
+    "median_conf": 0.991,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p45",
+    "title": "11.Hüccet-i İmaniye",
+    "word_count": 1358,
+    "mean_conf": 0.932,
+    "median_conf": 0.994,
+    "low_conf_count": 50,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p46",
+    "title": "11.Hüccet-i İmaniye — 2",
+    "word_count": 1321,
+    "mean_conf": 0.951,
+    "median_conf": 0.994,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "asamusa-p47",
+    "title": "11.Hüccet-i İmaniye — 3",
+    "word_count": 1497,
+    "mean_conf": 0.915,
+    "median_conf": 0.993,
+    "low_conf_count": 89,
+    "status": "ok"
+  }
+]

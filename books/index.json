@@ -71,6 +71,15 @@
       "episode_count": 42,
       "total_duration_sec": 41432,
       "manifest_path": "books/isarat/manifest.json"
+    },
+    {
+      "id": "asamusa",
+      "title": "Asâ-yı Mûsâ",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 47,
+      "total_duration_sec": 37601,
+      "manifest_path": "books/asamusa/manifest.json"
     }
   ]
 }
