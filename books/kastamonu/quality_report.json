@@ -1,0 +1,236 @@
+[
+  {
+    "id": "kastamonu-p01",
+    "title": "Kastamonu — 1",
+    "word_count": 1295,
+    "mean_conf": 0.945,
+    "median_conf": 0.989,
+    "low_conf_count": 5,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p02",
+    "title": "Kastamonu — 2",
+    "word_count": 2266,
+    "mean_conf": 0.929,
+    "median_conf": 0.989,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p03",
+    "title": "Kastamonu — 3",
+    "word_count": 2639,
+    "mean_conf": 0.931,
+    "median_conf": 0.987,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p04",
+    "title": "Kastamonu — 4",
+    "word_count": 2438,
+    "mean_conf": 0.916,
+    "median_conf": 0.987,
+    "low_conf_count": 75,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p05",
+    "title": "Kastamonu — 5",
+    "word_count": 2480,
+    "mean_conf": 0.927,
+    "median_conf": 0.988,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p06",
+    "title": "Kastamonu — 6",
+    "word_count": 2859,
+    "mean_conf": 0.907,
+    "median_conf": 0.985,
+    "low_conf_count": 98,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p07",
+    "title": "Kastamonu — 7",
+    "word_count": 2685,
+    "mean_conf": 0.935,
+    "median_conf": 0.989,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p08",
+    "title": "Kastamonu — 8",
+    "word_count": 2500,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 54,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p09",
+    "title": "Kastamonu — 9",
+    "word_count": 2372,
+    "mean_conf": 0.928,
+    "median_conf": 0.987,
+    "low_conf_count": 49,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p10",
+    "title": "Kastamonu — 10",
+    "word_count": 2640,
+    "mean_conf": 0.928,
+    "median_conf": 0.988,
+    "low_conf_count": 51,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p11",
+    "title": "Kastamonu — 11",
+    "word_count": 2999,
+    "mean_conf": 0.939,
+    "median_conf": 0.99,
+    "low_conf_count": 42,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p12",
+    "title": "Kastamonu — 12",
+    "word_count": 2594,
+    "mean_conf": 0.929,
+    "median_conf": 0.988,
+    "low_conf_count": 51,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p13",
+    "title": "Kastamonu — 13",
+    "word_count": 2974,
+    "mean_conf": 0.944,
+    "median_conf": 0.989,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p14",
+    "title": "Kastamonu — 14",
+    "word_count": 2705,
+    "mean_conf": 0.943,
+    "median_conf": 0.991,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p15",
+    "title": "Kastamonu — 15",
+    "word_count": 2429,
+    "mean_conf": 0.939,
+    "median_conf": 0.99,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p16",
+    "title": "Kastamonu — 16",
+    "word_count": 1976,
+    "mean_conf": 0.952,
+    "median_conf": 0.993,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p17",
+    "title": "Kastamonu — 17",
+    "word_count": 2013,
+    "mean_conf": 0.94,
+    "median_conf": 0.987,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p18",
+    "title": "Kastamonu — 18",
+    "word_count": 2107,
+    "mean_conf": 0.886,
+    "median_conf": 0.979,
+    "low_conf_count": 135,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p19",
+    "title": "Kastamonu — 19",
+    "word_count": 3650,
+    "mean_conf": 0.924,
+    "median_conf": 0.984,
+    "low_conf_count": 55,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p20",
+    "title": "Kastamonu — 20",
+    "word_count": 2846,
+    "mean_conf": 0.906,
+    "median_conf": 0.986,
+    "low_conf_count": 121,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p21",
+    "title": "Kastamonu — 21",
+    "word_count": 2797,
+    "mean_conf": 0.935,
+    "median_conf": 0.991,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p22",
+    "title": "Kastamonu — 22",
+    "word_count": 2701,
+    "mean_conf": 0.922,
+    "median_conf": 0.988,
+    "low_conf_count": 74,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p23",
+    "title": "Kastamonu — 23",
+    "word_count": 2781,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p24",
+    "title": "Kastamonu — 24",
+    "word_count": 2328,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p25",
+    "title": "Kastamonu — 25",
+    "word_count": 2666,
+    "mean_conf": 0.941,
+    "median_conf": 0.989,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "kastamonu-p26",
+    "title": "Kastamonu — 26",
+    "word_count": 2130,
+    "mean_conf": 0.927,
+    "median_conf": 0.988,
+    "low_conf_count": 41,
+    "status": "ok"
+  }
+]

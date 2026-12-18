@@ -136,14 +136,31 @@ def compute_emissions_overlapped(
         tensors = [waveform[:, ws:we] for ws, we, _, _ in batch_windows]
         lengths = {t.shape[1] for t in tensors}
         if len(lengths) == 1 and len(tensors) > 1:
-            batch_in = torch.cat(tensors, dim=0).to(device, non_blocking=True)
+            if getattr(model, "normalize_waveform", False):
+                batch_in = torch.cat(
+                    [torch.nn.functional.layer_norm(t, t.shape) for t in tensors],
+                    dim=0,
+                ).to(device, non_blocking=True)
+            else:
+                batch_in = torch.cat(tensors, dim=0).to(device, non_blocking=True)
+            backbone = getattr(model, "model", model)
             with torch.inference_mode():
                 if use_fp16 and device.type == "cuda":
                     with torch.amp.autocast("cuda", dtype=torch.float16):
-                        em_batch, _ = model(batch_in)
+                        em_batch, _ = backbone(batch_in)
                 else:
-                    em_batch, _ = model(batch_in)
-            em_batch = em_batch.float().cpu()
+                    em_batch, _ = backbone(batch_in)
+            em_batch = em_batch.float()
+            if getattr(model, "apply_log_softmax", False):
+                em_batch = torch.nn.functional.log_softmax(em_batch, dim=-1)
+            if getattr(model, "append_star", False):
+                star_dim = torch.zeros(
+                    (em_batch.size(0), em_batch.size(1), 1),
+                    dtype=em_batch.dtype,
+                    device=em_batch.device,
+                )
+                em_batch = torch.cat((em_batch, star_dim), dim=-1)
+            em_batch = em_batch.cpu()
             return [em_batch[i:i + 1] for i in range(len(tensors))]
 
         out_ems = []

@@ -8,6 +8,15 @@
       "episode_count": 33,
       "total_duration_sec": 27316,
       "manifest_path": "books/ikm/manifest.json"
+    },
+    {
+      "id": "kastamonu",
+      "title": "Kastamonu Lâhikası",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 26,
+      "total_duration_sec": 34636,
+      "manifest_path": "books/kastamonu/manifest.json"
     }
   ]
 }
