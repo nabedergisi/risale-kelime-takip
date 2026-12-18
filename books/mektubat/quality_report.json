@@ -1,0 +1,722 @@
+[
+  {
+    "id": "mektubat-p01",
+    "title": "1.Mektup",
+    "word_count": 2241,
+    "mean_conf": 0.938,
+    "median_conf": 0.99,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p02",
+    "title": "2.Mektup",
+    "word_count": 492,
+    "mean_conf": 0.936,
+    "median_conf": 0.993,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p03",
+    "title": "3.Mektup",
+    "word_count": 1090,
+    "mean_conf": 0.941,
+    "median_conf": 0.993,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p04",
+    "title": "4.Mektup",
+    "word_count": 523,
+    "mean_conf": 0.92,
+    "median_conf": 0.988,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p05",
+    "title": "5.Mektup",
+    "word_count": 396,
+    "mean_conf": 0.943,
+    "median_conf": 0.989,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p06",
+    "title": "6.Mektup",
+    "word_count": 622,
+    "mean_conf": 0.89,
+    "median_conf": 0.987,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p07",
+    "title": "7.Mektup",
+    "word_count": 572,
+    "mean_conf": 0.913,
+    "median_conf": 0.985,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p08",
+    "title": "8.Mektup",
+    "word_count": 458,
+    "mean_conf": 0.931,
+    "median_conf": 0.993,
+    "low_conf_count": 5,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p09",
+    "title": "9.Mektup",
+    "word_count": 1119,
+    "mean_conf": 0.944,
+    "median_conf": 0.993,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p10",
+    "title": "10.Mektup",
+    "word_count": 756,
+    "mean_conf": 0.935,
+    "median_conf": 0.99,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p11",
+    "title": "11.Mektup",
+    "word_count": 667,
+    "mean_conf": 0.943,
+    "median_conf": 0.994,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p12",
+    "title": "12.Mektup",
+    "word_count": 1296,
+    "mean_conf": 0.944,
+    "median_conf": 0.992,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p13",
+    "title": "13.Mektup",
+    "word_count": 1184,
+    "mean_conf": 0.937,
+    "median_conf": 0.993,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p14",
+    "title": "14.Mektup",
+    "word_count": 5,
+    "mean_conf": 0.984,
+    "median_conf": 0.996,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p15",
+    "title": "15.Mektup",
+    "word_count": 3050,
+    "mean_conf": 0.936,
+    "median_conf": 0.989,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p16",
+    "title": "16.Mektup",
+    "word_count": 2315,
+    "mean_conf": 0.95,
+    "median_conf": 0.994,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p17",
+    "title": "16.Mektup — 2",
+    "word_count": 2482,
+    "mean_conf": 0.953,
+    "median_conf": 0.994,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p18",
+    "title": "17.Mektup",
+    "word_count": 908,
+    "mean_conf": 0.932,
+    "median_conf": 0.992,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p19",
+    "title": "18.Mektup",
+    "word_count": 2104,
+    "mean_conf": 0.924,
+    "median_conf": 0.99,
+    "low_conf_count": 63,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p20",
+    "title": "19.Mektup",
+    "word_count": 1887,
+    "mean_conf": 0.926,
+    "median_conf": 0.987,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p21",
+    "title": "19.Mektup — 2",
+    "word_count": 1397,
+    "mean_conf": 0.934,
+    "median_conf": 0.989,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p22",
+    "title": "19.Mektup — 3",
+    "word_count": 1899,
+    "mean_conf": 0.898,
+    "median_conf": 0.974,
+    "low_conf_count": 72,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p23",
+    "title": "19.Mektup — 4",
+    "word_count": 2097,
+    "mean_conf": 0.9,
+    "median_conf": 0.976,
+    "low_conf_count": 49,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p24",
+    "title": "19.Mektup — 5",
+    "word_count": 2191,
+    "mean_conf": 0.924,
+    "median_conf": 0.988,
+    "low_conf_count": 44,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p25",
+    "title": "19.Mektup — 6",
+    "word_count": 1771,
+    "mean_conf": 0.912,
+    "median_conf": 0.987,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p26",
+    "title": "19.Mektup — 7",
+    "word_count": 1384,
+    "mean_conf": 0.891,
+    "median_conf": 0.973,
+    "low_conf_count": 50,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p27",
+    "title": "19.Mektup — 8",
+    "word_count": 1869,
+    "mean_conf": 0.888,
+    "median_conf": 0.973,
+    "low_conf_count": 70,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p28",
+    "title": "19.Mektup",
+    "word_count": 2284,
+    "mean_conf": 0.901,
+    "median_conf": 0.981,
+    "low_conf_count": 88,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p29",
+    "title": "19.Mektup — 10",
+    "word_count": 2583,
+    "mean_conf": 0.903,
+    "median_conf": 0.982,
+    "low_conf_count": 68,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p30",
+    "title": "19.Mektup — 11",
+    "word_count": 3264,
+    "mean_conf": 0.907,
+    "median_conf": 0.986,
+    "low_conf_count": 97,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p31",
+    "title": "19.Mektup — 12",
+    "word_count": 2603,
+    "mean_conf": 0.884,
+    "median_conf": 0.977,
+    "low_conf_count": 172,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p32",
+    "title": "19.Mektup — 13",
+    "word_count": 1926,
+    "mean_conf": 0.899,
+    "median_conf": 0.981,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p33",
+    "title": "19.Mektup — 14",
+    "word_count": 526,
+    "mean_conf": 0.895,
+    "median_conf": 0.975,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p34",
+    "title": "19.Mektup — 15",
+    "word_count": 1462,
+    "mean_conf": 0.902,
+    "median_conf": 0.985,
+    "low_conf_count": 64,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p35",
+    "title": "19.Mektup — 16",
+    "word_count": 1807,
+    "mean_conf": 0.873,
+    "median_conf": 0.983,
+    "low_conf_count": 154,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p36",
+    "title": "19.Mektup — 17",
+    "word_count": 1370,
+    "mean_conf": 0.927,
+    "median_conf": 0.986,
+    "low_conf_count": 34,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p37",
+    "title": "19.Mektup — 18",
+    "word_count": 1925,
+    "mean_conf": 0.941,
+    "median_conf": 0.989,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p38",
+    "title": "19.Mektup",
+    "word_count": 1437,
+    "mean_conf": 0.841,
+    "median_conf": 0.971,
+    "low_conf_count": 181,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p39",
+    "title": "19.Mektup — 20",
+    "word_count": 1122,
+    "mean_conf": 0.91,
+    "median_conf": 0.985,
+    "low_conf_count": 43,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p40",
+    "title": "19.Mektup — 21",
+    "word_count": 1443,
+    "mean_conf": 0.869,
+    "median_conf": 0.976,
+    "low_conf_count": 145,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p41",
+    "title": "19.Mektup — 22",
+    "word_count": 1977,
+    "mean_conf": 0.921,
+    "median_conf": 0.988,
+    "low_conf_count": 74,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p42",
+    "title": "20.Mektup — 1.Makam",
+    "word_count": 2142,
+    "mean_conf": 0.931,
+    "median_conf": 0.99,
+    "low_conf_count": 51,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p43",
+    "title": "20.Mektup — 2.Makam – 01",
+    "word_count": 2330,
+    "mean_conf": 0.924,
+    "median_conf": 0.99,
+    "low_conf_count": 78,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p44",
+    "title": "20.Mektup — 2.Makam – 02",
+    "word_count": 1437,
+    "mean_conf": 0.94,
+    "median_conf": 0.99,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p45",
+    "title": "20.Mektup — 2.Makam – 03",
+    "word_count": 1762,
+    "mean_conf": 0.915,
+    "median_conf": 0.99,
+    "low_conf_count": 95,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p46",
+    "title": "20.Mektup — 2.Makam – 04",
+    "word_count": 2990,
+    "mean_conf": 0.918,
+    "median_conf": 0.988,
+    "low_conf_count": 90,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p47",
+    "title": "20.Mektup — 2.Makam – 05",
+    "word_count": 1372,
+    "mean_conf": 0.89,
+    "median_conf": 0.989,
+    "low_conf_count": 112,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p48",
+    "title": "21.Mektup",
+    "word_count": 789,
+    "mean_conf": 0.91,
+    "median_conf": 0.989,
+    "low_conf_count": 38,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p49",
+    "title": "22.Mektup",
+    "word_count": 4321,
+    "mean_conf": 0.935,
+    "median_conf": 0.99,
+    "low_conf_count": 76,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p50",
+    "title": "23.Mektup",
+    "word_count": 1570,
+    "mean_conf": 0.917,
+    "median_conf": 0.987,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p51",
+    "title": "24.Mektup — 1.Makam",
+    "word_count": 2234,
+    "mean_conf": 0.95,
+    "median_conf": 0.992,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p52",
+    "title": "24.Mektup — 2.Makam",
+    "word_count": 2320,
+    "mean_conf": 0.882,
+    "median_conf": 0.984,
+    "low_conf_count": 188,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p53",
+    "title": "24.Mektup — 1.Zeyl",
+    "word_count": 1143,
+    "mean_conf": 0.91,
+    "median_conf": 0.987,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p54",
+    "title": "24.Mektup — 2.Zeyl",
+    "word_count": 1587,
+    "mean_conf": 0.913,
+    "median_conf": 0.984,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "mektubat-p55",
+    "title": "26.Mektup",
+    "word_count": 10559,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p56",
+    "title": "28.Mektup — 1-2.Mesele",
+    "word_count": 2257,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p57",
+    "title": "28.Mektup — 3.Mesele",
+    "word_count": 2023,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p58",
+    "title": "28.Mektup — 4-6.Mesele",
+    "word_count": 2282,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p59",
+    "title": "28.Mektup — 7.Mesele - 01",
+    "word_count": 2287,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p60",
+    "title": "28.Mektup — 7.Mesele - 02",
+    "word_count": 1849,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p61",
+    "title": "28.Mektup — 8.Mesele",
+    "word_count": 1936,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p62",
+    "title": "29.Mektup — 1.Kısım - 01",
+    "word_count": 1567,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p63",
+    "title": "29.Mektup — 1.Kısım - 02",
+    "word_count": 1318,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p64",
+    "title": "29.Mektup — 2.Kısım",
+    "word_count": 2177,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p65",
+    "title": "29.Mektup — 3-5.Kısım",
+    "word_count": 2265,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p66",
+    "title": "29.Mektup — 6.Kısım - 01",
+    "word_count": 2473,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p67",
+    "title": "29.Mektup — 6.Kısım - 02",
+    "word_count": 1876,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p68",
+    "title": "29.Mektup — 6.Kısım - 03",
+    "word_count": 1943,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p69",
+    "title": "29.Mektup — 7.Kısım - 01",
+    "word_count": 1414,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p70",
+    "title": "29.Mektup — 7.Kısım - 02",
+    "word_count": 1634,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p71",
+    "title": "29.Mektup — 9.Kısım – 01",
+    "word_count": 1878,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p72",
+    "title": "29.Mektup — 9.Kısım – 02",
+    "word_count": 1931,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p73",
+    "title": "29.Mektup — 9.Kısım – 03",
+    "word_count": 1943,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p74",
+    "title": "Takriz",
+    "word_count": 1835,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p75",
+    "title": "Hakikat Çekirdekleri — 1",
+    "word_count": 1459,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p76",
+    "title": "Hakikat Çekirdekleri — 2",
+    "word_count": 1999,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p77",
+    "title": "Fihrist — 1",
+    "word_count": 2146,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p78",
+    "title": "Fihrist — 2",
+    "word_count": 2475,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p79",
+    "title": "Fihrist — 3",
+    "word_count": 1377,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "mektubat-p80",
+    "title": "Fihrist — 4",
+    "word_count": 2566,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  }
+]
