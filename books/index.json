@@ -80,6 +80,15 @@
       "episode_count": 47,
       "total_duration_sec": 37601,
       "manifest_path": "books/asamusa/manifest.json"
+    },
+    {
+      "id": "lemalar",
+      "title": "Lem'alar",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 77,
+      "total_duration_sec": 73885,
+      "manifest_path": "books/lemalar/manifest.json"
     }
   ]
 }

@@ -1,0 +1,695 @@
+[
+  {
+    "id": "lemalar-p01",
+    "title": "1.Lem'a",
+    "word_count": 825,
+    "mean_conf": 0.885,
+    "median_conf": 0.981,
+    "low_conf_count": 57,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p02",
+    "title": "2.Lem'a",
+    "word_count": 2072,
+    "mean_conf": 0.95,
+    "median_conf": 0.993,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p03",
+    "title": "3.Lem'a",
+    "word_count": 1528,
+    "mean_conf": 0.923,
+    "median_conf": 0.99,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p04",
+    "title": "4.Lem'a",
+    "word_count": 2424,
+    "mean_conf": 0.912,
+    "median_conf": 0.979,
+    "low_conf_count": 59,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p05",
+    "title": "5.Lem'a",
+    "word_count": 103,
+    "mean_conf": 0.911,
+    "median_conf": 0.983,
+    "low_conf_count": 3,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p06",
+    "title": "6.Lem'a",
+    "word_count": 99,
+    "mean_conf": 0.888,
+    "median_conf": 0.989,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p07",
+    "title": "7.Lem'a",
+    "word_count": 2779,
+    "mean_conf": 0.865,
+    "median_conf": 0.965,
+    "low_conf_count": 199,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p08",
+    "title": "8.Lem'a",
+    "word_count": 15,
+    "mean_conf": 0.9,
+    "median_conf": 0.924,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p09",
+    "title": "9.Lem'a",
+    "word_count": 7,
+    "mean_conf": 0.916,
+    "median_conf": 0.962,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p10",
+    "title": "10.Lem'a",
+    "word_count": 2792,
+    "mean_conf": 0.934,
+    "median_conf": 0.992,
+    "low_conf_count": 66,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p11",
+    "title": "11.Lem'a",
+    "word_count": 1843,
+    "mean_conf": 0.926,
+    "median_conf": 0.99,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p12",
+    "title": "11.Lem'a — 2",
+    "word_count": 1996,
+    "mean_conf": 0.924,
+    "median_conf": 0.989,
+    "low_conf_count": 45,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p13",
+    "title": "12.Lem'a",
+    "word_count": 2586,
+    "mean_conf": 0.93,
+    "median_conf": 0.99,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p14",
+    "title": "13.Lem'a",
+    "word_count": 1998,
+    "mean_conf": 0.946,
+    "median_conf": 0.993,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p15",
+    "title": "13.Lem'a — 2",
+    "word_count": 2088,
+    "mean_conf": 0.95,
+    "median_conf": 0.993,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p16",
+    "title": "13.Lem'a",
+    "word_count": 2665,
+    "mean_conf": 0.934,
+    "median_conf": 0.99,
+    "low_conf_count": 64,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p17",
+    "title": "14.Lem'a — 1.Makam",
+    "word_count": 1655,
+    "mean_conf": 0.919,
+    "median_conf": 0.988,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p18",
+    "title": "14.Lem'a — 2.Makam",
+    "word_count": 2237,
+    "mean_conf": 0.914,
+    "median_conf": 0.987,
+    "low_conf_count": 73,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p19",
+    "title": "15.Lem'a",
+    "word_count": 40,
+    "mean_conf": 0.93,
+    "median_conf": 0.993,
+    "low_conf_count": 1,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p20",
+    "title": "16.Lem'a",
+    "word_count": 1219,
+    "mean_conf": 0.947,
+    "median_conf": 0.992,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p21",
+    "title": "16.Lem'a — 2",
+    "word_count": 1934,
+    "mean_conf": 0.929,
+    "median_conf": 0.989,
+    "low_conf_count": 41,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p22",
+    "title": "17.Lem'a",
+    "word_count": 2807,
+    "mean_conf": 0.953,
+    "median_conf": 0.993,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p23",
+    "title": "17.Lem'a — 2",
+    "word_count": 2262,
+    "mean_conf": 0.948,
+    "median_conf": 0.994,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p24",
+    "title": "17.Lem'a — 3",
+    "word_count": 1348,
+    "mean_conf": 0.932,
+    "median_conf": 0.989,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p25",
+    "title": "17.Lem'a — 4",
+    "word_count": 2913,
+    "mean_conf": 0.94,
+    "median_conf": 0.993,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p26",
+    "title": "18.Lem'a",
+    "word_count": 12,
+    "mean_conf": 0.875,
+    "median_conf": 0.872,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p27",
+    "title": "19.Lem'a",
+    "word_count": 2980,
+    "mean_conf": 0.935,
+    "median_conf": 0.991,
+    "low_conf_count": 72,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p28",
+    "title": "20.Lem'a — 1",
+    "word_count": 1754,
+    "mean_conf": 0.926,
+    "median_conf": 0.989,
+    "low_conf_count": 50,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p29",
+    "title": "20.Lem'a",
+    "word_count": 1770,
+    "mean_conf": 0.942,
+    "median_conf": 0.991,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p30",
+    "title": "21.Lem'a",
+    "word_count": 2926,
+    "mean_conf": 0.928,
+    "median_conf": 0.991,
+    "low_conf_count": 70,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p31",
+    "title": "22.Lem'a",
+    "word_count": 2476,
+    "mean_conf": 0.922,
+    "median_conf": 0.992,
+    "low_conf_count": 106,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p32",
+    "title": "23.Lem'a — 1",
+    "word_count": 1947,
+    "mean_conf": 0.941,
+    "median_conf": 0.993,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p33",
+    "title": "23.Lem'a",
+    "word_count": 2876,
+    "mean_conf": 0.953,
+    "median_conf": 0.993,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p34",
+    "title": "23.Lem'a",
+    "word_count": 1778,
+    "mean_conf": 0.942,
+    "median_conf": 0.993,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p35",
+    "title": "24.Lem'a — 1",
+    "word_count": 1322,
+    "mean_conf": 0.92,
+    "median_conf": 0.991,
+    "low_conf_count": 58,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p36",
+    "title": "24.Lem'a",
+    "word_count": 1758,
+    "mean_conf": 0.952,
+    "median_conf": 0.993,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p37",
+    "title": "25.Lem'a — 1",
+    "word_count": 1867,
+    "mean_conf": 0.945,
+    "median_conf": 0.994,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p38",
+    "title": "25.Lem'a",
+    "word_count": 1752,
+    "mean_conf": 0.946,
+    "median_conf": 0.995,
+    "low_conf_count": 41,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p39",
+    "title": "25.Lem'a — 3",
+    "word_count": 1987,
+    "mean_conf": 0.925,
+    "median_conf": 0.993,
+    "low_conf_count": 82,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p40",
+    "title": "26.Lem'a — 1",
+    "word_count": 2090,
+    "mean_conf": 0.94,
+    "median_conf": 0.992,
+    "low_conf_count": 47,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p41",
+    "title": "26.Lem'a",
+    "word_count": 2078,
+    "mean_conf": 0.949,
+    "median_conf": 0.994,
+    "low_conf_count": 24,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p42",
+    "title": "26.Lem'a — 3",
+    "word_count": 1526,
+    "mean_conf": 0.928,
+    "median_conf": 0.993,
+    "low_conf_count": 47,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p43",
+    "title": "26.Lem'a — 4",
+    "word_count": 1770,
+    "mean_conf": 0.947,
+    "median_conf": 0.993,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p44",
+    "title": "26.Lem'a — 5",
+    "word_count": 1442,
+    "mean_conf": 0.928,
+    "median_conf": 0.992,
+    "low_conf_count": 50,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p45",
+    "title": "26.Lem'a",
+    "word_count": 2193,
+    "mean_conf": 0.937,
+    "median_conf": 0.992,
+    "low_conf_count": 55,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p46",
+    "title": "26.Lem'a — 7",
+    "word_count": 1580,
+    "mean_conf": 0.944,
+    "median_conf": 0.993,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p47",
+    "title": "26.Lem'a — 8",
+    "word_count": 1942,
+    "mean_conf": 0.953,
+    "median_conf": 0.993,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p48",
+    "title": "26.Lem'a — 9",
+    "word_count": 1419,
+    "mean_conf": 0.947,
+    "median_conf": 0.993,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p49",
+    "title": "27.Lem'a",
+    "word_count": 17,
+    "mean_conf": 0.873,
+    "median_conf": 0.921,
+    "low_conf_count": 1,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p50",
+    "title": "28.Lem'a — 1",
+    "word_count": 2317,
+    "mean_conf": 0.869,
+    "median_conf": 0.984,
+    "low_conf_count": 224,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p51",
+    "title": "28.Lem'a",
+    "word_count": 2086,
+    "mean_conf": 0.934,
+    "median_conf": 0.992,
+    "low_conf_count": 46,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p52",
+    "title": "30.Lem'a — 1",
+    "word_count": 1305,
+    "mean_conf": 0.945,
+    "median_conf": 0.992,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p53",
+    "title": "30.Lem'a — 2",
+    "word_count": 1008,
+    "mean_conf": 0.946,
+    "median_conf": 0.993,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p54",
+    "title": "30.Lem'a",
+    "word_count": 2529,
+    "mean_conf": 0.934,
+    "median_conf": 0.993,
+    "low_conf_count": 54,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p55",
+    "title": "30.Lem'a — 4",
+    "word_count": 2561,
+    "mean_conf": 0.952,
+    "median_conf": 0.993,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p56",
+    "title": "30.Lem'a — 5",
+    "word_count": 2811,
+    "mean_conf": 0.914,
+    "median_conf": 0.989,
+    "low_conf_count": 104,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p57",
+    "title": "30.Lem'a — 6",
+    "word_count": 2447,
+    "mean_conf": 0.933,
+    "median_conf": 0.991,
+    "low_conf_count": 61,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p58",
+    "title": "30.Lem'a — 7",
+    "word_count": 1477,
+    "mean_conf": 0.924,
+    "median_conf": 0.991,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p59",
+    "title": "30.Lem'a — 8",
+    "word_count": 2581,
+    "mean_conf": 0.945,
+    "median_conf": 0.992,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p60",
+    "title": "30.Lem'a — 9",
+    "word_count": 1894,
+    "mean_conf": 0.929,
+    "median_conf": 0.991,
+    "low_conf_count": 50,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p61",
+    "title": "31.Lem'a",
+    "word_count": 51,
+    "mean_conf": 0.908,
+    "median_conf": 0.98,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p62",
+    "title": "32.Lem'a",
+    "word_count": 23,
+    "mean_conf": 0.883,
+    "median_conf": 0.996,
+    "low_conf_count": 3,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p63",
+    "title": "33.Lem'a",
+    "word_count": 36,
+    "mean_conf": 0.943,
+    "median_conf": 0.989,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p64",
+    "title": "Münacat — 1",
+    "word_count": 864,
+    "mean_conf": 0.948,
+    "median_conf": 0.992,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p65",
+    "title": "Münacat — 2",
+    "word_count": 1089,
+    "mean_conf": 0.955,
+    "median_conf": 0.993,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p66",
+    "title": "Münacat — 3",
+    "word_count": 1091,
+    "mean_conf": 0.954,
+    "median_conf": 0.991,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p67",
+    "title": "Münacat — 4",
+    "word_count": 863,
+    "mean_conf": 0.946,
+    "median_conf": 0.992,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p68",
+    "title": "Münacat — 5",
+    "word_count": 1123,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p69",
+    "title": "Fihrist — 1",
+    "word_count": 2596,
+    "mean_conf": 0.868,
+    "median_conf": 0.975,
+    "low_conf_count": 230,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p70",
+    "title": "Fihrist — 2",
+    "word_count": 1641,
+    "mean_conf": 0.914,
+    "median_conf": 0.986,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p71",
+    "title": "Fihrist — 3",
+    "word_count": 1737,
+    "mean_conf": 0.929,
+    "median_conf": 0.988,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p72",
+    "title": "Fihrist — 4",
+    "word_count": 2000,
+    "mean_conf": 0.937,
+    "median_conf": 0.99,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p73",
+    "title": "Fihrist — 5",
+    "word_count": 1882,
+    "mean_conf": 0.935,
+    "median_conf": 0.992,
+    "low_conf_count": 45,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p74",
+    "title": "Fihrist — 6",
+    "word_count": 2706,
+    "mean_conf": 0.909,
+    "median_conf": 0.987,
+    "low_conf_count": 114,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p75",
+    "title": "Fihrist — 7",
+    "word_count": 2330,
+    "mean_conf": 0.929,
+    "median_conf": 0.989,
+    "low_conf_count": 52,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p76",
+    "title": "Fihrist — 8",
+    "word_count": 1531,
+    "mean_conf": 0.935,
+    "median_conf": 0.984,
+    "low_conf_count": 10,
+    "status": "ok"
+  },
+  {
+    "id": "lemalar-p77",
+    "title": "Fihrist — 9",
+    "word_count": 1325,
+    "mean_conf": 0.907,
+    "median_conf": 0.987,
+    "low_conf_count": 42,
+    "status": "ok"
+  }
+]
