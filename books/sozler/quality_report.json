@@ -1,0 +1,1055 @@
+[
+  {
+    "id": "sozler-p001",
+    "title": "1.Söz",
+    "word_count": 755,
+    "mean_conf": 0.935,
+    "median_conf": 0.992,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p002",
+    "title": "14.Lem'anın 2.Makamı",
+    "word_count": 2273,
+    "mean_conf": 0.915,
+    "median_conf": 0.986,
+    "low_conf_count": 74,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p003",
+    "title": "2.Söz",
+    "word_count": 568,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p004",
+    "title": "3.Söz",
+    "word_count": 648,
+    "mean_conf": 0.938,
+    "median_conf": 0.993,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p005",
+    "title": "4.Söz",
+    "word_count": 499,
+    "mean_conf": 0.932,
+    "median_conf": 0.992,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p006",
+    "title": "5.Söz",
+    "word_count": 618,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p007",
+    "title": "6.Söz",
+    "word_count": 1266,
+    "mean_conf": 0.946,
+    "median_conf": 0.99,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p008",
+    "title": "7.Söz",
+    "word_count": 1192,
+    "mean_conf": 0.882,
+    "median_conf": 0.985,
+    "low_conf_count": 72,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p009",
+    "title": "8.Söz",
+    "word_count": 2020,
+    "mean_conf": 0.926,
+    "median_conf": 0.992,
+    "low_conf_count": 73,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p010",
+    "title": "9.Söz",
+    "word_count": 2261,
+    "mean_conf": 0.929,
+    "median_conf": 0.99,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p011",
+    "title": "10.Söz",
+    "word_count": 522,
+    "mean_conf": 0.939,
+    "median_conf": 0.993,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p012",
+    "title": "10.Söz — 2",
+    "word_count": 1130,
+    "mean_conf": 0.955,
+    "median_conf": 0.991,
+    "low_conf_count": 5,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p013",
+    "title": "10.Söz — 3",
+    "word_count": 959,
+    "mean_conf": 0.953,
+    "median_conf": 0.992,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p014",
+    "title": "10.Söz — 4",
+    "word_count": 919,
+    "mean_conf": 0.948,
+    "median_conf": 0.991,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p015",
+    "title": "10.Söz — 5",
+    "word_count": 1431,
+    "mean_conf": 0.946,
+    "median_conf": 0.991,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p016",
+    "title": "10.Söz — 6",
+    "word_count": 1363,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p017",
+    "title": "10.Söz — 7",
+    "word_count": 780,
+    "mean_conf": 0.933,
+    "median_conf": 0.986,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p018",
+    "title": "10.Söz — 8",
+    "word_count": 1380,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p019",
+    "title": "10.Söz — 9",
+    "word_count": 1488,
+    "mean_conf": 0.949,
+    "median_conf": 0.99,
+    "low_conf_count": 10,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p020",
+    "title": "10.Söz",
+    "word_count": 831,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p021",
+    "title": "10.Söz — 11",
+    "word_count": 1363,
+    "mean_conf": 0.941,
+    "median_conf": 0.989,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p022",
+    "title": "10.Söz — 12",
+    "word_count": 1358,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p023",
+    "title": "10.Söz — 13",
+    "word_count": 888,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p024",
+    "title": "10.Söz — 14",
+    "word_count": 998,
+    "mean_conf": 0.788,
+    "median_conf": 0.956,
+    "low_conf_count": 204,
+    "status": "review"
+  },
+  {
+    "id": "sozler-p025",
+    "title": "10.Söz — 15",
+    "word_count": 1984,
+    "mean_conf": 0.894,
+    "median_conf": 0.983,
+    "low_conf_count": 147,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p026",
+    "title": "10.Söz — 16",
+    "word_count": 1496,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p027",
+    "title": "10.Söz — 17",
+    "word_count": 1785,
+    "mean_conf": 0.935,
+    "median_conf": 0.987,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p028",
+    "title": "10.Söz — 18",
+    "word_count": 554,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p029",
+    "title": "10.Söz — 19",
+    "word_count": 944,
+    "mean_conf": 0.923,
+    "median_conf": 0.989,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p030",
+    "title": "10.Söz — 20",
+    "word_count": 428,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p031",
+    "title": "11.Söz",
+    "word_count": 2900,
+    "mean_conf": 0.934,
+    "median_conf": 0.992,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p032",
+    "title": "12.Söz",
+    "word_count": 1861,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p033",
+    "title": "13.Söz",
+    "word_count": 3120,
+    "mean_conf": 0.927,
+    "median_conf": 0.991,
+    "low_conf_count": 101,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p034",
+    "title": "13.Söz — 2",
+    "word_count": 2174,
+    "mean_conf": 0.945,
+    "median_conf": 0.992,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p035",
+    "title": "13.Söz",
+    "word_count": 1203,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p036",
+    "title": "13.Söz — 4",
+    "word_count": 941,
+    "mean_conf": 0.925,
+    "median_conf": 0.988,
+    "low_conf_count": 24,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p037",
+    "title": "14.Söz",
+    "word_count": 1600,
+    "mean_conf": 0.897,
+    "median_conf": 0.985,
+    "low_conf_count": 87,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p038",
+    "title": "14.Söz — Hatime, Zeyl",
+    "word_count": 2015,
+    "mean_conf": 0.94,
+    "median_conf": 0.991,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p039",
+    "title": "15.Söz",
+    "word_count": 2175,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p040",
+    "title": "15.Söz — Zeyl",
+    "word_count": 2893,
+    "mean_conf": 0.915,
+    "median_conf": 0.99,
+    "low_conf_count": 117,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p041",
+    "title": "16.Söz",
+    "word_count": 2557,
+    "mean_conf": 0.914,
+    "median_conf": 0.985,
+    "low_conf_count": 76,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p042",
+    "title": "17.Söz",
+    "word_count": 1319,
+    "mean_conf": 0.935,
+    "median_conf": 0.99,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p043",
+    "title": "17.Söz — 2",
+    "word_count": 1701,
+    "mean_conf": 0.94,
+    "median_conf": 0.992,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p044",
+    "title": "17.Söz — 3",
+    "word_count": 1534,
+    "mean_conf": 0.897,
+    "median_conf": 0.986,
+    "low_conf_count": 98,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p045",
+    "title": "18.Söz",
+    "word_count": 1151,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p046",
+    "title": "19.Söz",
+    "word_count": 3119,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p047",
+    "title": "20.Söz — 1.Makam",
+    "word_count": 2124,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p048",
+    "title": "20.Söz — 2.Makam - 01",
+    "word_count": 3198,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p049",
+    "title": "20.Söz — 2.Makam - 02",
+    "word_count": 1639,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p050",
+    "title": "21.Söz — 1.Makam",
+    "word_count": 1638,
+    "mean_conf": 0.943,
+    "median_conf": 0.992,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p051",
+    "title": "21.Söz — 2.Makam",
+    "word_count": 1601,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p052",
+    "title": "22.Söz — 1.Makam - 01",
+    "word_count": 2001,
+    "mean_conf": 0.937,
+    "median_conf": 0.993,
+    "low_conf_count": 65,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p053",
+    "title": "22.Söz — 1.Makam - 02",
+    "word_count": 2173,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p054",
+    "title": "22.Söz — 2.Makam - 01",
+    "word_count": 1237,
+    "mean_conf": 0.927,
+    "median_conf": 0.99,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p055",
+    "title": "22.Söz — 2.Makam - 02",
+    "word_count": 2863,
+    "mean_conf": 0.946,
+    "median_conf": 0.991,
+    "low_conf_count": 41,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p056",
+    "title": "22.Söz — 2.Makam - 03",
+    "word_count": 2147,
+    "mean_conf": 0.854,
+    "median_conf": 0.974,
+    "low_conf_count": 230,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p057",
+    "title": "23.Söz — 1.Mebhas - 01",
+    "word_count": 1403,
+    "mean_conf": 0.927,
+    "median_conf": 0.99,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p058",
+    "title": "23.Söz — 1.Mebhas - 02",
+    "word_count": 1150,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p059",
+    "title": "23.Söz — 2.Mebhas - 01",
+    "word_count": 1520,
+    "mean_conf": 0.944,
+    "median_conf": 0.99,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p060",
+    "title": "23.Söz — 2.Mebhas - 02",
+    "word_count": 2588,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p061",
+    "title": "24.Söz — 1.Dal",
+    "word_count": 1123,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p062",
+    "title": "24.Söz — 2.Dal",
+    "word_count": 1949,
+    "mean_conf": 0.954,
+    "median_conf": 0.991,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p063",
+    "title": "24.Söz — 3.Dal",
+    "word_count": 3513,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p064",
+    "title": "24.Söz — 4.Dal",
+    "word_count": 2080,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 41,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p065",
+    "title": "24.Söz — 5.Dal",
+    "word_count": 2187,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p066",
+    "title": "25.Söz — 1",
+    "word_count": 885,
+    "mean_conf": 0.92,
+    "median_conf": 0.983,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p067",
+    "title": "25.Söz",
+    "word_count": 1763,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p068",
+    "title": "25.Söz — 3",
+    "word_count": 2039,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p069",
+    "title": "25.Söz — 4",
+    "word_count": 1005,
+    "mean_conf": 0.898,
+    "median_conf": 0.987,
+    "low_conf_count": 44,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p070",
+    "title": "25.Söz",
+    "word_count": 2209,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p071",
+    "title": "25.Söz — 6",
+    "word_count": 2194,
+    "mean_conf": 0.938,
+    "median_conf": 0.991,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p072",
+    "title": "25.Söz — 7",
+    "word_count": 0,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p073",
+    "title": "25.Söz — 8",
+    "word_count": 2951,
+    "mean_conf": 0.897,
+    "median_conf": 0.979,
+    "low_conf_count": 167,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p074",
+    "title": "25.Söz — 9",
+    "word_count": 2609,
+    "mean_conf": 0.889,
+    "median_conf": 0.979,
+    "low_conf_count": 131,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p075",
+    "title": "25.Söz — 10",
+    "word_count": 2399,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p076",
+    "title": "25.Söz — 11",
+    "word_count": 1198,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p077",
+    "title": "25.Söz — 12",
+    "word_count": 2931,
+    "mean_conf": 0.862,
+    "median_conf": 0.977,
+    "low_conf_count": 242,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p078",
+    "title": "25.Söz — 13",
+    "word_count": 2010,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p079",
+    "title": "25.Söz — 14",
+    "word_count": 3632,
+    "mean_conf": 0.934,
+    "median_conf": 0.989,
+    "low_conf_count": 59,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p080",
+    "title": "26.Söz",
+    "word_count": 3502,
+    "mean_conf": 0.946,
+    "median_conf": 0.992,
+    "low_conf_count": 34,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p081",
+    "title": "26.Söz — Hatime, Zeyl",
+    "word_count": 1514,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p082",
+    "title": "27.Söz",
+    "word_count": 2396,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p083",
+    "title": "27.Söz — Zeyl",
+    "word_count": 2698,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p084",
+    "title": "28.Söz",
+    "word_count": 2167,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p085",
+    "title": "29.Söz — 1.Maksat - 01",
+    "word_count": 1958,
+    "mean_conf": 0.952,
+    "median_conf": 0.992,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p086",
+    "title": "29.Söz — 1.Maksat - 02",
+    "word_count": 1762,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p087",
+    "title": "29.Söz — 2.Maksat - 01",
+    "word_count": 1314,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p088",
+    "title": "29.Söz — 2.Maksat - 02",
+    "word_count": 2308,
+    "mean_conf": 0.938,
+    "median_conf": 0.989,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p089",
+    "title": "29.Söz — 2.Maksat - 03",
+    "word_count": 2924,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p090",
+    "title": "30.Söz — 1.Maksat",
+    "word_count": 3710,
+    "mean_conf": 0.93,
+    "median_conf": 0.986,
+    "low_conf_count": 63,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p091",
+    "title": "30.Söz — 2.Maksat",
+    "word_count": 3896,
+    "mean_conf": 0.926,
+    "median_conf": 0.989,
+    "low_conf_count": 113,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p092",
+    "title": "31.Söz — 1.Esas",
+    "word_count": 1261,
+    "mean_conf": 0.904,
+    "median_conf": 0.983,
+    "low_conf_count": 59,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p093",
+    "title": "31.Söz — 2.Esas",
+    "word_count": 3215,
+    "mean_conf": 0.945,
+    "median_conf": 0.99,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p094",
+    "title": "31.Söz — 3.Esas",
+    "word_count": 2848,
+    "mean_conf": 0.944,
+    "median_conf": 0.987,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p095",
+    "title": "31.Söz — 4.Esas",
+    "word_count": 1390,
+    "mean_conf": 0.918,
+    "median_conf": 0.988,
+    "low_conf_count": 45,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p096",
+    "title": "31.Söz — Zeyl",
+    "word_count": 1140,
+    "mean_conf": 0.905,
+    "median_conf": 0.985,
+    "low_conf_count": 52,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p097",
+    "title": "32.Söz — 1.Mevkıf",
+    "word_count": 3435,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p098",
+    "title": "32.Söz — 1.Mevkıf'ın Zeyli",
+    "word_count": 827,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p099",
+    "title": "32.Söz — 2.Mevkıf 1.Maksat",
+    "word_count": 1233,
+    "mean_conf": 0.928,
+    "median_conf": 0.988,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p100",
+    "title": "32.Söz — 2.Mevkıf 2.Maksat",
+    "word_count": 2462,
+    "mean_conf": 0.922,
+    "median_conf": 0.989,
+    "low_conf_count": 95,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p101",
+    "title": "32.Söz — 2.Mevkıf 3.Maksat",
+    "word_count": 3036,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p102",
+    "title": "32.Söz — 3.Mevkıf 1.Mebhas",
+    "word_count": 1695,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p103",
+    "title": "32.Söz — 3.Mevkıf 2.Mebhas - 01",
+    "word_count": 2220,
+    "mean_conf": 0.946,
+    "median_conf": 0.99,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p104",
+    "title": "32.Söz — 3.Mevkıf 2.Mebhas - 02",
+    "word_count": 1612,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p105",
+    "title": "32.Söz — 3.Mevkıf 2.Mebhas - 03",
+    "word_count": 2675,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p106",
+    "title": "33.Söz — 1",
+    "word_count": 1688,
+    "mean_conf": 0.927,
+    "median_conf": 0.986,
+    "low_conf_count": 47,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p107",
+    "title": "33.Söz — 2",
+    "word_count": 1526,
+    "mean_conf": 0.926,
+    "median_conf": 0.988,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p108",
+    "title": "33.Söz",
+    "word_count": 1826,
+    "mean_conf": 0.943,
+    "median_conf": 0.988,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p109",
+    "title": "33.Söz — 4",
+    "word_count": 1501,
+    "mean_conf": 0.91,
+    "median_conf": 0.985,
+    "low_conf_count": 52,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p110",
+    "title": "33.Söz — 5",
+    "word_count": 1360,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p111",
+    "title": "33.Söz — 6",
+    "word_count": 1059,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p112",
+    "title": "33.Söz — 7",
+    "word_count": 1002,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p113",
+    "title": "33.Söz — 8",
+    "word_count": 1186,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p114",
+    "title": "Konferans — 1",
+    "word_count": 2339,
+    "mean_conf": 0.937,
+    "median_conf": 0.992,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p115",
+    "title": "Konferans — 2",
+    "word_count": 1514,
+    "mean_conf": null,
+    "median_conf": null,
+    "low_conf_count": null,
+    "status": "missing"
+  },
+  {
+    "id": "sozler-p116",
+    "title": "Konferans — 3",
+    "word_count": 1640,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "sozler-p117",
+    "title": "Konferans — 4",
+    "word_count": 2321,
+    "mean_conf": 0.938,
+    "median_conf": 0.989,
+    "low_conf_count": 34,
+    "status": "ok"
+  }
+]
