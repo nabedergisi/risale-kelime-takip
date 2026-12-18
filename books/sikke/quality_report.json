@@ -1,0 +1,245 @@
+[
+  {
+    "id": "sikke-p01",
+    "title": "Parlak Fıkralar Mühim Parçalar — 1",
+    "word_count": 2188,
+    "mean_conf": 0.931,
+    "median_conf": 0.987,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p02",
+    "title": "Parlak Fıkralar Mühim Parçalar — 2",
+    "word_count": 1841,
+    "mean_conf": 0.926,
+    "median_conf": 0.983,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p03",
+    "title": "Parlak Fıkralar Mühim Parçalar — 3",
+    "word_count": 2208,
+    "mean_conf": 0.935,
+    "median_conf": 0.99,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p04",
+    "title": "Parlak Fıkralar Mühim Parçalar — 4",
+    "word_count": 2447,
+    "mean_conf": 0.941,
+    "median_conf": 0.989,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p05",
+    "title": "Parlak Fıkralar Mühim Parçalar — 5",
+    "word_count": 2519,
+    "mean_conf": 0.936,
+    "median_conf": 0.99,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p06",
+    "title": "Parlak Fıkralar Mühim Parçalar — 6",
+    "word_count": 2778,
+    "mean_conf": 0.907,
+    "median_conf": 0.986,
+    "low_conf_count": 116,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p07",
+    "title": "Parlak Fıkralar Mühim Parçalar — 7",
+    "word_count": 3094,
+    "mean_conf": 0.898,
+    "median_conf": 0.982,
+    "low_conf_count": 142,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p08",
+    "title": "1.Şua",
+    "word_count": 2367,
+    "mean_conf": 0.875,
+    "median_conf": 0.978,
+    "low_conf_count": 173,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p09",
+    "title": "1.Şua — 2",
+    "word_count": 2409,
+    "mean_conf": 0.878,
+    "median_conf": 0.976,
+    "low_conf_count": 142,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p10",
+    "title": "1.Şua — 3",
+    "word_count": 2825,
+    "mean_conf": 0.891,
+    "median_conf": 0.98,
+    "low_conf_count": 158,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p11",
+    "title": "1.Şua — 4",
+    "word_count": 2851,
+    "mean_conf": 0.866,
+    "median_conf": 0.969,
+    "low_conf_count": 209,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p12",
+    "title": "8.Şua — 1",
+    "word_count": 2692,
+    "mean_conf": 0.861,
+    "median_conf": 0.964,
+    "low_conf_count": 202,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p13",
+    "title": "8.Şua — 2",
+    "word_count": 2746,
+    "mean_conf": 0.892,
+    "median_conf": 0.974,
+    "low_conf_count": 116,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p14",
+    "title": "8.Şua — 3",
+    "word_count": 1555,
+    "mean_conf": 0.865,
+    "median_conf": 0.968,
+    "low_conf_count": 126,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p15",
+    "title": "8.Lem'a — 1",
+    "word_count": 2117,
+    "mean_conf": 0.88,
+    "median_conf": 0.977,
+    "low_conf_count": 134,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p16",
+    "title": "8.Lem'a — 2",
+    "word_count": 2125,
+    "mean_conf": 0.906,
+    "median_conf": 0.982,
+    "low_conf_count": 74,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p17",
+    "title": "8.Lem'a — 3",
+    "word_count": 1937,
+    "mean_conf": 0.897,
+    "median_conf": 0.98,
+    "low_conf_count": 71,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p18",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 1",
+    "word_count": 2679,
+    "mean_conf": 0.94,
+    "median_conf": 0.991,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p19",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 2",
+    "word_count": 2975,
+    "mean_conf": 0.926,
+    "median_conf": 0.988,
+    "low_conf_count": 63,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p20",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 3",
+    "word_count": 2394,
+    "mean_conf": 0.938,
+    "median_conf": 0.989,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p21",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 4",
+    "word_count": 2612,
+    "mean_conf": 0.922,
+    "median_conf": 0.988,
+    "low_conf_count": 80,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p22",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 5",
+    "word_count": 3183,
+    "mean_conf": 0.937,
+    "median_conf": 0.989,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p23",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 6",
+    "word_count": 1819,
+    "mean_conf": 0.946,
+    "median_conf": 0.993,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p24",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 7",
+    "word_count": 3288,
+    "mean_conf": 0.924,
+    "median_conf": 0.987,
+    "low_conf_count": 77,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p25",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 8",
+    "word_count": 2016,
+    "mean_conf": 0.936,
+    "median_conf": 0.987,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p26",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 9",
+    "word_count": 1894,
+    "mean_conf": 0.913,
+    "median_conf": 0.987,
+    "low_conf_count": 72,
+    "status": "ok"
+  },
+  {
+    "id": "sikke-p27",
+    "title": "Parlak Fıkralar Güzel Mektuplar — 10",
+    "word_count": 2919,
+    "mean_conf": 0.932,
+    "median_conf": 0.988,
+    "low_conf_count": 53,
+    "status": "ok"
+  }
+]

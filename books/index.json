@@ -26,6 +26,15 @@
       "episode_count": 27,
       "total_duration_sec": 39866,
       "manifest_path": "books/mesnevi/manifest.json"
+    },
+    {
+      "id": "sikke",
+      "title": "Sikke-i Tasdik-i Gaybî",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 27,
+      "total_duration_sec": 35358,
+      "manifest_path": "books/sikke/manifest.json"
     }
   ]
 }
