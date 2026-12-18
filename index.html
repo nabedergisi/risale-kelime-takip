@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#F7F2E7" id="metaThemeColor" />
   <title>Risale-i Nur — Kelime Takipli Okuyucu</title>
   <link rel="manifest" href="./manifest.webmanifest" />
-  <link rel="stylesheet" href="./styles.css?v=50" />
+  <link rel="stylesheet" href="./styles.css?v=51" />
 </head>
 <body>
   <div class="edge-curtain edge-curtain-top" id="topCurtain" aria-hidden="true"></div>
@@ -118,15 +118,27 @@
       </button>
     </div>
 
-    <div class="drawer-tabs" role="tablist">
+    <div class="drawer-tabs drawer-tabs-3" role="tablist">
       <button type="button" class="drawer-tab active" id="tabTocBtn" role="tab" aria-selected="true">Fihrist</button>
+      <button type="button" class="drawer-tab" id="tabBooksBtn" role="tab" aria-selected="false">Kitaplar</button>
       <button type="button" class="drawer-tab" id="tabSettingsBtn" role="tab" aria-selected="false">Ayarlar</button>
     </div>
 
     <!-- Fihrist Panel -->
     <div class="drawer-panel" id="tocPanel">
       <div class="drawer-book-wrap" id="bookSelectWrap" hidden>
-        <select id="bookSelect" class="drawer-book-select" aria-label="Kitap seç"></select>
+        <button type="button" class="book-switch-btn" id="bookSwitchBtn" aria-label="Kitap değiştir">
+          <span class="book-switch-meta">
+            <span class="book-switch-kicker">Aktif Kitap</span>
+            <span class="book-switch-name" id="bookSwitchName">Risale-i Nur</span>
+          </span>
+          <span class="book-switch-action">
+            Değiştir
+            <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="9 18 15 12 9 6" />
+            </svg>
+          </span>
+        </button>
       </div>
 
       <div class="drawer-search-wrap">
@@ -140,6 +152,20 @@
       </div>
 
       <div class="toc-list" id="tocList"></div>
+    </div>
+
+    <!-- Kitaplar Panel -->
+    <div class="drawer-panel" id="booksPanel" hidden>
+      <div class="drawer-search-wrap">
+        <input
+          type="search"
+          id="booksSearch"
+          class="drawer-search"
+          placeholder="Kitap ara…"
+          autocomplete="off"
+        />
+      </div>
+      <div class="books-list" id="booksList"></div>
     </div>
 
     <!-- Ayarlar Panel -->
@@ -251,6 +277,6 @@
   <audio id="ambientAudioA" preload="none"></audio>
   <audio id="ambientAudioB" preload="none"></audio>
 
-  <script src="./app.js?v=51"></script>
+  <script src="./app.js?v=52"></script>
 </body>
 </html>

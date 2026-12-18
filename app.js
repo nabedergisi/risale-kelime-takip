@@ -38,11 +38,16 @@
     tocDrawer: document.getElementById('tocDrawer'),
     drawerBookTitle: document.getElementById('drawerBookTitle'),
     tabTocBtn: document.getElementById('tabTocBtn'),
+    tabBooksBtn: document.getElementById('tabBooksBtn'),
     tabSettingsBtn: document.getElementById('tabSettingsBtn'),
     tocPanel: document.getElementById('tocPanel'),
+    booksPanel: document.getElementById('booksPanel'),
     settingsPanel: document.getElementById('settingsPanel'),
     bookSelectWrap: document.getElementById('bookSelectWrap'),
-    bookSelect: document.getElementById('bookSelect'),
+    bookSwitchBtn: document.getElementById('bookSwitchBtn'),
+    bookSwitchName: document.getElementById('bookSwitchName'),
+    booksSearch: document.getElementById('booksSearch'),
+    booksList: document.getElementById('booksList'),
     tocSubtitle: document.getElementById('tocSubtitle'),
     tocSearch: document.getElementById('tocSearch'),
     tocList: document.getElementById('tocList'),
@@ -1394,19 +1399,52 @@
     }
   }
 
+  // Snapshot current live playback time so fihrist always shows up-to-date progress without app restart
+  function syncLivePosition() {
+    if (!currentEp) return;
+    const liveTime = getPlaybackTime();
+    if (Number.isFinite(liveTime) && liveTime > 0) {
+      state.positions[currentEp.id] = Math.floor(liveTime);
+    }
+  }
+
   // Drawer helpers
   function setDrawerTab(tab) {
     const isToc = tab === 'toc';
+    const isBooks = tab === 'books';
+    const isSettings = tab === 'settings';
+
     els.tabTocBtn.classList.toggle('active', isToc);
     els.tabTocBtn.setAttribute('aria-selected', String(isToc));
-    els.tabSettingsBtn.classList.toggle('active', !isToc);
-    els.tabSettingsBtn.setAttribute('aria-selected', String(!isToc));
+    if (els.tabBooksBtn) {
+      els.tabBooksBtn.classList.toggle('active', isBooks);
+      els.tabBooksBtn.setAttribute('aria-selected', String(isBooks));
+    }
+    els.tabSettingsBtn.classList.toggle('active', isSettings);
+    els.tabSettingsBtn.setAttribute('aria-selected', String(isSettings));
+
     els.tocPanel.hidden = !isToc;
-    els.settingsPanel.hidden = isToc;
+    if (els.booksPanel) els.booksPanel.hidden = !isBooks;
+    els.settingsPanel.hidden = !isSettings;
+
+    if (isToc) {
+      syncLivePosition();
+      renderToc(els.tocSearch.value);
+    } else if (isBooks) {
+      syncLivePosition();
+      renderBooksPanel(els.booksSearch ? els.booksSearch.value : '');
+    }
   }
 
   function setDrawerOpen(open, tab = null) {
-    if (tab) setDrawerTab(tab);
+    if (open) syncLivePosition();
+    if (tab) {
+      setDrawerTab(tab);
+    } else if (open && !els.tocPanel.hidden) {
+      renderToc(els.tocSearch.value);
+    } else if (open && els.booksPanel && !els.booksPanel.hidden) {
+      renderBooksPanel(els.booksSearch ? els.booksSearch.value : '');
+    }
     els.tocDrawer.classList.toggle('open', open);
     els.tocDrawer.setAttribute('aria-hidden', String(!open));
     els.tocBackdrop.hidden = !open;
@@ -1427,18 +1465,35 @@
       }
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'toc-item' + (currentEp && currentEp.id === ep.id ? ' active' : '');
-      const savedPos = state.positions[ep.id] || 0;
+      const isActive = Boolean(currentEp && currentEp.id === ep.id);
+      btn.className = 'toc-item' + (isActive ? ' active' : '');
+      const savedPos = isActive
+        ? Math.max(state.positions[ep.id] || 0, Math.floor(getPlaybackTime() || 0))
+        : (state.positions[ep.id] || 0);
+      const isDone = Boolean(state.completed && state.completed[ep.id]);
+      const dur = ep.duration_sec || 0;
+      const pct = (dur > 0 && savedPos > 5)
+        ? Math.min(99, Math.max(1, Math.round((savedPos / dur) * 100)))
+        : (isDone ? 100 : 0);
+
       const progressNote = savedPos > 5
-        ? `Kaldığın yer: ${fmtTime(savedPos)}`
-        : `${ep.word_count.toLocaleString('tr-TR')} kelime`;
+        ? `Kaldığın yer: ${fmtTime(savedPos)}${pct ? ` (%${pct})` : ''}`
+        : isDone
+          ? 'Tamamlandı'
+          : `${ep.word_count.toLocaleString('tr-TR')} kelime`;
+
+      const progressBarHtml = pct > 0 && !isDone
+        ? `<div class="toc-progress"><div class="toc-progress-fill" style="width:${pct}%"></div></div>`
+        : '';
 
       btn.innerHTML = `
         <span class="toc-num">${ep.index}</span>
         <span class="toc-info">
           <div class="toc-name">${escapeHtml(ep.title)}</div>
-          <div class="toc-meta">${fmtTime(ep.duration_sec)} · ${progressNote}</div>
+          <div class="toc-meta">${fmtTime(dur)} · ${progressNote}</div>
+          ${progressBarHtml}
         </span>
+        ${isDone ? '<span class="toc-done" aria-label="Tamamlandı">✓</span>' : ''}
       `;
       btn.addEventListener('click', () => {
         setDrawerOpen(false);
@@ -2599,7 +2654,10 @@
   els.tocSearch.addEventListener('input', () => renderToc(els.tocSearch.value));
 
   els.tabTocBtn.addEventListener('click', () => setDrawerTab('toc'));
+  if (els.tabBooksBtn) els.tabBooksBtn.addEventListener('click', () => setDrawerTab('books'));
   els.tabSettingsBtn.addEventListener('click', () => setDrawerTab('settings'));
+  if (els.bookSwitchBtn) els.bookSwitchBtn.addEventListener('click', () => setDrawerTab('books'));
+  if (els.booksSearch) els.booksSearch.addEventListener('input', () => renderBooksPanel(els.booksSearch.value));
 
   els.footerPrevBtn.addEventListener('click', () => stepEpisode(-1, { autoplay: false }));
   els.footerNextBtn.addEventListener('click', () => stepEpisode(1, { autoplay: false }));
@@ -2766,19 +2824,98 @@
   let catalog = null;
   let currentBookId = BOOK_ID;
 
-  function renderBookSelect(cat) {
-    if (!cat || !cat.books || !els.bookSelect || !els.bookSelectWrap) return;
-    if (cat.books.length > 1) {
-      els.bookSelect.innerHTML = '';
-      cat.books.forEach((b) => {
-        const opt = document.createElement('option');
-        opt.value = b.id;
-        opt.textContent = `${b.title} (${b.episode_count} bölüm)`;
-        els.bookSelect.appendChild(opt);
+  function formatBookDuration(totalSec) {
+    const s = Math.max(0, Math.round(totalSec || 0));
+    const h = Math.floor(s / 3600);
+    const m = Math.floor((s % 3600) / 60);
+    if (h > 0) return `${h} sa ${m} dk`;
+    return `${m} dk`;
+  }
+
+  function getBookInitials(title) {
+    const words = (title || 'R').trim().split(/\s+/).filter(Boolean);
+    if (words.length === 1) return words[0].slice(0, 2).toLocaleUpperCase('tr');
+    return (words[0][0] + words[1][0]).toLocaleUpperCase('tr');
+  }
+
+  function getBookProgressSummary(bookId) {
+    const prefix = `${bookId}-p`;
+    let started = 0;
+    let completed = 0;
+    if (state.positions) {
+      Object.keys(state.positions).forEach((k) => {
+        if (k.startsWith(prefix) && (state.positions[k] || 0) > 5) started += 1;
       });
-      els.bookSelect.value = currentBookId;
-      els.bookSelectWrap.hidden = false;
     }
+    if (state.completed) {
+      Object.keys(state.completed).forEach((k) => {
+        if (k.startsWith(prefix) && state.completed[k]) completed += 1;
+      });
+    }
+    return { started, completed };
+  }
+
+  function renderBookSelect(cat) {
+    if (!cat || !cat.books) return;
+    if (els.bookSelectWrap) {
+      els.bookSelectWrap.hidden = cat.books.length <= 1;
+    }
+    if (els.bookSwitchName) {
+      const activeBook = cat.books.find((b) => b.id === currentBookId);
+      if (activeBook) els.bookSwitchName.textContent = activeBook.title;
+      else if (manifest && manifest.title) els.bookSwitchName.textContent = manifest.title;
+    }
+    renderBooksPanel(els.booksSearch ? els.booksSearch.value : '');
+  }
+
+  function renderBooksPanel(filter = '') {
+    if (!els.booksList) return;
+    const books = (catalog && Array.isArray(catalog.books)) ? catalog.books : [];
+    const q = filter.trim().toLocaleLowerCase('tr');
+    els.booksList.innerHTML = '';
+
+    const visible = books.filter((b) => {
+      if (!q) return true;
+      return (
+        (b.title || '').toLocaleLowerCase('tr').includes(q) ||
+        (b.id || '').toLocaleLowerCase('tr').includes(q)
+      );
+    });
+
+    if (!visible.length) {
+      els.booksList.innerHTML = '<div class="books-empty">Eşleşen kitap bulunamadı.</div>';
+      return;
+    }
+
+    visible.forEach((b) => {
+      const isActive = b.id === currentBookId;
+      const { started, completed } = getBookProgressSummary(b.id);
+      const statusParts = [];
+      if (completed > 0) statusParts.push(`${completed}/${b.episode_count} bölüm tamamlandı`);
+      else if (started > 0) statusParts.push(`${started} bölümde ilerleme var`);
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'book-card' + (isActive ? ' active' : '');
+      btn.innerHTML = `
+        <span class="book-card-badge">${escapeHtml(getBookInitials(b.title))}</span>
+        <span class="book-card-body">
+          <div class="book-card-head">
+            <span class="book-card-title">${escapeHtml(b.title)}</span>
+            ${isActive ? '<span class="book-card-pill">Okunuyor</span>' : ''}
+          </div>
+          <div class="book-card-meta">${b.episode_count} bölüm · ${formatBookDuration(b.total_duration_sec)}</div>
+          ${statusParts.length ? `<div class="book-card-sub">${statusParts.join(' · ')}</div>` : ''}
+        </span>
+      `;
+      btn.addEventListener('click', async () => {
+        if (b.id !== currentBookId) {
+          await loadBook(b.id);
+        }
+        setDrawerTab('toc');
+      });
+      els.booksList.appendChild(btn);
+    });
   }
 
   async function loadBook(bookId, preferredEpId = null) {
@@ -2798,6 +2935,7 @@
           manifest = freshManifest;
           els.topbarBook.textContent = manifest.title;
           els.drawerBookTitle.textContent = manifest.title;
+          if (els.bookSwitchName) els.bookSwitchName.textContent = manifest.title;
           els.tocSubtitle.textContent = `${manifest.episode_count} Bölüm · ${fmtTime(manifest.total_duration_sec)}`;
           renderToc(els.tocSearch.value);
           if (currentEp) updateFooterNav();
@@ -2815,8 +2953,9 @@
 
     els.topbarBook.textContent = manifest.title;
     els.drawerBookTitle.textContent = manifest.title;
+    if (els.bookSwitchName) els.bookSwitchName.textContent = manifest.title;
     els.tocSubtitle.textContent = `${manifest.episode_count} Bölüm · ${fmtTime(manifest.total_duration_sec)}`;
-    if (els.bookSelect) els.bookSelect.value = currentBookId;
+    renderBookSelect(catalog);
 
     const initialId =
       (preferredEpId && manifest.episodes.some((e) => e.id === preferredEpId) && preferredEpId) ||
@@ -2826,12 +2965,6 @@
     els.tocSearch.value = '';
     renderToc();
     loadEpisode(initialId, { autoplay: false });
-  }
-
-  if (els.bookSelect) {
-    els.bookSelect.addEventListener('change', () => {
-      loadBook(els.bookSelect.value);
-    });
   }
 
   // Boot

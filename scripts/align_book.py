@@ -97,9 +97,14 @@ def mp3_to_16k_tensor(mp3_path: Path, wav_path: Path) -> tuple[Any, int]:
 
 def compute_emissions_overlapped(
     model, waveform: Any, sr: int, device: Any,
-    chunk_sec: float = 15.0, overlap_sec: float = 1.5
+    chunk_sec: float = 15.0, overlap_sec: float = 1.5,
+    batch_size: int = 1, use_fp16: bool = False,
 ) -> Any:
-    """Compute acoustic emissions in overlapped chunks and trim edges to avoid boundary artifacts."""
+    """Compute acoustic emissions in overlapped chunks and trim edges to avoid boundary artifacts.
+
+    On CUDA, batches equal-length chunks together and uses FP16 autocast for major speedups
+    while returning float32 emissions on CPU for numerically stable CTC forced alignment.
+    """
     import torch
     total_samples = waveform.shape[1]
     chunk_samples = int(chunk_sec * sr)
@@ -107,34 +112,72 @@ def compute_emissions_overlapped(
 
     if total_samples <= chunk_samples:
         with torch.inference_mode():
-            em, _ = model(waveform.to(device))
-        return em.cpu()
+            if use_fp16 and device.type == "cuda":
+                with torch.amp.autocast("cuda", dtype=torch.float16):
+                    em, _ = model(waveform.to(device))
+            else:
+                em, _ = model(waveform.to(device))
+        return em.float().cpu()
 
     step_samples = chunk_samples - 2 * overlap_samples
-    pieces = []
+    windows = []
     pos = 0
     while pos < total_samples:
         win_start = max(0, pos - overlap_samples)
         win_end = min(total_samples, pos + step_samples + overlap_samples)
-        chunk = waveform[:, win_start:win_end]
-        if chunk.shape[1] < 400:
+        if win_end - win_start < 400:
             break
-        with torch.inference_mode():
-            em, _ = model(chunk.to(device))
-        em = em.cpu()
-
-        # Trim overlapped left/right frames proportionally
-        n_frames = em.shape[1]
-        win_len = win_end - win_start
         keep_start_s = pos - win_start
         keep_end_s = min(total_samples, pos + step_samples) - win_start
-        f_start = int(round(n_frames * (keep_start_s / win_len)))
-        f_end = int(round(n_frames * (keep_end_s / win_len)))
-        if f_end > f_start:
-            pieces.append(em[:, f_start:f_end, :])
-
+        windows.append((win_start, win_end, keep_start_s, keep_end_s))
         pos += step_samples
 
+    def _run_batch(batch_windows: list[tuple[int, int, int, int]]) -> list[Any]:
+        tensors = [waveform[:, ws:we] for ws, we, _, _ in batch_windows]
+        lengths = {t.shape[1] for t in tensors}
+        if len(lengths) == 1 and len(tensors) > 1:
+            batch_in = torch.cat(tensors, dim=0).to(device, non_blocking=True)
+            with torch.inference_mode():
+                if use_fp16 and device.type == "cuda":
+                    with torch.amp.autocast("cuda", dtype=torch.float16):
+                        em_batch, _ = model(batch_in)
+                else:
+                    em_batch, _ = model(batch_in)
+            em_batch = em_batch.float().cpu()
+            return [em_batch[i:i + 1] for i in range(len(tensors))]
+
+        out_ems = []
+        for t in tensors:
+            with torch.inference_mode():
+                if use_fp16 and device.type == "cuda":
+                    with torch.amp.autocast("cuda", dtype=torch.float16):
+                        em_one, _ = model(t.to(device, non_blocking=True))
+                else:
+                    em_one, _ = model(t.to(device, non_blocking=True))
+            out_ems.append(em_one.float().cpu())
+        return out_ems
+
+    pieces_by_idx: dict[int, Any] = {}
+    # Group equal-length chunks together to maximize GPU batch utilization with zero padding
+    by_len: dict[int, list[int]] = {}
+    for idx, (ws, we, _, _) in enumerate(windows):
+        by_len.setdefault(we - ws, []).append(idx)
+
+    eff_batch = max(1, batch_size)
+    for _, idx_list in by_len.items():
+        for b_start in range(0, len(idx_list), eff_batch):
+            sub_idxs = idx_list[b_start:b_start + eff_batch]
+            sub_wins = [windows[i] for i in sub_idxs]
+            ems = _run_batch(sub_wins)
+            for idx, em, (ws, we, keep_start_s, keep_end_s) in zip(sub_idxs, ems, sub_wins):
+                n_frames = em.shape[1]
+                win_len = we - ws
+                f_start = int(round(n_frames * (keep_start_s / win_len)))
+                f_end = int(round(n_frames * (keep_end_s / win_len)))
+                if f_end > f_start:
+                    pieces_by_idx[idx] = em[:, f_start:f_end, :]
+
+    pieces = [pieces_by_idx[i] for i in range(len(windows)) if i in pieces_by_idx]
     return torch.cat(pieces, dim=1)
 
 
@@ -188,7 +231,10 @@ def run_forced_align(emission: Any, targets: Any) -> tuple[Any, Any]:
     return out_path, out_scores.exp()
 
 
-def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path, tmp_dir: Path) -> dict:
+def align_episode(
+    model, dictionary, allowed, device, ep: dict, repo_root: Path, tmp_dir: Path,
+    batch_size: int = 1, use_fp16: bool = False,
+) -> dict:
     import torch
     import torchaudio
     t0 = time.time()
@@ -216,7 +262,10 @@ def align_episode(model, dictionary, allowed, device, ep: dict, repo_root: Path,
             tokens_per_word.append(len(toks))
             flat_tokens.extend(toks)
 
-    emission = compute_emissions_overlapped(model, waveform, sr, device)
+    emission = compute_emissions_overlapped(
+        model, waveform, sr, device,
+        batch_size=batch_size, use_fp16=use_fp16,
+    )
     targets = torch.tensor([flat_tokens], dtype=torch.int32)
     aligned_tokens, scores = run_forced_align(emission, targets)
     token_spans = torchaudio.functional.merge_tokens(aligned_tokens, scores)
@@ -323,6 +372,8 @@ def main():
     parser.add_argument("--shard-total", type=int, default=1, help="Total number of parallel shards")
     parser.add_argument("--merge-report", action="store_true", help="Only rebuild quality_report.json from existing JSONs")
     parser.add_argument("--force", action="store_true", help="Re-align even if output JSON exists")
+    parser.add_argument("--batch-size", type=int, default=0, help="Chunk batch size (0 = auto: 8 on CUDA, 1 on CPU)")
+    parser.add_argument("--no-fp16", action="store_true", help="Disable FP16 autocast on CUDA")
     args = parser.parse_args()
 
     repo_root = Path(__file__).resolve().parent.parent
@@ -367,7 +418,9 @@ def main():
     import torchaudio
 
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-    print(f"Using device: {device}", flush=True)
+    batch_size = args.batch_size if args.batch_size > 0 else (8 if device.type == "cuda" else 1)
+    use_fp16 = (device.type == "cuda") and not args.no_fp16
+    print(f"Using device: {device} | batch_size={batch_size} | fp16={use_fp16}", flush=True)
 
     t_load = time.time()
     bundle = torchaudio.pipelines.MMS_FA
@@ -377,6 +430,8 @@ def main():
     allowed = set(dictionary.keys()) - {"-", "*"}
     print(f"Loaded MMS_FA model in {time.time() - t_load:.1f}s", flush=True)
 
+    total_audio_sec = 0.0
+    total_wall_sec = 0.0
     with tempfile.TemporaryDirectory() as tmp_str:
         tmp_dir = Path(tmp_str)
         for ep in episodes:
@@ -391,20 +446,34 @@ def main():
                 continue
 
             print(f"[RUN ] {ep['id']} | {ep['title']} ({ep['duration_str']})...", flush=True)
-            data = align_episode(model, dictionary, allowed, device, ep, repo_root, tmp_dir)
+            data = align_episode(
+                model, dictionary, allowed, device, ep, repo_root, tmp_dir,
+                batch_size=batch_size, use_fp16=use_fp16,
+            )
             out_path.write_text(json.dumps(data, ensure_ascii=False), encoding="utf-8")
             status = "ok" if data["mean_conf"] >= 0.8 else "review"
+            speed = (data["duration"] / data["elapsed_sec"]) if data["elapsed_sec"] > 0 else 0.0
+            total_audio_sec += data["duration"]
+            total_wall_sec += data["elapsed_sec"]
             print(
-                f"[DONE] {ep['id']} | {data['elapsed_sec']}s | words={data['word_count']} | "
+                f"[DONE] {ep['id']} | {data['elapsed_sec']}s ({speed:.1f}x) | words={data['word_count']} | "
                 f"mean={data['mean_conf']:.3f} median={data['median_conf']:.3f} low(<0.5)={data['low_conf_count']} [{status}]",
                 flush=True,
             )
+
+    if total_wall_sec > 0:
+        avg_speed = total_audio_sec / total_wall_sec
+        print(
+            f"\nSpeed summary: {total_audio_sec/60:.1f} min audio aligned in {total_wall_sec/60:.1f} min "
+            f"({avg_speed:.1f}x real-time)",
+            flush=True,
+        )
 
     if args.shard_total == 1:
         report = build_report(book_dir, manifest, repo_root)
         ok_cnt = sum(1 for r in report if r["status"] == "ok")
         rev_cnt = sum(1 for r in report if r["status"] == "review")
-        print(f"\nQuality report saved. OK: {ok_cnt}, Needs review: {rev_cnt}", flush=True)
+        print(f"Quality report saved. OK: {ok_cnt}, Needs review: {rev_cnt}", flush=True)
 
 
 if __name__ == "__main__":
