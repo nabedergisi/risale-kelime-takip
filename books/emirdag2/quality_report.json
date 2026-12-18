@@ -1,0 +1,254 @@
+[
+  {
+    "id": "emirdag2-p01",
+    "title": "Emirdağ 2 — 1",
+    "word_count": 2598,
+    "mean_conf": 0.934,
+    "median_conf": 0.988,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p02",
+    "title": "Emirdağ 2",
+    "word_count": 2307,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p03",
+    "title": "Emirdağ 2 — 3",
+    "word_count": 2411,
+    "mean_conf": 0.942,
+    "median_conf": 0.991,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p04",
+    "title": "Emirdağ 2 — 4",
+    "word_count": 2851,
+    "mean_conf": 0.924,
+    "median_conf": 0.987,
+    "low_conf_count": 65,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p05",
+    "title": "Emirdağ 2 — 5",
+    "word_count": 2364,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p06",
+    "title": "Emirdağ 2 — 6",
+    "word_count": 2709,
+    "mean_conf": 0.938,
+    "median_conf": 0.989,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p07",
+    "title": "Emirdağ 2 — 7",
+    "word_count": 2712,
+    "mean_conf": 0.935,
+    "median_conf": 0.989,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p08",
+    "title": "Emirdağ 2 — 8",
+    "word_count": 1791,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p09",
+    "title": "Emirdağ 2 — 9",
+    "word_count": 962,
+    "mean_conf": 0.951,
+    "median_conf": 0.994,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p10",
+    "title": "Emirdağ 2 — 10",
+    "word_count": 2572,
+    "mean_conf": 0.79,
+    "median_conf": 0.975,
+    "low_conf_count": 472,
+    "status": "review"
+  },
+  {
+    "id": "emirdag2-p11",
+    "title": "Emirdağ 2 — 11",
+    "word_count": 2865,
+    "mean_conf": 0.829,
+    "median_conf": 0.979,
+    "low_conf_count": 375,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p12",
+    "title": "Emirdağ 2 — 12",
+    "word_count": 2168,
+    "mean_conf": 0.932,
+    "median_conf": 0.99,
+    "low_conf_count": 38,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p13",
+    "title": "Emirdağ 2 — 13",
+    "word_count": 1092,
+    "mean_conf": 0.93,
+    "median_conf": 0.989,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p14",
+    "title": "Emirdağ 2 — 14",
+    "word_count": 1818,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p15",
+    "title": "Emirdağ 2 — 15",
+    "word_count": 1522,
+    "mean_conf": 0.937,
+    "median_conf": 0.989,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p16",
+    "title": "Emirdağ 2 — 16",
+    "word_count": 2047,
+    "mean_conf": 0.926,
+    "median_conf": 0.989,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p17",
+    "title": "Emirdağ 2 — 17",
+    "word_count": 3610,
+    "mean_conf": 0.952,
+    "median_conf": 0.991,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p18",
+    "title": "Emirdağ 2 — 18",
+    "word_count": 2853,
+    "mean_conf": 0.934,
+    "median_conf": 0.988,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p19",
+    "title": "Emirdağ 2 — 19",
+    "word_count": 1971,
+    "mean_conf": 0.936,
+    "median_conf": 0.989,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p20",
+    "title": "Emirdağ 2 — 20",
+    "word_count": 2919,
+    "mean_conf": 0.932,
+    "median_conf": 0.989,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p21",
+    "title": "Emirdağ 2 — 21",
+    "word_count": 2287,
+    "mean_conf": 0.93,
+    "median_conf": 0.986,
+    "low_conf_count": 38,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p22",
+    "title": "Emirdağ 2 — 22",
+    "word_count": 2627,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p23",
+    "title": "Emirdağ 2 — 23",
+    "word_count": 2353,
+    "mean_conf": 0.945,
+    "median_conf": 0.991,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p24",
+    "title": "Emirdağ 2 — 24",
+    "word_count": 2528,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p25",
+    "title": "Emirdağ 2 — 25",
+    "word_count": 2313,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p26",
+    "title": "Emirdağ 2 — 26",
+    "word_count": 2446,
+    "mean_conf": 0.937,
+    "median_conf": 0.99,
+    "low_conf_count": 34,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p27",
+    "title": "Emirdağ 2 — 27",
+    "word_count": 2796,
+    "mean_conf": 0.93,
+    "median_conf": 0.988,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "emirdag2-p28",
+    "title": "Emirdağ 2 — 28",
+    "word_count": 1939,
+    "mean_conf": 0.937,
+    "median_conf": 0.989,
+    "low_conf_count": 28,
+    "status": "ok"
+  }
+]
