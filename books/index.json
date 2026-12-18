@@ -89,6 +89,15 @@
       "episode_count": 77,
       "total_duration_sec": 73885,
       "manifest_path": "books/lemalar/manifest.json"
+    },
+    {
+      "id": "mektubat",
+      "title": "Mektubat",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 80,
+      "total_duration_sec": 79200,
+      "manifest_path": "books/mektubat/manifest.json"
     }
   ]
 }
