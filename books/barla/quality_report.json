@@ -1,0 +1,362 @@
+[
+  {
+    "id": "barla-p01",
+    "title": "Barla — 1",
+    "word_count": 1513,
+    "mean_conf": 0.94,
+    "median_conf": 0.986,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p02",
+    "title": "Barla — 2",
+    "word_count": 3003,
+    "mean_conf": 0.93,
+    "median_conf": 0.987,
+    "low_conf_count": 61,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p03",
+    "title": "Barla — 3",
+    "word_count": 584,
+    "mean_conf": 0.917,
+    "median_conf": 0.988,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p04",
+    "title": "Barla — 4",
+    "word_count": 2143,
+    "mean_conf": 0.929,
+    "median_conf": 0.987,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p05",
+    "title": "Barla — 5",
+    "word_count": 1610,
+    "mean_conf": 0.922,
+    "median_conf": 0.988,
+    "low_conf_count": 51,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p06",
+    "title": "Barla — 6",
+    "word_count": 3237,
+    "mean_conf": 0.92,
+    "median_conf": 0.985,
+    "low_conf_count": 78,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p07",
+    "title": "Barla — 7",
+    "word_count": 3045,
+    "mean_conf": 0.933,
+    "median_conf": 0.988,
+    "low_conf_count": 45,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p08",
+    "title": "Barla — 8",
+    "word_count": 2223,
+    "mean_conf": 0.946,
+    "median_conf": 0.99,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p09",
+    "title": "Barla — 9",
+    "word_count": 2423,
+    "mean_conf": 0.934,
+    "median_conf": 0.989,
+    "low_conf_count": 43,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p10",
+    "title": "Barla — 10",
+    "word_count": 3174,
+    "mean_conf": 0.916,
+    "median_conf": 0.985,
+    "low_conf_count": 95,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p11",
+    "title": "Barla — 11",
+    "word_count": 1004,
+    "mean_conf": 0.907,
+    "median_conf": 0.982,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p12",
+    "title": "Barla — 12",
+    "word_count": 441,
+    "mean_conf": 0.793,
+    "median_conf": 0.918,
+    "low_conf_count": 77,
+    "status": "review"
+  },
+  {
+    "id": "barla-p13",
+    "title": "Barla — 13",
+    "word_count": 1076,
+    "mean_conf": 0.922,
+    "median_conf": 0.986,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p14",
+    "title": "Barla — 14",
+    "word_count": 2325,
+    "mean_conf": 0.938,
+    "median_conf": 0.987,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p15",
+    "title": "Barla — 15",
+    "word_count": 3333,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 75,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p16",
+    "title": "Barla — 16",
+    "word_count": 2649,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p17",
+    "title": "Barla — 17",
+    "word_count": 2877,
+    "mean_conf": 0.927,
+    "median_conf": 0.985,
+    "low_conf_count": 44,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p18",
+    "title": "Barla — 18",
+    "word_count": 2455,
+    "mean_conf": 0.926,
+    "median_conf": 0.987,
+    "low_conf_count": 49,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p19",
+    "title": "Barla — 19",
+    "word_count": 3605,
+    "mean_conf": 0.929,
+    "median_conf": 0.987,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p20",
+    "title": "Barla — 20",
+    "word_count": 1526,
+    "mean_conf": 0.943,
+    "median_conf": 0.989,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p21",
+    "title": "Barla — 21",
+    "word_count": 3261,
+    "mean_conf": 0.934,
+    "median_conf": 0.987,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p22",
+    "title": "Barla — 22",
+    "word_count": 3617,
+    "mean_conf": 0.94,
+    "median_conf": 0.99,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p23",
+    "title": "Barla — 23",
+    "word_count": 2105,
+    "mean_conf": 0.922,
+    "median_conf": 0.984,
+    "low_conf_count": 42,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p24",
+    "title": "Barla — 24",
+    "word_count": 2363,
+    "mean_conf": 0.927,
+    "median_conf": 0.986,
+    "low_conf_count": 46,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p25",
+    "title": "Barla — 25",
+    "word_count": 3124,
+    "mean_conf": 0.791,
+    "median_conf": 0.979,
+    "low_conf_count": 570,
+    "status": "review"
+  },
+  {
+    "id": "barla-p26",
+    "title": "Barla — 26",
+    "word_count": 2619,
+    "mean_conf": 0.909,
+    "median_conf": 0.986,
+    "low_conf_count": 121,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p27",
+    "title": "Barla — 27",
+    "word_count": 3055,
+    "mean_conf": 0.92,
+    "median_conf": 0.989,
+    "low_conf_count": 83,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p28",
+    "title": "Barla — 28",
+    "word_count": 2935,
+    "mean_conf": 0.924,
+    "median_conf": 0.988,
+    "low_conf_count": 71,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p29",
+    "title": "Barla — 29",
+    "word_count": 1785,
+    "mean_conf": 0.891,
+    "median_conf": 0.978,
+    "low_conf_count": 102,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p30",
+    "title": "Barla — 30",
+    "word_count": 3751,
+    "mean_conf": 0.921,
+    "median_conf": 0.985,
+    "low_conf_count": 93,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p31",
+    "title": "Barla — 31",
+    "word_count": 2695,
+    "mean_conf": 0.918,
+    "median_conf": 0.986,
+    "low_conf_count": 75,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p32",
+    "title": "Barla — 32",
+    "word_count": 3525,
+    "mean_conf": 0.929,
+    "median_conf": 0.988,
+    "low_conf_count": 71,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p33",
+    "title": "Barla — 33",
+    "word_count": 2925,
+    "mean_conf": 0.898,
+    "median_conf": 0.983,
+    "low_conf_count": 128,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p34",
+    "title": "Barla — 34",
+    "word_count": 2844,
+    "mean_conf": 0.913,
+    "median_conf": 0.988,
+    "low_conf_count": 92,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p35",
+    "title": "Barla — 35",
+    "word_count": 1857,
+    "mean_conf": 0.898,
+    "median_conf": 0.985,
+    "low_conf_count": 83,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p36",
+    "title": "Barla — 36",
+    "word_count": 2462,
+    "mean_conf": 0.912,
+    "median_conf": 0.983,
+    "low_conf_count": 73,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p37",
+    "title": "Barla — 37",
+    "word_count": 1621,
+    "mean_conf": 0.926,
+    "median_conf": 0.987,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p38",
+    "title": "Barla — 38",
+    "word_count": 2576,
+    "mean_conf": 0.897,
+    "median_conf": 0.982,
+    "low_conf_count": 128,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p39",
+    "title": "Barla — 39",
+    "word_count": 2203,
+    "mean_conf": 0.891,
+    "median_conf": 0.978,
+    "low_conf_count": 121,
+    "status": "ok"
+  },
+  {
+    "id": "barla-p40",
+    "title": "Barla — 40",
+    "word_count": 2792,
+    "mean_conf": 0.934,
+    "median_conf": 0.991,
+    "low_conf_count": 55,
+    "status": "ok"
+  }
+]
