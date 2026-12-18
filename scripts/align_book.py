@@ -436,6 +436,26 @@ def finalize_episode(prep: dict, emission: Any, out_path: Path, gpu_sec: float) 
     t_post = time.time()
     ep = prep["ep"]
     duration = prep["duration"]
+    if not prep["flat_tokens"]:
+        out = {
+            "id": ep["id"],
+            "index": ep["index"],
+            "title": ep["title"],
+            "audio_url": ep["audio_url"],
+            "duration": round(duration, 2),
+            "word_count": 0,
+            "mean_conf": 0.0,
+            "median_conf": 0.0,
+            "low_conf_count": 0,
+            "elapsed_sec": round(gpu_sec, 2),
+            "paragraphs": 0,
+            "words": [],
+        }
+        if prep["mp3_seek"] and prep["mp3_seek"].get("offsets"):
+            out["mp3_seek"] = prep["mp3_seek"]
+        out_path.write_text(json.dumps(out, ensure_ascii=False), encoding="utf-8")
+        print(f"[WARN] {ep['id']} | empty text (0 words), skipped forced_align", flush=True)
+        return out
     targets = torch.tensor([prep["flat_tokens"]], dtype=torch.int32)
     aligned_tokens, scores = run_forced_align(emission, targets)
     token_spans = torchaudio.functional.merge_tokens(aligned_tokens, scores)

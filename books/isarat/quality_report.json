@@ -1,0 +1,380 @@
+[
+  {
+    "id": "isarat-p01",
+    "title": "Tenbih — Tenbih, İfadetü'l-Meram",
+    "word_count": 1646,
+    "mean_conf": 0.928,
+    "median_conf": 0.987,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p02",
+    "title": "Kur'anın Tarifi",
+    "word_count": 490,
+    "mean_conf": 0.923,
+    "median_conf": 0.98,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p03",
+    "title": "Kur'an'ın Makasıd-ı Erbaası",
+    "word_count": 507,
+    "mean_conf": 0.883,
+    "median_conf": 0.985,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p04",
+    "title": "Fatiha Suresi — 1",
+    "word_count": 624,
+    "mean_conf": 0.93,
+    "median_conf": 0.986,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p05",
+    "title": "Fatiha Suresi — 2",
+    "word_count": 1395,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p06",
+    "title": "Fatiha Suresi — 3",
+    "word_count": 926,
+    "mean_conf": 0.915,
+    "median_conf": 0.987,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p07",
+    "title": "Fatiha Suresi — 4",
+    "word_count": 861,
+    "mean_conf": 0.937,
+    "median_conf": 0.988,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p08",
+    "title": "Huruf-u Mukattaa",
+    "word_count": 1271,
+    "mean_conf": 0.925,
+    "median_conf": 0.988,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p09",
+    "title": "Belagatın Esasları",
+    "word_count": 1281,
+    "mean_conf": 0.92,
+    "median_conf": 0.989,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p10",
+    "title": "İman ve Namaz",
+    "word_count": 912,
+    "mean_conf": 0.926,
+    "median_conf": 0.989,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p11",
+    "title": "Zekât ve Sadaka",
+    "word_count": 535,
+    "mean_conf": 0.938,
+    "median_conf": 0.992,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p12",
+    "title": "Hatemu'l-Enbiya",
+    "word_count": 1433,
+    "mean_conf": 0.936,
+    "median_conf": 0.99,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p13",
+    "title": "Haşrin İspatı",
+    "word_count": 2044,
+    "mean_conf": 0.936,
+    "median_conf": 0.988,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p14",
+    "title": "Hidayet, Felah ve Necat",
+    "word_count": 980,
+    "mean_conf": 0.919,
+    "median_conf": 0.988,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p15",
+    "title": "Mahiyet-i Küfür",
+    "word_count": 1941,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p16",
+    "title": "Kader ve Cüz-i İhtiyari",
+    "word_count": 1399,
+    "mean_conf": 0.931,
+    "median_conf": 0.987,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p17",
+    "title": "Kalplerin Mühürlenmesi",
+    "word_count": 676,
+    "mean_conf": 0.924,
+    "median_conf": 0.988,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p18",
+    "title": "Kafirin Cezası",
+    "word_count": 505,
+    "mean_conf": 0.927,
+    "median_conf": 0.988,
+    "low_conf_count": 10,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p19",
+    "title": "Münafıklar Hakkında — 1",
+    "word_count": 2703,
+    "mean_conf": 0.924,
+    "median_conf": 0.989,
+    "low_conf_count": 64,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p20",
+    "title": "Münafıklar Hakkında — 2",
+    "word_count": 2097,
+    "mean_conf": 0.922,
+    "median_conf": 0.989,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p21",
+    "title": "Münafıklar Hakkında — 3",
+    "word_count": 2295,
+    "mean_conf": 0.922,
+    "median_conf": 0.99,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p22",
+    "title": "Münafıklar Hakkında — 4",
+    "word_count": 2106,
+    "mean_conf": 0.926,
+    "median_conf": 0.992,
+    "low_conf_count": 79,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p23",
+    "title": "Münafıklar Hakkında — 5",
+    "word_count": 3192,
+    "mean_conf": 0.928,
+    "median_conf": 0.99,
+    "low_conf_count": 72,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p24",
+    "title": "Münafıklar Hakkında — 6",
+    "word_count": 1602,
+    "mean_conf": 0.935,
+    "median_conf": 0.992,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p25",
+    "title": "İbadet ve Takva",
+    "word_count": 861,
+    "mean_conf": 0.92,
+    "median_conf": 0.99,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p26",
+    "title": "Tevhid Delilleri — 1",
+    "word_count": 0,
+    "mean_conf": 0.0,
+    "median_conf": 0.0,
+    "low_conf_count": 0,
+    "status": "review"
+  },
+  {
+    "id": "isarat-p27",
+    "title": "Tevhid Delilleri — 2",
+    "word_count": 0,
+    "mean_conf": 0.0,
+    "median_conf": 0.0,
+    "low_conf_count": 0,
+    "status": "review"
+  },
+  {
+    "id": "isarat-p28",
+    "title": "Tevhid Delilleri — 3",
+    "word_count": 1288,
+    "mean_conf": 0.931,
+    "median_conf": 0.989,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p29",
+    "title": "Nübüvvetin Tahkiki — 1",
+    "word_count": 2052,
+    "mean_conf": 0.927,
+    "median_conf": 0.987,
+    "low_conf_count": 38,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p30",
+    "title": "Nübüvvetin Tahkiki — 2",
+    "word_count": 2987,
+    "mean_conf": 0.923,
+    "median_conf": 0.988,
+    "low_conf_count": 70,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p31",
+    "title": "Kur'an'ın Vücuh-u İ'cazı — 1",
+    "word_count": 2343,
+    "mean_conf": 0.919,
+    "median_conf": 0.985,
+    "low_conf_count": 61,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p32",
+    "title": "Kur'an'ın Vücuh-u İ'cazı — 2",
+    "word_count": 2098,
+    "mean_conf": 0.913,
+    "median_conf": 0.984,
+    "low_conf_count": 64,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p33",
+    "title": "Âhiret, Kıyamet ve Saadet-i Ebediye — 1",
+    "word_count": 2408,
+    "mean_conf": 0.921,
+    "median_conf": 0.986,
+    "low_conf_count": 66,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p34",
+    "title": "Âhiret, Kıyamet ve Saadet-i Ebediye — 2",
+    "word_count": 1404,
+    "mean_conf": 0.93,
+    "median_conf": 0.99,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p35",
+    "title": "Nüket-i İ'caziye — 1",
+    "word_count": 3515,
+    "mean_conf": 0.914,
+    "median_conf": 0.988,
+    "low_conf_count": 137,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p36",
+    "title": "Nüket-i İ'caziye — 2",
+    "word_count": 2265,
+    "mean_conf": 0.917,
+    "median_conf": 0.988,
+    "low_conf_count": 61,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p37",
+    "title": "Hayat ve Beka",
+    "word_count": 2151,
+    "mean_conf": 0.928,
+    "median_conf": 0.988,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p38",
+    "title": "Semavat ve Arz",
+    "word_count": 2651,
+    "mean_conf": 0.921,
+    "median_conf": 0.986,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p39",
+    "title": "Melaike ve Halife-i Arz",
+    "word_count": 2369,
+    "mean_conf": 0.908,
+    "median_conf": 0.981,
+    "low_conf_count": 93,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p40",
+    "title": "Talim-i Esma",
+    "word_count": 1626,
+    "mean_conf": 0.889,
+    "median_conf": 0.974,
+    "low_conf_count": 68,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p41",
+    "title": "Ecnebi Feylesoflar",
+    "word_count": 2845,
+    "mean_conf": 0.925,
+    "median_conf": 0.987,
+    "low_conf_count": 58,
+    "status": "ok"
+  },
+  {
+    "id": "isarat-p42",
+    "title": "Mehmet Kayalar'ın Müdafaası",
+    "word_count": 1854,
+    "mean_conf": 0.926,
+    "median_conf": 0.984,
+    "low_conf_count": 32,
+    "status": "ok"
+  }
+]

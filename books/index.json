@@ -62,6 +62,15 @@
       "episode_count": 40,
       "total_duration_sec": 51510,
       "manifest_path": "books/barla/manifest.json"
+    },
+    {
+      "id": "isarat",
+      "title": "İşârâtü'l-İ'câz",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 42,
+      "total_duration_sec": 41432,
+      "manifest_path": "books/isarat/manifest.json"
     }
   ]
 }
