@@ -1,0 +1,245 @@
+[
+  {
+    "id": "mesnevi-p01",
+    "title": "Mukaddime",
+    "word_count": 856,
+    "mean_conf": 0.933,
+    "median_conf": 0.986,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p02",
+    "title": "Lem'alar",
+    "word_count": 3101,
+    "mean_conf": 0.935,
+    "median_conf": 0.99,
+    "low_conf_count": 46,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p03",
+    "title": "Reşhalar",
+    "word_count": 3195,
+    "mean_conf": 0.905,
+    "median_conf": 0.985,
+    "low_conf_count": 151,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p04",
+    "title": "Lasiyyemalar — 1",
+    "word_count": 2966,
+    "mean_conf": 0.943,
+    "median_conf": 0.991,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p05",
+    "title": "Lasiyyemalar — 2",
+    "word_count": 1914,
+    "mean_conf": 0.941,
+    "median_conf": 0.992,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p06",
+    "title": "Katre — 1",
+    "word_count": 3426,
+    "mean_conf": 0.916,
+    "median_conf": 0.986,
+    "low_conf_count": 98,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p07",
+    "title": "Katre — 2",
+    "word_count": 2918,
+    "mean_conf": 0.942,
+    "median_conf": 0.99,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p08",
+    "title": "Katre — Zeyl",
+    "word_count": 1755,
+    "mean_conf": 0.95,
+    "median_conf": 0.993,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p09",
+    "title": "Hubab — 1",
+    "word_count": 3829,
+    "mean_conf": 0.881,
+    "median_conf": 0.987,
+    "low_conf_count": 300,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p10",
+    "title": "Hubab — 2",
+    "word_count": 2210,
+    "mean_conf": 0.934,
+    "median_conf": 0.989,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p11",
+    "title": "Hubab — Zeyl",
+    "word_count": 2429,
+    "mean_conf": 0.924,
+    "median_conf": 0.989,
+    "low_conf_count": 68,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p12",
+    "title": "Habbe — 1",
+    "word_count": 2406,
+    "mean_conf": 0.93,
+    "median_conf": 0.99,
+    "low_conf_count": 47,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p13",
+    "title": "Habbe — 2",
+    "word_count": 2238,
+    "mean_conf": 0.856,
+    "median_conf": 0.983,
+    "low_conf_count": 287,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p14",
+    "title": "Habbe — Zeyl",
+    "word_count": 2077,
+    "mean_conf": 0.903,
+    "median_conf": 0.985,
+    "low_conf_count": 112,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p15",
+    "title": "Habbe — Zeylü'z-Zeyl",
+    "word_count": 1452,
+    "mean_conf": 0.943,
+    "median_conf": 0.989,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p16",
+    "title": "Zühre — 1",
+    "word_count": 2854,
+    "mean_conf": 0.944,
+    "median_conf": 0.99,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p17",
+    "title": "Zühre — 2",
+    "word_count": 3035,
+    "mean_conf": 0.94,
+    "median_conf": 0.989,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p18",
+    "title": "Zühre — 3",
+    "word_count": 3484,
+    "mean_conf": 0.93,
+    "median_conf": 0.988,
+    "low_conf_count": 63,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p19",
+    "title": "Zerre",
+    "word_count": 3240,
+    "mean_conf": 0.937,
+    "median_conf": 0.99,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p20",
+    "title": "Şemme",
+    "word_count": 3228,
+    "mean_conf": 0.851,
+    "median_conf": 0.978,
+    "low_conf_count": 378,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p21",
+    "title": "Onuncu Risale — 1",
+    "word_count": 2172,
+    "mean_conf": 0.933,
+    "median_conf": 0.988,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p22",
+    "title": "Onuncu Risale — 2",
+    "word_count": 2344,
+    "mean_conf": 0.934,
+    "median_conf": 0.991,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p23",
+    "title": "Onuncu Risale — 3",
+    "word_count": 2249,
+    "mean_conf": 0.932,
+    "median_conf": 0.988,
+    "low_conf_count": 47,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p24",
+    "title": "On Dördüncü Reşha",
+    "word_count": 1518,
+    "mean_conf": 0.939,
+    "median_conf": 0.99,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p25",
+    "title": "Şule",
+    "word_count": 2105,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p26",
+    "title": "Nokta",
+    "word_count": 3753,
+    "mean_conf": 0.921,
+    "median_conf": 0.984,
+    "low_conf_count": 91,
+    "status": "ok"
+  },
+  {
+    "id": "mesnevi-p27",
+    "title": "Fihrist",
+    "word_count": 2618,
+    "mean_conf": 0.918,
+    "median_conf": 0.984,
+    "low_conf_count": 67,
+    "status": "ok"
+  }
+]

@@ -17,6 +17,15 @@
       "episode_count": 26,
       "total_duration_sec": 34636,
       "manifest_path": "books/kastamonu/manifest.json"
+    },
+    {
+      "id": "mesnevi",
+      "title": "Mesnevî-i Nuriye",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 27,
+      "total_duration_sec": 39866,
+      "manifest_path": "books/mesnevi/manifest.json"
     }
   ]
 }
