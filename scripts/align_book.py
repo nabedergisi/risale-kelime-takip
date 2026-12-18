@@ -558,7 +558,7 @@ def main():
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     batch_size = args.batch_size if args.batch_size > 0 else (8 if device.type == "cuda" else 1)
     use_fp16 = (device.type == "cuda") and not args.no_fp16
-    print(f"Using device: {device} | batch_size={batch_size} | fp16={use_fp16} | pipeline=prefetch(3)+post(2)", flush=True)
+    print(f"Using device: {device} | batch_size={batch_size} | fp16={use_fp16} | pipeline=prefetch(2)+post(1)", flush=True)
 
     t_load = time.time()
     bundle = torchaudio.pipelines.MMS_FA
@@ -586,10 +586,10 @@ def main():
     t_wall0 = time.time()
     if pending_eps:
         with tempfile.TemporaryDirectory() as tmp_str, \
-             ThreadPoolExecutor(max_workers=3) as prefetch_pool, \
-             ThreadPoolExecutor(max_workers=2) as post_pool:
+             ThreadPoolExecutor(max_workers=2) as prefetch_pool, \
+             ThreadPoolExecutor(max_workers=1) as post_pool:
             tmp_dir = Path(tmp_str)
-            window = 4
+            window = 2
             prep_futures = []
             for ep, out_path in pending_eps[:window]:
                 prep_futures.append((ep, out_path, prefetch_pool.submit(
@@ -618,7 +618,7 @@ def main():
                 prep["waveform"] = None
                 total_audio_sec += prep["duration"]
 
-                while len(post_futures) >= 3:
+                while len(post_futures) >= 2:
                     post_futures.pop(0).result()
                 post_futures.append(post_pool.submit(finalize_episode, prep, emission, out_path, gpu_sec))
 
