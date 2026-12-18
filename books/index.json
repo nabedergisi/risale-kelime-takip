@@ -107,6 +107,15 @@
       "episode_count": 86,
       "total_duration_sec": 101936,
       "manifest_path": "books/tarihce/manifest.json"
+    },
+    {
+      "id": "sualar",
+      "title": "Şuâlar",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 101,
+      "total_duration_sec": 93583,
+      "manifest_path": "books/sualar/manifest.json"
     }
   ]
 }

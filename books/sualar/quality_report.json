@@ -1,0 +1,911 @@
+[
+  {
+    "id": "sualar-p001",
+    "title": "2.Şua — 1",
+    "word_count": 1855,
+    "mean_conf": 0.925,
+    "median_conf": 0.986,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p002",
+    "title": "2.Şua",
+    "word_count": 1142,
+    "mean_conf": 0.947,
+    "median_conf": 0.99,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p003",
+    "title": "2.Şua — 3",
+    "word_count": 911,
+    "mean_conf": 0.944,
+    "median_conf": 0.99,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p004",
+    "title": "2.Şua — 4",
+    "word_count": 1509,
+    "mean_conf": 0.941,
+    "median_conf": 0.988,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p005",
+    "title": "2.Şua — 5",
+    "word_count": 1572,
+    "mean_conf": 0.948,
+    "median_conf": 0.992,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p006",
+    "title": "2.Şua — 6",
+    "word_count": 2132,
+    "mean_conf": 0.923,
+    "median_conf": 0.989,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p007",
+    "title": "2.Şua — 7",
+    "word_count": 1488,
+    "mean_conf": 0.863,
+    "median_conf": 0.978,
+    "low_conf_count": 143,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p008",
+    "title": "3.Şua — 1",
+    "word_count": 991,
+    "mean_conf": 0.924,
+    "median_conf": 0.99,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p009",
+    "title": "3.Şua — 2",
+    "word_count": 1089,
+    "mean_conf": 0.955,
+    "median_conf": 0.993,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p010",
+    "title": "3.Şua",
+    "word_count": 1091,
+    "mean_conf": 0.954,
+    "median_conf": 0.991,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p011",
+    "title": "3.Şua — 4",
+    "word_count": 863,
+    "mean_conf": 0.946,
+    "median_conf": 0.992,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p012",
+    "title": "3.Şua — 5",
+    "word_count": 1124,
+    "mean_conf": 0.925,
+    "median_conf": 0.986,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p013",
+    "title": "4.Şua — 1",
+    "word_count": 1278,
+    "mean_conf": 0.931,
+    "median_conf": 0.989,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p014",
+    "title": "4.Şua — 2",
+    "word_count": 1313,
+    "mean_conf": 0.947,
+    "median_conf": 0.992,
+    "low_conf_count": 8,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p015",
+    "title": "4.Şua — 3",
+    "word_count": 1478,
+    "mean_conf": 0.939,
+    "median_conf": 0.993,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p016",
+    "title": "4.Şua",
+    "word_count": 2527,
+    "mean_conf": 0.943,
+    "median_conf": 0.992,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p017",
+    "title": "6.Şua",
+    "word_count": 1210,
+    "mean_conf": 0.895,
+    "median_conf": 0.971,
+    "low_conf_count": 42,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p018",
+    "title": "7.Şua — 1",
+    "word_count": 1674,
+    "mean_conf": 0.928,
+    "median_conf": 0.991,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p019",
+    "title": "7.Şua — 2",
+    "word_count": 1859,
+    "mean_conf": 0.911,
+    "median_conf": 0.989,
+    "low_conf_count": 90,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p020",
+    "title": "7.Şua — 3",
+    "word_count": 1553,
+    "mean_conf": 0.862,
+    "median_conf": 0.981,
+    "low_conf_count": 163,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p021",
+    "title": "7.Şua — 4",
+    "word_count": 1550,
+    "mean_conf": 0.918,
+    "median_conf": 0.989,
+    "low_conf_count": 58,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p022",
+    "title": "7.Şua — 5",
+    "word_count": 1111,
+    "mean_conf": 0.909,
+    "median_conf": 0.989,
+    "low_conf_count": 62,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p023",
+    "title": "7.Şua — 6",
+    "word_count": 1994,
+    "mean_conf": 0.932,
+    "median_conf": 0.992,
+    "low_conf_count": 54,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p024",
+    "title": "7.Şua",
+    "word_count": 1983,
+    "mean_conf": 0.921,
+    "median_conf": 0.991,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p025",
+    "title": "7.Şua — 8",
+    "word_count": 1343,
+    "mean_conf": 0.904,
+    "median_conf": 0.99,
+    "low_conf_count": 83,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p026",
+    "title": "7.Şua — 9",
+    "word_count": 1206,
+    "mean_conf": 0.87,
+    "median_conf": 0.981,
+    "low_conf_count": 116,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p027",
+    "title": "7.Şua — 10",
+    "word_count": 1054,
+    "mean_conf": 0.917,
+    "median_conf": 0.986,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p028",
+    "title": "7.Şua — 11",
+    "word_count": 1217,
+    "mean_conf": 0.929,
+    "median_conf": 0.991,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p029",
+    "title": "7.Şua — 12",
+    "word_count": 1287,
+    "mean_conf": 0.941,
+    "median_conf": 0.992,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p030",
+    "title": "7.Şua — 13",
+    "word_count": 1283,
+    "mean_conf": 0.887,
+    "median_conf": 0.989,
+    "low_conf_count": 113,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p031",
+    "title": "7.Şua — 14",
+    "word_count": 1865,
+    "mean_conf": 0.934,
+    "median_conf": 0.992,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p032",
+    "title": "7.Şua — 15",
+    "word_count": 1806,
+    "mean_conf": 0.87,
+    "median_conf": 0.987,
+    "low_conf_count": 180,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p033",
+    "title": "9.Şua",
+    "word_count": 3491,
+    "mean_conf": 0.919,
+    "median_conf": 0.989,
+    "low_conf_count": 161,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p034",
+    "title": "11.Şua — 1.Mesele",
+    "word_count": 432,
+    "mean_conf": 0.92,
+    "median_conf": 0.989,
+    "low_conf_count": 10,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p035",
+    "title": "11.Şua — 2.Mesele",
+    "word_count": 968,
+    "mean_conf": 0.937,
+    "median_conf": 0.991,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p036",
+    "title": "11.Şua — 3.Mesele",
+    "word_count": 1064,
+    "mean_conf": 0.955,
+    "median_conf": 0.994,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p037",
+    "title": "11.Şua — 4.Mesele",
+    "word_count": 625,
+    "mean_conf": 0.954,
+    "median_conf": 0.993,
+    "low_conf_count": 5,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p038",
+    "title": "11.Şua — 5.Mesele",
+    "word_count": 282,
+    "mean_conf": 0.952,
+    "median_conf": 0.992,
+    "low_conf_count": 0,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p039",
+    "title": "11.Şua — 6.Mesele",
+    "word_count": 1204,
+    "mean_conf": 0.944,
+    "median_conf": 0.991,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p040",
+    "title": "11.Şua — 7.Mesele - 01",
+    "word_count": 1933,
+    "mean_conf": 0.939,
+    "median_conf": 0.991,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p041",
+    "title": "11.Şua — 7.Mesele - 02",
+    "word_count": 1912,
+    "mean_conf": 0.939,
+    "median_conf": 0.991,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p042",
+    "title": "11.Şua — 8.Mesele - 01",
+    "word_count": 1802,
+    "mean_conf": 0.954,
+    "median_conf": 0.992,
+    "low_conf_count": 3,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p043",
+    "title": "11.Şua — 8.Mesele - 02",
+    "word_count": 1645,
+    "mean_conf": 0.928,
+    "median_conf": 0.991,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p044",
+    "title": "11.Şua — 8.Mesele - 03",
+    "word_count": 851,
+    "mean_conf": 0.918,
+    "median_conf": 0.99,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p045",
+    "title": "11.Şua — 9.Mesele",
+    "word_count": 1837,
+    "mean_conf": 0.933,
+    "median_conf": 0.991,
+    "low_conf_count": 40,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p046",
+    "title": "11.Şua — 10.Mesele - 01",
+    "word_count": 1277,
+    "mean_conf": 0.94,
+    "median_conf": 0.991,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p047",
+    "title": "11.Şua — 10.Mesele - 02",
+    "word_count": 1672,
+    "mean_conf": 0.927,
+    "median_conf": 0.989,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p048",
+    "title": "11.Şua — 10.Mesele - 03",
+    "word_count": 1137,
+    "mean_conf": 0.944,
+    "median_conf": 0.991,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p049",
+    "title": "11.Şua — 11.Mesele - 01",
+    "word_count": 2529,
+    "mean_conf": 0.943,
+    "median_conf": 0.991,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p050",
+    "title": "11.Şua — 11.Mesele - 02",
+    "word_count": 1516,
+    "mean_conf": 0.902,
+    "median_conf": 0.987,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p051",
+    "title": "11.Şua — 11.Mesele - 03",
+    "word_count": 1370,
+    "mean_conf": 0.929,
+    "median_conf": 0.987,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p052",
+    "title": "12.Şua",
+    "word_count": 1261,
+    "mean_conf": 0.931,
+    "median_conf": 0.988,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p053",
+    "title": "12.Şua",
+    "word_count": 2673,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p054",
+    "title": "12.Şua — 3",
+    "word_count": 1693,
+    "mean_conf": 0.943,
+    "median_conf": 0.988,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p055",
+    "title": "13.Şua",
+    "word_count": 1224,
+    "mean_conf": 0.93,
+    "median_conf": 0.986,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p056",
+    "title": "13.Şua — 2",
+    "word_count": 1718,
+    "mean_conf": 0.942,
+    "median_conf": 0.992,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p057",
+    "title": "13.Şua",
+    "word_count": 1741,
+    "mean_conf": 0.951,
+    "median_conf": 0.992,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p058",
+    "title": "13.Şua — 4",
+    "word_count": 1763,
+    "mean_conf": 0.951,
+    "median_conf": 0.992,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p059",
+    "title": "13.Şua — 5",
+    "word_count": 2119,
+    "mean_conf": 0.942,
+    "median_conf": 0.991,
+    "low_conf_count": 28,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p060",
+    "title": "13.Şua — 6",
+    "word_count": 1087,
+    "mean_conf": 0.94,
+    "median_conf": 0.991,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p061",
+    "title": "13.Şua — 7",
+    "word_count": 2209,
+    "mean_conf": 0.947,
+    "median_conf": 0.991,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p062",
+    "title": "13.Şua — 8",
+    "word_count": 2360,
+    "mean_conf": 0.939,
+    "median_conf": 0.99,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p063",
+    "title": "14.Şua",
+    "word_count": 1556,
+    "mean_conf": 0.948,
+    "median_conf": 0.992,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p064",
+    "title": "14.Şua — 2",
+    "word_count": 1957,
+    "mean_conf": 0.94,
+    "median_conf": 0.99,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p065",
+    "title": "14.Şua — 3",
+    "word_count": 1842,
+    "mean_conf": 0.943,
+    "median_conf": 0.992,
+    "low_conf_count": 24,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p066",
+    "title": "14.Şua",
+    "word_count": 1343,
+    "mean_conf": 0.952,
+    "median_conf": 0.993,
+    "low_conf_count": 10,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p067",
+    "title": "14.Şua — 5",
+    "word_count": 2402,
+    "mean_conf": 0.936,
+    "median_conf": 0.992,
+    "low_conf_count": 55,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p068",
+    "title": "14.Şua — 6",
+    "word_count": 1870,
+    "mean_conf": 0.947,
+    "median_conf": 0.993,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p069",
+    "title": "14.Şua — 7",
+    "word_count": 1951,
+    "mean_conf": 0.929,
+    "median_conf": 0.989,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p070",
+    "title": "14.Şua — 8",
+    "word_count": 1878,
+    "mean_conf": 0.939,
+    "median_conf": 0.991,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p071",
+    "title": "14.Şua — 9",
+    "word_count": 2297,
+    "mean_conf": 0.948,
+    "median_conf": 0.991,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p072",
+    "title": "14.Şua — 10",
+    "word_count": 1929,
+    "mean_conf": 0.939,
+    "median_conf": 0.99,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p073",
+    "title": "14.Şua — 11",
+    "word_count": 3180,
+    "mean_conf": 0.946,
+    "median_conf": 0.99,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p074",
+    "title": "14.Şua — 12",
+    "word_count": 2751,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p075",
+    "title": "14.Şua — 13",
+    "word_count": 1677,
+    "mean_conf": 0.946,
+    "median_conf": 0.992,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p076",
+    "title": "14.Şua",
+    "word_count": 2038,
+    "mean_conf": 0.955,
+    "median_conf": 0.992,
+    "low_conf_count": 3,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p077",
+    "title": "14.Şua — 15",
+    "word_count": 970,
+    "mean_conf": 0.952,
+    "median_conf": 0.993,
+    "low_conf_count": 1,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p078",
+    "title": "5.Şua — 1",
+    "word_count": 1199,
+    "mean_conf": 0.94,
+    "median_conf": 0.989,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p079",
+    "title": "5.Şua — 2",
+    "word_count": 2600,
+    "mean_conf": 0.923,
+    "median_conf": 0.986,
+    "low_conf_count": 62,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p080",
+    "title": "5.Şua — 3",
+    "word_count": 1087,
+    "mean_conf": 0.93,
+    "median_conf": 0.987,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p081",
+    "title": "15.Şua — 1.Makam 1.Kısım",
+    "word_count": 3089,
+    "mean_conf": 0.937,
+    "median_conf": 0.99,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p082",
+    "title": "15.Şua — 1.Makam 2.Kısım",
+    "word_count": 3153,
+    "mean_conf": 0.933,
+    "median_conf": 0.988,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p083",
+    "title": "15.Şua — 1.Makam 3.Kısım - 01",
+    "word_count": 1809,
+    "mean_conf": 0.899,
+    "median_conf": 0.982,
+    "low_conf_count": 86,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p084",
+    "title": "15.Şua — 1.Makam 3.Kısım - 02",
+    "word_count": 1920,
+    "mean_conf": 0.873,
+    "median_conf": 0.976,
+    "low_conf_count": 132,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p085",
+    "title": "15.Şua — 2.Makam - 01",
+    "word_count": 1118,
+    "mean_conf": 0.907,
+    "median_conf": 0.984,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p086",
+    "title": "15.Şua — 2.Makam - 02",
+    "word_count": 1671,
+    "mean_conf": 0.878,
+    "median_conf": 0.979,
+    "low_conf_count": 134,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p087",
+    "title": "15.Şua — 2.Makam - 03",
+    "word_count": 2362,
+    "mean_conf": 0.913,
+    "median_conf": 0.988,
+    "low_conf_count": 112,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p088",
+    "title": "15.Şua — 2.Makam - 04",
+    "word_count": 3779,
+    "mean_conf": 0.878,
+    "median_conf": 0.986,
+    "low_conf_count": 307,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p089",
+    "title": "15.Şua — Takriz",
+    "word_count": 1184,
+    "mean_conf": 0.935,
+    "median_conf": 0.987,
+    "low_conf_count": 11,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p090",
+    "title": "15.Şua — Arabi Dersin Tercümesinin Mukaddimesi",
+    "word_count": 2891,
+    "mean_conf": 0.933,
+    "median_conf": 0.989,
+    "low_conf_count": 51,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p091",
+    "title": "1.Şua",
+    "word_count": 1854,
+    "mean_conf": 0.894,
+    "median_conf": 0.981,
+    "low_conf_count": 98,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p092",
+    "title": "1.Şua — 2",
+    "word_count": 1703,
+    "mean_conf": 0.867,
+    "median_conf": 0.974,
+    "low_conf_count": 123,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p093",
+    "title": "1.Şua — 3",
+    "word_count": 1220,
+    "mean_conf": 0.858,
+    "median_conf": 0.97,
+    "low_conf_count": 100,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p094",
+    "title": "1.Şua — 4",
+    "word_count": 1343,
+    "mean_conf": 0.864,
+    "median_conf": 0.976,
+    "low_conf_count": 114,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p095",
+    "title": "1.Şua — 5",
+    "word_count": 1890,
+    "mean_conf": 0.9,
+    "median_conf": 0.983,
+    "low_conf_count": 89,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p096",
+    "title": "1.Şua — 6",
+    "word_count": 2445,
+    "mean_conf": 0.867,
+    "median_conf": 0.967,
+    "low_conf_count": 171,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p097",
+    "title": "8.Şua — 1",
+    "word_count": 1680,
+    "mean_conf": 0.892,
+    "median_conf": 0.975,
+    "low_conf_count": 75,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p098",
+    "title": "8.Şua — 2",
+    "word_count": 1620,
+    "mean_conf": 0.847,
+    "median_conf": 0.957,
+    "low_conf_count": 149,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p099",
+    "title": "8.Şua — 3",
+    "word_count": 2095,
+    "mean_conf": 0.903,
+    "median_conf": 0.98,
+    "low_conf_count": 68,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p100",
+    "title": "8.Şua — 4",
+    "word_count": 1067,
+    "mean_conf": 0.869,
+    "median_conf": 0.974,
+    "low_conf_count": 91,
+    "status": "ok"
+  },
+  {
+    "id": "sualar-p101",
+    "title": "8.Şua — 5",
+    "word_count": 2265,
+    "mean_conf": 0.931,
+    "median_conf": 0.991,
+    "low_conf_count": 42,
+    "status": "ok"
+  }
+]
