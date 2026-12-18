@@ -1,0 +1,776 @@
+[
+  {
+    "id": "tarihce-p01",
+    "title": "Önsöz — 1",
+    "word_count": 1592,
+    "mean_conf": 0.952,
+    "median_conf": 0.994,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p02",
+    "title": "Önsöz — 2",
+    "word_count": 1447,
+    "mean_conf": 0.941,
+    "median_conf": 0.991,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p03",
+    "title": "Önsöz — 3",
+    "word_count": 1182,
+    "mean_conf": 0.937,
+    "median_conf": 0.989,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p04",
+    "title": "Giriş",
+    "word_count": 2573,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p05",
+    "title": "İlk Hayatı — 1",
+    "word_count": 1224,
+    "mean_conf": 0.901,
+    "median_conf": 0.988,
+    "low_conf_count": 65,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p06",
+    "title": "İlk Hayatı — 2",
+    "word_count": 2590,
+    "mean_conf": 0.937,
+    "median_conf": 0.989,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p07",
+    "title": "İlk Hayatı — 3",
+    "word_count": 2705,
+    "mean_conf": 0.934,
+    "median_conf": 0.99,
+    "low_conf_count": 44,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p08",
+    "title": "İlk Hayatı — 4",
+    "word_count": 1089,
+    "mean_conf": 0.934,
+    "median_conf": 0.986,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p09",
+    "title": "İlk Hayatı — 5",
+    "word_count": 2596,
+    "mean_conf": 0.931,
+    "median_conf": 0.987,
+    "low_conf_count": 45,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p10",
+    "title": "İlk Hayatı — 6",
+    "word_count": 2405,
+    "mean_conf": 0.944,
+    "median_conf": 0.988,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p11",
+    "title": "İlk Hayatı — 7",
+    "word_count": 2335,
+    "mean_conf": 0.931,
+    "median_conf": 0.991,
+    "low_conf_count": 65,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p12",
+    "title": "İlk Hayatı — 8",
+    "word_count": 3630,
+    "mean_conf": 0.935,
+    "median_conf": 0.988,
+    "low_conf_count": 48,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p13",
+    "title": "İlk Hayatı — 9",
+    "word_count": 3516,
+    "mean_conf": 0.949,
+    "median_conf": 0.991,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p14",
+    "title": "İlk Hayatı — 10",
+    "word_count": 3132,
+    "mean_conf": 0.938,
+    "median_conf": 0.989,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p15",
+    "title": "İlk Hayatı — 11",
+    "word_count": 2490,
+    "mean_conf": 0.932,
+    "median_conf": 0.988,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p16",
+    "title": "İlk Hayatı — 12",
+    "word_count": 2695,
+    "mean_conf": 0.939,
+    "median_conf": 0.99,
+    "low_conf_count": 32,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p17",
+    "title": "Barla Hayatı — 1",
+    "word_count": 2754,
+    "mean_conf": 0.944,
+    "median_conf": 0.989,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p18",
+    "title": "Barla Hayatı — 2",
+    "word_count": 2821,
+    "mean_conf": 0.935,
+    "median_conf": 0.987,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p19",
+    "title": "Barla Hayatı — 3",
+    "word_count": 1804,
+    "mean_conf": 0.923,
+    "median_conf": 0.99,
+    "low_conf_count": 49,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p20",
+    "title": "Barla Hayatı — 4",
+    "word_count": 2825,
+    "mean_conf": 0.935,
+    "median_conf": 0.991,
+    "low_conf_count": 67,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p21",
+    "title": "Barla Hayatı — 5",
+    "word_count": 3291,
+    "mean_conf": 0.928,
+    "median_conf": 0.988,
+    "low_conf_count": 75,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p22",
+    "title": "Barla Hayatı — 6",
+    "word_count": 2477,
+    "mean_conf": 0.935,
+    "median_conf": 0.987,
+    "low_conf_count": 23,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p23",
+    "title": "Eskişehir Hayatı — 1",
+    "word_count": 726,
+    "mean_conf": 0.931,
+    "median_conf": 0.986,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p24",
+    "title": "Eskişehir Hayatı — 2",
+    "word_count": 2311,
+    "mean_conf": 0.948,
+    "median_conf": 0.99,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p25",
+    "title": "Eskişehir Hayatı — 3",
+    "word_count": 1392,
+    "mean_conf": 0.943,
+    "median_conf": 0.992,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p26",
+    "title": "Eskişehir Hayatı — 4",
+    "word_count": 2979,
+    "mean_conf": 0.952,
+    "median_conf": 0.991,
+    "low_conf_count": 22,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p27",
+    "title": "Eskişehir Hayatı — 5",
+    "word_count": 1407,
+    "mean_conf": 0.943,
+    "median_conf": 0.991,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p28",
+    "title": "Eskişehir Hayatı — 6",
+    "word_count": 1438,
+    "mean_conf": 0.942,
+    "median_conf": 0.988,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p29",
+    "title": "Eskişehir Hayatı — 7",
+    "word_count": 2284,
+    "mean_conf": 0.937,
+    "median_conf": 0.987,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p30",
+    "title": "Eskişehir Hayatı — 8",
+    "word_count": 1482,
+    "mean_conf": 0.944,
+    "median_conf": 0.99,
+    "low_conf_count": 13,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p31",
+    "title": "Eskişehir Hayatı — 9",
+    "word_count": 2788,
+    "mean_conf": 0.951,
+    "median_conf": 0.993,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p32",
+    "title": "Eskişehir Hayatı — 10",
+    "word_count": 1999,
+    "mean_conf": 0.954,
+    "median_conf": 0.994,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p33",
+    "title": "Kastamonu Hayatı — 1",
+    "word_count": 1914,
+    "mean_conf": 0.933,
+    "median_conf": 0.991,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p34",
+    "title": "Kastamonu Hayatı — 2",
+    "word_count": 1769,
+    "mean_conf": 0.919,
+    "median_conf": 0.987,
+    "low_conf_count": 56,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p35",
+    "title": "Kastamonu Hayatı — 3",
+    "word_count": 1615,
+    "mean_conf": 0.944,
+    "median_conf": 0.991,
+    "low_conf_count": 16,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p36",
+    "title": "Kastamonu Hayatı — 4",
+    "word_count": 2060,
+    "mean_conf": 0.937,
+    "median_conf": 0.988,
+    "low_conf_count": 24,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p37",
+    "title": "Kastamonu Hayatı — 5",
+    "word_count": 1839,
+    "mean_conf": 0.932,
+    "median_conf": 0.99,
+    "low_conf_count": 25,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p38",
+    "title": "Kastamonu Hayatı — 6",
+    "word_count": 3087,
+    "mean_conf": 0.934,
+    "median_conf": 0.988,
+    "low_conf_count": 53,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p39",
+    "title": "Kastamonu Hayatı — 7",
+    "word_count": 2504,
+    "mean_conf": 0.907,
+    "median_conf": 0.988,
+    "low_conf_count": 131,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p40",
+    "title": "Kastamonu Hayatı — 8",
+    "word_count": 2648,
+    "mean_conf": 0.886,
+    "median_conf": 0.986,
+    "low_conf_count": 191,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p41",
+    "title": "Kastamonu Hayatı — 9",
+    "word_count": 3104,
+    "mean_conf": 0.926,
+    "median_conf": 0.99,
+    "low_conf_count": 111,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p42",
+    "title": "Kastamonu Hayatı — 10",
+    "word_count": 1983,
+    "mean_conf": 0.92,
+    "median_conf": 0.991,
+    "low_conf_count": 74,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p43",
+    "title": "Kastamonu Hayatı — 11",
+    "word_count": 2549,
+    "mean_conf": 0.889,
+    "median_conf": 0.988,
+    "low_conf_count": 183,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p44",
+    "title": "Kastamonu Hayatı — 12",
+    "word_count": 2127,
+    "mean_conf": 0.94,
+    "median_conf": 0.992,
+    "low_conf_count": 38,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p45",
+    "title": "Kastamonu Hayatı — 13",
+    "word_count": 3078,
+    "mean_conf": 0.943,
+    "median_conf": 0.992,
+    "low_conf_count": 39,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p46",
+    "title": "Denizli Hayatı — 1",
+    "word_count": 701,
+    "mean_conf": 0.94,
+    "median_conf": 0.988,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p47",
+    "title": "Denizli Hayatı — 2",
+    "word_count": 2947,
+    "mean_conf": 0.937,
+    "median_conf": 0.991,
+    "low_conf_count": 41,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p48",
+    "title": "Denizli Hayatı — 3",
+    "word_count": 2995,
+    "mean_conf": 0.927,
+    "median_conf": 0.987,
+    "low_conf_count": 62,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p49",
+    "title": "Denizli Hayatı — 4",
+    "word_count": 2930,
+    "mean_conf": 0.942,
+    "median_conf": 0.991,
+    "low_conf_count": 33,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p50",
+    "title": "Denizli Hayatı — 5",
+    "word_count": 1323,
+    "mean_conf": 0.938,
+    "median_conf": 0.99,
+    "low_conf_count": 26,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p51",
+    "title": "Denizli Hayatı — 6",
+    "word_count": 3891,
+    "mean_conf": 0.933,
+    "median_conf": 0.989,
+    "low_conf_count": 70,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p52",
+    "title": "Emirdağ Hayatı — 1",
+    "word_count": 1980,
+    "mean_conf": 0.947,
+    "median_conf": 0.992,
+    "low_conf_count": 18,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p53",
+    "title": "Emirdağ Hayatı — 2",
+    "word_count": 1789,
+    "mean_conf": 0.956,
+    "median_conf": 0.993,
+    "low_conf_count": 2,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p54",
+    "title": "Emirdağ Hayatı — 3",
+    "word_count": 3157,
+    "mean_conf": 0.954,
+    "median_conf": 0.992,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p55",
+    "title": "Emirdağ Hayatı — 4",
+    "word_count": 2630,
+    "mean_conf": 0.937,
+    "median_conf": 0.989,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p56",
+    "title": "Emirdağ Hayatı — 5",
+    "word_count": 3065,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 34,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p57",
+    "title": "Emirdağ Hayatı — 6",
+    "word_count": 2427,
+    "mean_conf": 0.93,
+    "median_conf": 0.986,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p58",
+    "title": "Emirdağ Hayatı — 7",
+    "word_count": 2121,
+    "mean_conf": 0.92,
+    "median_conf": 0.992,
+    "low_conf_count": 88,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p59",
+    "title": "Emirdağ Hayatı — 8",
+    "word_count": 2285,
+    "mean_conf": 0.941,
+    "median_conf": 0.99,
+    "low_conf_count": 30,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p60",
+    "title": "Emirdağ Hayatı — 9",
+    "word_count": 2474,
+    "mean_conf": 0.935,
+    "median_conf": 0.991,
+    "low_conf_count": 57,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p61",
+    "title": "Emirdağ Hayatı — 10",
+    "word_count": 1290,
+    "mean_conf": 0.947,
+    "median_conf": 0.991,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p62",
+    "title": "Afyon Hayatı — 1",
+    "word_count": 1897,
+    "mean_conf": 0.937,
+    "median_conf": 0.99,
+    "low_conf_count": 35,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p63",
+    "title": "Afyon Hayatı — 2",
+    "word_count": 1955,
+    "mean_conf": 0.955,
+    "median_conf": 0.993,
+    "low_conf_count": 10,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p64",
+    "title": "Afyon Hayatı — 3",
+    "word_count": 1852,
+    "mean_conf": 0.946,
+    "median_conf": 0.989,
+    "low_conf_count": 6,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p65",
+    "title": "Afyon Hayatı — 4",
+    "word_count": 2065,
+    "mean_conf": 0.95,
+    "median_conf": 0.991,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p66",
+    "title": "Afyon Hayatı — 5",
+    "word_count": 1717,
+    "mean_conf": 0.946,
+    "median_conf": 0.991,
+    "low_conf_count": 15,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p67",
+    "title": "Afyon Hayatı — 6",
+    "word_count": 2725,
+    "mean_conf": 0.906,
+    "median_conf": 0.989,
+    "low_conf_count": 146,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p68",
+    "title": "Afyon Hayatı — 7",
+    "word_count": 2474,
+    "mean_conf": 0.942,
+    "median_conf": 0.992,
+    "low_conf_count": 29,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p69",
+    "title": "Afyon Hayatı — 8",
+    "word_count": 1886,
+    "mean_conf": 0.944,
+    "median_conf": 0.991,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p70",
+    "title": "Afyon Hayatı — 9",
+    "word_count": 2231,
+    "mean_conf": 0.944,
+    "median_conf": 0.99,
+    "low_conf_count": 19,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p71",
+    "title": "Isparta Hayatı — 1",
+    "word_count": 1114,
+    "mean_conf": 0.951,
+    "median_conf": 0.992,
+    "low_conf_count": 4,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p72",
+    "title": "Isparta Hayatı — 2",
+    "word_count": 2571,
+    "mean_conf": 0.94,
+    "median_conf": 0.99,
+    "low_conf_count": 37,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p73",
+    "title": "Isparta Hayatı — 3",
+    "word_count": 1290,
+    "mean_conf": 0.947,
+    "median_conf": 0.992,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p74",
+    "title": "Isparta Hayatı — 4",
+    "word_count": 2413,
+    "mean_conf": 0.956,
+    "median_conf": 0.994,
+    "low_conf_count": 12,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p75",
+    "title": "Isparta Hayatı — 5",
+    "word_count": 2547,
+    "mean_conf": 0.939,
+    "median_conf": 0.988,
+    "low_conf_count": 27,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p76",
+    "title": "Isparta Hayatı — 6",
+    "word_count": 853,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 9,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p77",
+    "title": "Isparta Hayatı — 7",
+    "word_count": 2381,
+    "mean_conf": 0.944,
+    "median_conf": 0.993,
+    "low_conf_count": 36,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p78",
+    "title": "Isparta Hayatı — 8",
+    "word_count": 1856,
+    "mean_conf": 0.942,
+    "median_conf": 0.989,
+    "low_conf_count": 24,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p79",
+    "title": "Isparta Hayatı — 9",
+    "word_count": 1476,
+    "mean_conf": 0.945,
+    "median_conf": 0.988,
+    "low_conf_count": 7,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p80",
+    "title": "Hariç Memleketler — 1",
+    "word_count": 2182,
+    "mean_conf": 0.93,
+    "median_conf": 0.988,
+    "low_conf_count": 31,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p81",
+    "title": "Hariç Memleketler — 2",
+    "word_count": 1663,
+    "mean_conf": 0.943,
+    "median_conf": 0.991,
+    "low_conf_count": 20,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p82",
+    "title": "Hariç Memleketler — 3",
+    "word_count": 1508,
+    "mean_conf": 0.933,
+    "median_conf": 0.988,
+    "low_conf_count": 21,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p83",
+    "title": "Hariç Memleketler — 4",
+    "word_count": 883,
+    "mean_conf": 0.935,
+    "median_conf": 0.988,
+    "low_conf_count": 14,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p84",
+    "title": "Bediüzzaman ve R.Nur — 1",
+    "word_count": 1451,
+    "mean_conf": 0.946,
+    "median_conf": 0.992,
+    "low_conf_count": 17,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p85",
+    "title": "Bediüzzaman ve R.Nur — 2",
+    "word_count": 4344,
+    "mean_conf": 0.943,
+    "median_conf": 0.99,
+    "low_conf_count": 38,
+    "status": "ok"
+  },
+  {
+    "id": "tarihce-p86",
+    "title": "Bediüzzaman ve R.Nur — 3",
+    "word_count": 372,
+    "mean_conf": 0.915,
+    "median_conf": 0.987,
+    "low_conf_count": 15,
+    "status": "ok"
+  }
+]

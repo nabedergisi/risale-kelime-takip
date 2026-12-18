@@ -98,6 +98,15 @@
       "episode_count": 80,
       "total_duration_sec": 79200,
       "manifest_path": "books/mektubat/manifest.json"
+    },
+    {
+      "id": "tarihce",
+      "title": "Tarihçe-i Hayat",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 86,
+      "total_duration_sec": 101936,
+      "manifest_path": "books/tarihce/manifest.json"
     }
   ]
 }
