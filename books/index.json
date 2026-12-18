@@ -44,6 +44,15 @@
       "episode_count": 28,
       "total_duration_sec": 34717,
       "manifest_path": "books/emirdag2/manifest.json"
+    },
+    {
+      "id": "emirdag1",
+      "title": "Emirdağ Lâhikası 1",
+      "edition": "RNK Neşriyat",
+      "speaker": "Abdullah Köseoğlu",
+      "episode_count": 33,
+      "total_duration_sec": 41205,
+      "manifest_path": "books/emirdag1/manifest.json"
     }
   ]
 }
